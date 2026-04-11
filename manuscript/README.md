@@ -35,7 +35,19 @@ Stem order follows [`../../../infrastructure/rendering/manuscript_discovery.py`]
 
 Supporting files: `config.yaml`, `preamble.md`, `references.bib`, `SYNTAX.md`.
 
-**Abstract metrics.** Counts in `00_abstract.md` (tests passed, coverage %) drift with every suite change — refresh them when cutting a release by running `uv run pytest tests/ -q` from [`../cogant/`](../cogant/) and copying the summary line plus `pytest --cov` totals.
+**Volatile metrics.** Quantitative claims use `{{PLACEHOLDER}}` tokens filled from [`../cogant/evaluation/METRICS.yaml`](../cogant/evaluation/METRICS.yaml). Regenerate metrics, then build the injected manuscript:
+
+```bash
+# From ../cogant/ (package root)
+uv run python ../tools/regenerate_metrics.py
+
+# From repository root
+uv run python projects_in_progress/cogant/scripts/z_generate_manuscript_variables.py
+```
+
+Outputs: `../output/data/manuscript_variables.json` and `../output/manuscript/*.md` (plus copied `config.yaml`, `references.bib`, `preamble.md`). The renderer prefers `output/manuscript/` when those files exist.
+
+Optional spot-check: `uv run python ../tools/inject_manuscript_vars.py ../manuscript/00_abstract.md --dry-run`
 
 Retired monoliths (not concatenated into the PDF) may live under [`_archive/`](_archive/) — for example `cogant_paper_monolith.md` or `02_methodology_monolith.md` if present.
 
@@ -45,10 +57,11 @@ This tree is typically nested next to the package as `../cogant/`; it is **not**
 
 ## Validate Markdown (now)
 
-Run from the **repository root** (the directory that contains `infrastructure/` and the root `pyproject.toml`), using a path relative to that root:
+Run from the **repository root** (the directory that contains `infrastructure/` and the root `pyproject.toml`):
 
 ```bash
 uv run python -m infrastructure.validation.cli markdown ./projects_in_progress/cogant/manuscript/
+uv run python -m infrastructure.validation.cli markdown ./projects_in_progress/cogant/output/manuscript/
 ```
 
 ## COGANT package tests

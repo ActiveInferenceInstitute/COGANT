@@ -7,7 +7,7 @@ mapping-kind breakdown (Appendix B), a Galois-connection proof sketch for the
 forward/reverse pair and the ε-isomorphism theorem (Appendix C), the
 discrete-POMDP active-inference mathematics underlying the runnable cycle
 reported in Section 5 (Appendix D), and an extended related-work bibliography
-of 64 entries across 10 research areas (Appendix E).
+of **64 curated bibliography entries** in **Appendix E** (compiled from the 83-entry annotated pool in [`../cogant/docs/evaluation/LITERATURE.md`](../cogant/docs/evaluation/LITERATURE.md)), organized across 10 research areas.
 
 Numerical data in Appendices A and B are sourced verbatim from
 `../cogant/docs/evaluation/ROUNDTRIP_EVAL.md`, `../cogant/docs/evaluation/REAL_WORLD_EVAL.md`,
