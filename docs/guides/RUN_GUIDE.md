@@ -70,7 +70,7 @@ has exactly one ruff invocation, `run_gate.py lint`.
 - Pin file: [`.github/gnn-pin.json`](../../.github/gnn-pin.json), schema
   `gnn-importer-pin/v1`, repository
   `ActiveInferenceInstitute/Generalized_Notation_Notation`, tag `v5.2.0`,
-  commit `a9ab7fd5e9f7f64bc491de566c2dcf7f92aa5749`.
+  commit `4a7cccce6d4d7cb483f00323ec5cdd79300f3464`.
 - Workflow job: key `gnn-conformance`, display name
   `gnn conformance (pinned)`, in
   [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
