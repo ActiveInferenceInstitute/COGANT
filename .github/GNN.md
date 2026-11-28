@@ -3,8 +3,8 @@
 `gnn conformance (pinned)` is defined in `.github/workflows/ci.yml` (job key
 `gnn-conformance`, which runs the `gnn` arm of the root `run_gate.py`) and
 `.github/gnn-pin.json` records
-`ActiveInferenceInstitute/Generalized_Notation_Notation` at `v5.1.0`
-(`75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`). The `gnn` arm calls
+`ActiveInferenceInstitute/Generalized_Notation_Notation` at `v5.2.0`
+(`4a7cccce6d4d7cb483f00323ec5cdd79300f3464`). The `gnn` arm calls
 `python -m gnn.importers check --repo . --require-pointer --workflow .github/workflows/ci.yml --job gnn-conformance`
 from the prepared upstream environment, with `--repo` anchored to the project
 root. The shared reader owns pin, pointer and specification validation.
