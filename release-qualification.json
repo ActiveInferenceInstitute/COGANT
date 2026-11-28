@@ -1,0 +1,227 @@
+{
+  "schema_version": "1.0",
+  "qualified_at": "2026-11-28T20:53:47.988385+00:00",
+  "overall": "passed",
+  "version": "0.8.0",
+  "source_commit": "c710bdb2662e2c2c24a942d6a0a2e81981229750",
+  "source_tree": "dd3545a38eb9a951bb6f221d6cd81d1133150479",
+  "default_merge_commit": "2df54554c0df4f0d85f5f58a0c005bf1fd87f2b5",
+  "release_evidence_pr": "https://github.com/ActiveInferenceInstitute/COGANT/pull/30",
+  "upstream_source_commit": "4a7cccce6d4d7cb483f00323ec5cdd79300f3464",
+  "native_release_gate": {
+    "command": "python tools/release_gate.py",
+    "report_sha256": "eeb6ff3408d9c5e9585f5c77a167b9cdba800a33e7792427d0e02c3dd25b76f6",
+    "steps": [
+      {
+        "name": "package-tests",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 2299.841
+      },
+      {
+        "name": "ruff",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 0.389
+      },
+      {
+        "name": "mypy",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 9.445
+      },
+      {
+        "name": "rust-format",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 0.185
+      },
+      {
+        "name": "rust-check",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 22.689
+      },
+      {
+        "name": "rust-test",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 16.23
+      },
+      {
+        "name": "rust-clippy",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 3.153
+      },
+      {
+        "name": "wheel-smoke",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 6.544
+      },
+      {
+        "name": "release-integrity",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 5.021
+      },
+      {
+        "name": "server-security",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 9.415
+      },
+      {
+        "name": "provenance-contract",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 6.813
+      },
+      {
+        "name": "parser-graph-contract",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 78.54
+      },
+      {
+        "name": "folder-docs",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 1.062
+      },
+      {
+        "name": "stage-list",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 1.015
+      },
+      {
+        "name": "roadmap-truth",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 0.08
+      },
+      {
+        "name": "test-names",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 0.389
+      },
+      {
+        "name": "manuscript-crossrefs",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 0.098
+      },
+      {
+        "name": "manuscript-citations",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 0.108
+      },
+      {
+        "name": "manuscript-module-refs",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 1.821
+      },
+      {
+        "name": "manuscript-formalisms",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 0.13
+      },
+      {
+        "name": "manuscript-numbers",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 0.37
+      },
+      {
+        "name": "coverage-table",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 4.289
+      },
+      {
+        "name": "manuscript-links",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 0.092
+      },
+      {
+        "name": "manuscript-math",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 1.51
+      },
+      {
+        "name": "manuscript-claim-scope",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 0.145
+      },
+      {
+        "name": "robustness-table",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 0.101
+      },
+      {
+        "name": "synthetic-surfaces",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 1.549
+      },
+      {
+        "name": "figure-renderers",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 0.64
+      },
+      {
+        "name": "publication-readiness",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 2.658
+      },
+      {
+        "name": "metrics-freshness",
+        "status": "passed",
+        "returncode": 0,
+        "duration_seconds": 0.72
+      }
+    ],
+    "package_tests": {
+      "passed": 10044,
+      "skipped": 53,
+      "coverage_percent": 94.53
+    }
+  },
+  "tracked_metrics_regeneration": {
+    "source_commit": "3746482e68a506485044222a39fc8cb5a5f6c36a",
+    "passed": 10046,
+    "skipped": 51,
+    "coverage_percent": 94.53,
+    "junit_sha256": "ac876f16c1cc666e1fe0bbf2dc0eea4640e48f3baf890aeec3ff19ddcdf37274",
+    "metrics_sha256": "4b22b43bd4f28b74989a03229220dc886c3215a39e57c8b4edd14b8c07f1dfe8"
+  },
+  "publication_pdf": {
+    "sha256": "bd65dfa4fb081b903f9edff8df63e1d5d12272dcb756c41766a60e17d072730f",
+    "qpdf_exit_code": 0,
+    "qpdf_log_sha256": "f211c8af064c5c99b7da695d73cc158f2c243fd31f2f6b066ade03b442f32dd7",
+    "broken_manuscript_links": 0,
+    "link_check_log_sha256": "c2ecf0df4261bf9d62136a832d35e721cbdbb00a7a20f55d83d45e59bd4de7ff",
+    "pages": 118,
+    "readiness": "ready_with_caveats",
+    "caveats": [
+      "1 manuscript section(s) remain in the evidence review queue",
+      "1 section(s) have fewer than three evidence lanes in the audit sample"
+    ]
+  },
+  "wheel": {
+    "sha256": "f6dfcb90f24f0d656b349d8ddfd0fcf62e28b1f2b4f038e66c97361653a237bc",
+    "byte_reproducible": true
+  }
+}
