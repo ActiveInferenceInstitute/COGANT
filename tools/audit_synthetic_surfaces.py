@@ -136,7 +136,7 @@ ALLOW_RULES: tuple[AllowRule, ...] = (
         justification="dataset generator explicitly rejects synthetic rows and placeholder zeros",
     ),
     AllowRule(
-        path=r"(^AGENTS\.md$|^PROMOTION\.md$|^scripts/AGENTS\.md$|^scripts/z_generate_manuscript_variables\.py$|^scripts/render_manuscript\.py$|^tools/(AGENTS\.md|README\.md|manuscript_vars\.py|inject_manuscript_vars\.py|claim_ledger\.py|audit_folder_docs\.py|regenerate_metrics\.py)$|^manuscript/(AGENTS\.md|README\.md|S06_appendix_source_references\.md|.*\.md)$)",
+        path=r"(^AGENTS\.md$|^PROMOTION\.md$|^scripts/AGENTS\.md$|^scripts/z_generate_manuscript_variables\.py$|^scripts/render_manuscript\.py$|^tools/(AGENTS\.md|README\.md|manuscript_vars\.py|inject_manuscript_vars\.py|claim_ledger\.py|audit_folder_docs\.py|regenerate_metrics\.py)$|^docs/manuscript/.*\.md$)",
         terms=("placeholder",),
         category="template_variable",
         justification="registered manuscript template variables are resolved before publication",
@@ -154,7 +154,7 @@ ALLOW_RULES: tuple[AllowRule, ...] = (
         justification="maximum-entropy priors and structural defaults are documented degraded-output values",
     ),
     AllowRule(
-        path=r"(^\.github/workflows/.*\.ya?ml$|^README\.md$|^TODO\.md$|^ISA\.md$|^cogant/(\.gitignore|AGENTS\.md|CHANGELOG\.md|CONTRIBUTING\.md|Makefile|README\.md|pyproject\.toml)$|^cogant/docs/|^cogant/evaluation/|^cogant/examples/|^cogant/parsers/|^cogant/scripts/|^cogant/rust/|^manuscript/|^scripts/|^tools/)",
+        path=r"(^\.github/workflows/.*\.ya?ml$|^README\.md$|^TODO\.md$|^ISA\.md$|^cogant/(\.gitignore|AGENTS\.md|CHANGELOG\.md|CONTRIBUTING\.md|Makefile|README\.md|pyproject\.toml)$|^cogant/docs/|^cogant/evaluation/|^cogant/examples/|^cogant/parsers/|^cogant/scripts/|^cogant/rust/|^docs/manuscript/|^scripts/|^tools/)",
         terms=("fallback", "mock", "stub"),
         category="degraded_output",
         justification="project documentation, examples, scripts, and release notes describe audited degradation or compatibility behavior",
@@ -309,7 +309,7 @@ def source_template_findings(root: Path) -> list[AuditFinding]:
 
     manuscript_root = root / "docs" / "manuscript"
     if not manuscript_root.exists():
-        return [AuditFinding("manuscript", "manuscript source directory is missing")]
+        return [AuditFinding("docs/manuscript", "manuscript source directory is missing")]
 
     for path in sorted(manuscript_root.glob("*.md")):
         text = _read_text(path)
