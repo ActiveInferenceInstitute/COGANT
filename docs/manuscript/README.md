@@ -144,7 +144,7 @@ does not require the parent template:
 uv run --directory cogant python ../scripts/render_manuscript.py
 ```
 
-The script injects `{{PLACEHOLDER}}` variables from
+The script injects registered manuscript variables from
 `cogant/evaluation/METRICS.yaml` (via `scripts/z_generate_manuscript_variables.py`),
 validates the figure registry against `output/figures/`, and renders one PDF to
 `output/manuscript/COGANT.pdf` with pandoc, pandoc-crossref and xelatex. It
