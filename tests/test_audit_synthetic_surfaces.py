@@ -119,6 +119,18 @@ def test_registered_manuscript_variables_pass_source_scan(tmp_path: Path) -> Non
     assert findings == []
 
 
+def test_documented_manuscript_fallback_passes_source_scan(tmp_path: Path) -> None:
+    mod = _load_module()
+    repo = _git_repo(tmp_path)
+    _track(repo, "docs/manuscript/00_demo.md", "The fallback is reported as degraded output.\n")
+
+    occurrences, findings = mod.audit(repo)
+
+    assert len(occurrences) == 1
+    assert occurrences[0].category == "degraded_output"
+    assert findings == []
+
+
 def test_unregistered_manuscript_template_variable_fails_strict_source_check(tmp_path: Path) -> None:
     mod = _load_module()
     repo = _git_repo(tmp_path)
@@ -127,8 +139,9 @@ def test_unregistered_manuscript_template_variable_fails_strict_source_check(tmp
         "MANUSCRIPT_VARS = {'{{KNOWN}}': 'metrics.known'}\n",
         encoding="utf-8",
     )
-    (repo / "manuscript").mkdir()
-    (repo / "manuscript" / "00_demo.md").write_text(
+    manuscript = repo / "docs" / "manuscript"
+    manuscript.mkdir(parents=True)
+    (manuscript / "00_demo.md").write_text(
         "Known {{KNOWN}}, unknown {{UNKNOWN}}.\n",
         encoding="utf-8",
     )
