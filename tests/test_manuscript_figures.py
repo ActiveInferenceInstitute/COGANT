@@ -128,8 +128,8 @@ def test_copy_manuscript_figures_writes_template_figure_registry(tmp_path: Path)
     source = tmp_path / "cogant" / "output" / "demo" / "figure.png"
     source.parent.mkdir(parents=True)
     source.write_bytes(b"fake png bytes")
-    manuscript_dir = tmp_path / "manuscript"
-    manuscript_dir.mkdir()
+    manuscript_dir = tmp_path / "docs" / "manuscript"
+    manuscript_dir.mkdir(parents=True)
     (manuscript_dir / "01_body.md").write_text(
         "![Demo figure.](../figures/demo.png){#fig:demo-figure width=80%}\n",
         encoding="utf-8",
@@ -466,8 +466,8 @@ def test_copy_manuscript_figures_strict_fails_on_uncited_registered_figure(
 ) -> None:
     source = tmp_path / "cogant" / "output" / "demo" / "figure.png"
     _write_test_png(source)
-    manuscript = tmp_path / "manuscript"
-    manuscript.mkdir()
+    manuscript = tmp_path / "docs" / "manuscript"
+    manuscript.mkdir(parents=True)
     (manuscript / "00_demo.md").write_text("No inserted figures here.\n", encoding="utf-8")
     figures = (
         ManuscriptFigure(
@@ -494,8 +494,8 @@ def test_copy_manuscript_figures_strict_fails_on_inserted_unregistered_figure(
 ) -> None:
     source = tmp_path / "cogant" / "output" / "demo" / "figure.png"
     _write_test_png(source)
-    manuscript = tmp_path / "manuscript"
-    manuscript.mkdir()
+    manuscript = tmp_path / "docs" / "manuscript"
+    manuscript.mkdir(parents=True)
     (manuscript / "00_demo.md").write_text(
         "![Unregistered](../figures/not_registered.png)\n",
         encoding="utf-8",
@@ -526,8 +526,8 @@ def test_copy_manuscript_figures_strict_fails_on_angle_bracket_unregistered_figu
 ) -> None:
     source = tmp_path / "cogant" / "output" / "demo" / "figure.png"
     _write_test_png(source)
-    manuscript = tmp_path / "manuscript"
-    manuscript.mkdir()
+    manuscript = tmp_path / "docs" / "manuscript"
+    manuscript.mkdir(parents=True)
     (manuscript / "00_demo.md").write_text(
         "![Unregistered](<../figures/not_registered.png>)\n",
         encoding="utf-8",
