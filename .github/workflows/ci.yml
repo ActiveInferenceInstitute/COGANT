@@ -210,6 +210,21 @@ jobs:
           working-directory: cogant
           enable-cache: "false"
 
+      - name: Prepare reviewed GNN source qualification inputs
+        run: |
+          destination="$RUNNER_TEMP/cogant-gnn-qualification"
+          mkdir -p "$destination"
+          cd "$destination"
+          producer="https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/b0e32a9d20bf1bb973c70a1cdc30beb88fd758d7"
+          curl --fail --silent --show-error --location --retry 2 "$producer/gnn_bootstrap.py" --output gnn_bootstrap.py
+          curl --fail --silent --show-error --location --retry 2 "$producer/v5.2.1-source-manifest.json" --output v5.2.1-source-manifest.json
+          sha256sum --check --strict <<'SUMS'
+          e04e9114c860a622f26ee8d323ac44b77c6484f5a29bdc7654fb298a9b58c3b2  gnn_bootstrap.py
+          bbe4899b6c89b89bdb1f2be13c1200cca896c3dec3daaeff908709996f52ff9a  v5.2.1-source-manifest.json
+          SUMS
+          printf 'COGANT_GNN_BOOTSTRAP=%s/gnn_bootstrap.py\n' "$destination" >> "$GITHUB_ENV"
+          printf 'COGANT_GNN_MANIFEST=%s/v5.2.1-source-manifest.json\n' "$destination" >> "$GITHUB_ENV"
+
       - name: Pinned upstream conformance
         # Probe (``cogant/scripts/gnn_conformance_probe.py``) + bridge tests +
         # provenance audit; the same arm runs locally as
