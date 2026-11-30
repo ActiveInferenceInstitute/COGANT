@@ -116,7 +116,7 @@ When this tree is linked under the parent template as `projects/working/cogant/`
 also run the template Markdown validator from the template root:
 
 ```bash
-uv run python -m infrastructure.validation.cli markdown projects/working/cogant/manuscript/
+uv run python -m infrastructure.validation.cli markdown projects/working/cogant/docs/manuscript/
 uv run python -m infrastructure.validation.cli markdown projects/working/cogant/output/manuscript/
 ```
 
@@ -162,7 +162,7 @@ Canonical benchmark-style figures still in `METRICS.yaml` (roundtrip, etc.) — 
 `PROMOTION.md` is authoritative. In brief:
 1. Ensure the sidecar/template linker exposes this tree under `../template/projects/working/cogant`.
 2. Run the three manuscript commands above.
-3. From the template root, run `uv run python scripts/03_render_pdf.py --project working/cogant`.
+3. From the template root, run `uv run python scripts/pipeline/stage_03_render.py --project working/cogant`.
 
 After promotion, this tree is discovered by the parent template `./run.sh` and infrastructure
 pipeline; before promotion, use the project-local `uv` / `make` / `pytest` commands above.
