@@ -94,10 +94,12 @@ The Python setup in every job uses the org composite action
 
 ## Prerequisites for the non-Python arms
 
-- `manuscript`: `pandoc`, `pandoc-crossref`, and a LaTeX engine
-  (`xelatex`) on `PATH`, plus generated run artifacts. Missing figure sources
-  fail the arm; generate them with `cd cogant && uv run python
-  ../run_all.py --targets calculator,flask_app`, then re-run the arm.
+- `manuscript`: `pandoc`, `pandoc-crossref`, and `xelatex` on `PATH`, plus
+  generated run artifacts. The preamble requires `algorithm2e.sty` and
+  `siunitx.sty`. Debian provides both in `texlive-science`. Verify your TeX
+  installation with `kpsewhich algorithm2e.sty` and `kpsewhich siunitx.sty`.
+  Missing figure sources fail the arm. Generate them with `cd cogant && uv run
+  python ../run_all.py --targets calculator,flask_app`, then re-run the arm.
 - `gnn`: the `upstream` extra builds `h5py`, which needs the HDF5 system
   library on macOS/Python versions without a prebuilt wheel. CI uses Python
   3.12, where the wheel is available; on this host the arm can run under 3.12
