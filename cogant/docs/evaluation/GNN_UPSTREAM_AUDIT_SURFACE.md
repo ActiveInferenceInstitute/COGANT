@@ -11,7 +11,7 @@ current compatibility scope. Dated earlier results are retained separately.
 | Distribution | `generalized-notation-notation` (optional `cogant[upstream]` extra; not part of `all`) |
 | Pin (`.github/gnn-pin.json`; dependency installation recorded in `cogant/pyproject.toml` and `cogant/uv.lock`) | `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` |
 | Distribution version / `gnn.__version__` | `5.2.1` / `5.2.1` |
-| Pin tag | [v5.1.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.1.0), dated 2026-11-12; annotated tag `7393a5d0ef3834d71f2e11cbf2a9ac34376af5dd`, peeled to the exact pinned commit; the importer-registry release, first tag whose tree contains `src/gnn/importers.py` |
+| Pin tag | [v5.2.1](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.1), peeled to the exact pinned commit |
 | Import package | top-level `gnn` (GNN >= 4.0; the GNN 2.x `src.gnn` surface no longer exists) |
 | License | CC-BY-NC-SA-4.0 (see [`LICENSES.md`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/LICENSES.md)) |
 
@@ -20,7 +20,15 @@ The `GNN v2.0.0` value under `## GNNVersionAndFlags` in every COGANT
 (`cogant.schema.versions.CURRENT_GNN_VERSION`). It is independent of the
 upstream package release above.
 
-## Current Pin (2026-11-12)
+## Current conformance scope
+
+The current pin update qualified the shared reader, dependency lock, and the
+emitted calculator package against v5.2.1. The bridge tests included installed
+release identity and upstream Steps 3, 5 and 6. [COGANT #32](https://github.com/ActiveInferenceInstitute/COGANT/pull/32)
+
+<a id="current-pin-2026-11-12"></a>
+
+## Shared reader adoption (2026-11-12)
 
 The pin moved from `v5.0.3` (`8f293d9ba810e6eda5c09842d9c7ed9ffa5f92c1`) to
 `v5.1.0` (`75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`). That release is the first
