@@ -23,6 +23,7 @@ single entry point to all of them.
 | Install and run the first translation | [`cogant/docs/getting-started/README.md`](../cogant/docs/getting-started/README.md) |
 | Follow a guided lesson | [`cogant/docs/tutorials/README.md`](../cogant/docs/tutorials/README.md) |
 | Look up a command or flag | [`cogant/docs/cli_reference.md`](../cogant/docs/cli_reference.md) · [`cogant/docs/cli/README.md`](../cogant/docs/cli/README.md) |
+| Validate a COGANT export with the optional upstream tooling | [GNN interoperability](guides/gnn_interoperability.md) |
 | Answer a common question | [`cogant/docs/faq.md`](../cogant/docs/faq.md) |
 | Contribute code or docs | [`cogant/CONTRIBUTING.md`](../cogant/CONTRIBUTING.md) · [`cogant/docs/AGENTS.md`](../cogant/docs/AGENTS.md) |
 | Run the checks / understand CI | [`docs/guides/RUN_GUIDE.md`](guides/RUN_GUIDE.md) · [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) |
