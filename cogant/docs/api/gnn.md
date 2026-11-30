@@ -30,7 +30,15 @@ Builds the A / B / C / D generative-model matrices from the rule output and the 
 
 ## Upstream bridge
 
-Thin facades to the optional, commit-pinned **generalized-notation-notation** package (`cogant[upstream]`, GNN v5.1.0 release), which installs the top-level `gnn` package. COGANT callers should not import `gnn` directly: the bridge enforces GNN >= 4.0 and upstream ownership of `gnn`, keeps the heavy import lazy, and maps the facades onto the upstream GNN >= 4 API (`validate_gnn_syntax`, `validate_gnn_source`, `check_gnn_file_structure`). Use the re-exported symbols on `cogant.gnn` (`run_upstream_validate_gnn`, `parse_upstream_model_gnn_md`, `run_upstream_pipeline`, …) or the additional helpers in `cogant.gnn.upstream_bridge` (see `py/cogant/gnn/AGENTS.md`).
+Use the public functions on `cogant.gnn`, such as `run_upstream_validate_gnn`,
+`parse_upstream_model_gnn_md`, and `run_upstream_pipeline`, to call the optional
+upstream `gnn` package. Install the exact release selected by COGANT's
+`upstream` extra as described in the [CLI reference](../cli_reference.md#upstream-gnn-25-step-pipeline).
+
+The bridge loads the package on demand and checks its declared distribution
+version and import ownership when ownership metadata is present. Its API floor
+is GNN 4.0. The repository's [audit reference](../evaluation/GNN_UPSTREAM_AUDIT_SURFACE.md#pinned-upstream-release)
+records the exact pinned version and what the conformance job verifies.
 
 ::: cogant.gnn.upstream_bridge
 

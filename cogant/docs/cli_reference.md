@@ -147,7 +147,20 @@ Defaults to 3 iterations. Each iteration runs the pipeline with `export` and `va
 
 ## Upstream GNN 25-step pipeline
 
-`cogant upstream-gnn` drives the **optional**, commit-pinned dependency `generalized-notation-notation` (GNN v5.1.0 release, import package `gnn`; install with `uv sync --extra upstream` from the package root — it is not part of `all`). The bridge runs the selected steps as one `python -m gnn.main --only-steps …` invocation on the active interpreter and reads per-step results from upstream's `00_pipeline_summary/pipeline_execution_summary.json` — there is no `cogant/_extensions/...` checkout inside the COGANT repository. Steps 1 (`setup`), 2 (`tests`), 11 (`render`), and 12 (`execute`) are skipped by default (`--skip-steps ""` runs all 25); The bridge passes the skip list explicitly, so skipped steps remain excluded even when selected steps declare them as prerequisites. The command exits 1 when upstream is unavailable or any requested step fails. The same wiring is exposed as opt-in flags on `cogant translate`, `cogant analyze`, and `cogant validate` (see `--upstream-gnn-pipeline` above).
+For `cogant upstream-gnn`, install the optional, commit-pinned
+`generalized-notation-notation` dependency from the package root with
+`uv sync --locked --extra upstream`. Include `upstream` explicitly when you
+also install `all`. See the [pinned upstream release](evaluation/GNN_UPSTREAM_AUDIT_SURFACE.md#pinned-upstream-release).
+
+The bridge uses the active interpreter to run one `python -m gnn.main`
+invocation and reads per-step results in
+`00_pipeline_summary/pipeline_execution_summary.json`. It passes the skip list
+explicitly, so Steps 1 (`setup`), 2 (`tests`), 11 (`render`), and 12 (`execute`)
+are excluded by default, even when a selected step declares a skipped step as
+a prerequisite. Use `--skip-steps ""` to clear the exclusions when requesting
+the whole pipeline. The command exits `1` if upstream is unavailable or a
+requested step fails. `cogant translate`, `cogant analyze`, and `cogant validate`
+also expose the opt-in `--upstream-gnn-pipeline` flag.
 
 ```bash
 cogant upstream-gnn output/gnn_package
