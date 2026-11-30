@@ -21,8 +21,13 @@ The sidecar/template linker should expose this project to the template as:
 Render commands should use the lifecycle-qualified project name:
 
 ```bash
-uv run python scripts/03_render_pdf.py --project working/cogant
-uv run python scripts/rerender_working_pdfs.py --project cogant
+uv run python scripts/pipeline/stage_03_render.py --project working/cogant
+```
+
+Once `output/manuscript/` is current, skip hydration for a render-only retry.
+
+```bash
+uv run python scripts/pipeline/stage_03_render.py --project working/cogant --skip-manuscript-hydration
 ```
 
 ## Preconditions
@@ -61,7 +66,7 @@ uv run python tools/audit_stage_list.py
 uv run python tools/audit_manuscript_crossrefs.py
 uv run python tools/audit_manuscript_citations.py
 uv run python tools/audit_manuscript_numbers.py --output /tmp/cogant_number_audit.md
-uv run python tools/claim_ledger.py --manuscript-dir manuscript --output-dir /tmp/cogant_claim_ledger --fail-on-literal-numbers
+uv run python tools/claim_ledger.py --manuscript-dir docs/manuscript --output-dir /tmp/cogant_claim_ledger --fail-on-literal-numbers
 uv run --directory cogant python docs/verify_manuscript_links.py
 uv run pytest tests/ -q
 uv run --directory cogant pytest tests/ -q
@@ -72,9 +77,9 @@ uv run --directory cogant mypy --strict py/cogant
 Run from the template root after linking:
 
 ```bash
-uv run python -m infrastructure.validation.cli markdown projects/working/cogant/manuscript/
+uv run python -m infrastructure.validation.cli markdown projects/working/cogant/docs/manuscript/
 uv run python -m infrastructure.validation.cli markdown projects/working/cogant/output/manuscript/
-uv run python scripts/03_render_pdf.py --project working/cogant
+uv run python scripts/pipeline/stage_03_render.py --project working/cogant
 ```
 
 ## Expected Layout
