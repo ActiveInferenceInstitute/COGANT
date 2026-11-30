@@ -92,7 +92,7 @@ Retired monoliths (not concatenated into the PDF) may live under an `_archive/` 
 
 ## Pipeline discovery
 
-This manuscript tree is nested next to the package as `../../cogant/`. In a standalone COGANT checkout, use the local commands in this README. In the parent `docxology/template` repository, discovery-based scripts such as `scripts/pipeline/stage_03_render.py --project working/COGANT --skip-manuscript-hydration` apply only after the project appears under `projects/working/cogant/` with the layout expected by the template (for this codebase: `src/`, `tests/`, and `pyproject.toml` at the project root, with the real package nested under `cogant/`).
+This manuscript tree is nested next to the package as `../../cogant/`. In a standalone COGANT checkout, use the local commands in this README. In the parent `docxology/template` repository, discovery-based scripts such as `scripts/pipeline/stage_03_render.py --project working/cogant --skip-manuscript-hydration` apply only after the project appears under `projects/working/cogant/` with the layout expected by the template (for this codebase: `src/`, `tests/`, and `pyproject.toml` at the project root, with the real package nested under `cogant/`).
 
 ## Validate Markdown (now)
 
@@ -110,7 +110,7 @@ uv run --directory cogant python docs/verify_manuscript_links.py
 When the project is vendored under the parent template, additionally run from the template root:
 
 ```bash
-uv run python -m infrastructure.validation.cli markdown ./projects/working/cogant/manuscript/
+uv run python -m infrastructure.validation.cli markdown ./projects/working/cogant/docs/manuscript/
 uv run python -m infrastructure.validation.cli markdown ./projects/working/cogant/output/manuscript/
 ```
 
@@ -161,7 +161,7 @@ When this tree is linked under the parent template as
 `projects/working/cogant/`, the template renderer remains available:
 
 ```bash
-uv run python scripts/pipeline/stage_03_render.py --project working/COGANT --skip-manuscript-hydration
+uv run python scripts/pipeline/stage_03_render.py --project working/cogant --skip-manuscript-hydration
 ```
 
 ## See also
