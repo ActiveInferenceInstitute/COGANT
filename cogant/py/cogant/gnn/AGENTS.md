@@ -74,7 +74,7 @@ validate stage always attempts the advisory ``parse_upstream_model_gnn_md``
 summary (upstream ``parse_gnn_file``) and records an ``error`` entry when the
 extra is absent; that summary never fails the stage.
 
-Upstream is **CC-BY-NC-SA-4.0**; see ``LICENSES.md`` in the package root.
+Upstream is **Apache-2.0** (from GNN 5.4.0); see ``LICENSES.md`` in the package root.
 
 #### Upstream 25-step pipeline pass (opt-in)
 

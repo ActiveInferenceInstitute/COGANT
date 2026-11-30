@@ -73,8 +73,8 @@ server = [
     "uvicorn[standard]>=0.54",
 ]
 upstream = [
-    # Exact commit peeled from the published v5.2.1 annotated release tag.
-    "generalized-notation-notation @ git+https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git@c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+    # Exact commit peeled from the published v5.4.0 annotated release tag.
+    "generalized-notation-notation @ git+https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git@e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
 ]
 all = [
     "pytest>=9.1",
