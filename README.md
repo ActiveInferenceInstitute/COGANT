@@ -117,7 +117,7 @@ uv run python tools/audit_manuscript_numbers.py
 When linked under the parent template as `projects/working/cogant/`, also run from the template root:
 
 ```bash
-uv run python -m infrastructure.validation.cli markdown projects/working/cogant/manuscript/
+uv run python -m infrastructure.validation.cli markdown projects/working/cogant/docs/manuscript/
 uv run python -m infrastructure.validation.cli markdown projects/working/cogant/output/manuscript/
 ```
 
@@ -150,7 +150,7 @@ uv run --directory cogant python ../scripts/render_manuscript.py
 
 Missing figure sources fail before rendering; generate them with
 `cd cogant && uv run python ../run_all.py --targets calculator,flask_app`. Parent
-template rendering (`scripts/03_render_pdf.py --project working/cogant`) still
+template rendering (`scripts/pipeline/stage_03_render.py --project working/cogant`) still
 applies when this tree is linked under `projects/working/cogant/`.
 
 The same generator refreshes manuscript figures under `output/figures/` by

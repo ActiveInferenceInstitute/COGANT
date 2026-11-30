@@ -89,4 +89,4 @@ related-work claims.
 | Manuscript editorial protocol | `AGENTS.md` | Canonical sources of truth, exclusion rules, sync cadence |
 | Manuscript structure index | `README.md` | Section ordering, discovery, validation commands |
 | Link verification | `../cogant/docs/verify_manuscript_links.py` | Checks relative links in `manuscript/*.md` against the package tree |
-| Markdown validation | `uv run python tools/audit_manuscript_crossrefs.py` locally; `uv run python -m infrastructure.validation.cli markdown ./projects/working/cogant/manuscript/` after linking into the parent template | Manuscript cross-reference and template-level Markdown integrity checks |
+| Markdown validation | `uv run python tools/audit_manuscript_crossrefs.py` locally; `uv run python -m infrastructure.validation.cli markdown ./projects/working/cogant/docs/manuscript/` after linking into the parent template | Manuscript cross-reference and template-level Markdown integrity checks |

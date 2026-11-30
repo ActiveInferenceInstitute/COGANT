@@ -84,7 +84,7 @@ These checks are why the round-trip and coverage numbers in this paper are repro
 
 ## Relation to the template repository
 
-In this standalone checkout, COGANT is checked with the local project commands (`tools/audit_manuscript_crossrefs.py`, `tools/audit_manuscript_numbers.py`, `cogant/docs/verify_manuscript_links.py`, and the package test suite). When the same tree is linked into the parent template under `projects/working/cogant/`, the root `./run.sh` discovery layer can execute it with `src/`, `tests/`, and `pyproject.toml` per template rules, and Markdown can also be checked from the template repository root with `uv run python -m infrastructure.validation.cli markdown ./projects/working/cogant/manuscript/`.
+In this standalone checkout, COGANT is checked with the local project commands (`tools/audit_manuscript_crossrefs.py`, `tools/audit_manuscript_numbers.py`, `cogant/docs/verify_manuscript_links.py`, and the package test suite). When the same tree is linked into the parent template under `projects/working/cogant/`, the root `./run.sh` discovery layer can execute it with `src/`, `tests/`, and `pyproject.toml` per template rules, and Markdown can also be checked from the template repository root with `uv run python -m infrastructure.validation.cli markdown ./projects/working/cogant/docs/manuscript/`.
 
 ## Validation gates
 
