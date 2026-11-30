@@ -30,6 +30,7 @@ repository/package split. Content stays with its owning page.
 - [Design](../DESIGN.md)
 - [Information-system architecture](../ISA.md)
 - [Gate arms and local/CI commands](guides/RUN_GUIDE.md)
+- [GNN interoperability](guides/gnn_interoperability.md)
 - [GNN pin and conformance scope](../.github/GNN.md)
 - [Manuscript source and rendering](manuscript/README.md)
 - [Latest successful-render receipt](manuscript-render.json)
