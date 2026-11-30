@@ -31,6 +31,6 @@ See [`AGENTS.md`](AGENTS.md) for the full `upstream_*` API surface,
 the 25-step catalogue, the `UpstreamPipelineConfig` reference, the
 opt-in `COGANT_ENABLE_UPSTREAM_GNN` / kill-switch `COGANT_DISABLE_UPSTREAM_GNN`
 env flags (upstream validation is off by default), and the upstream
-**CC-BY-NC-SA-4.0** license note (also tracked in `cogant/LICENSES.md`).
+**Apache-2.0** license note (also tracked in `cogant/LICENSES.md`).
 Current compatibility scope and retained historical results live in the
 [upstream audit surface](../../../../docs/evaluation/GNN_UPSTREAM_AUDIT_SURFACE.md).

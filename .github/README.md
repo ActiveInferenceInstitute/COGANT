@@ -84,8 +84,8 @@ If you use COGANT, please cite the archived release (metadata in [`CITATION.cff`
 COGANT is released under the [MIT License](../LICENSE).
 
 It depends on the Active Inference Institute **generalized-notation-notation** package (Python
-import `src.gnn`) for parsing and validating against the upstream GNN toolchain; that dependency is
-licensed **CC-BY-NC-SA-4.0** (see [`cogant/LICENSES.md`](../cogant/LICENSES.md)). COGANT's own code
+import `gnn`) for parsing and validating against the upstream GNN toolchain; that dependency is
+licensed **Apache-2.0** (see [`cogant/LICENSES.md`](../cogant/LICENSES.md)). COGANT's own code
 remains MIT.
 
 ## More

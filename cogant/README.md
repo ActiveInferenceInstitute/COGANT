@@ -50,7 +50,7 @@ It is not part of normal installation, routine tests, or the `all` extra because
 the upstream install is large and network/disk-intensive. The `upstream` extra
 pins the exact released commit (`cogant/pyproject.toml`, mirrored in `uv.lock`), and
 the bridge reports an unavailable upstream separately from validation failure.
-That package is licensed **CC-BY-NC-SA-4.0**; see [`LICENSES.md`](LICENSES.md).
+That package is licensed **Apache-2.0** (from GNN 5.4.0); see [`LICENSES.md`](LICENSES.md).
 COGANT itself remains MIT. The `GNN v2.0.0` value COGANT writes under
 `## GNNVersionAndFlags` is COGANT's own schema identifier, not the upstream
 package release.
@@ -264,7 +264,7 @@ are tracked in [`docs/theory/active_inference.md § Known limitations`](docs/the
 
 ## License
 
-MIT — see [`LICENSES.md`](LICENSES.md) for the COGANT license and third-party license notes (the optional upstream `generalized-notation-notation` package, import `gnn`, is CC-BY-NC-SA-4.0).
+MIT — see [`LICENSES.md`](LICENSES.md) for the COGANT license and third-party license notes (the optional upstream `generalized-notation-notation` package, import `gnn`, is Apache-2.0 from GNN 5.4.0).
 
 ## Citation
 
