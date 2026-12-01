@@ -8,7 +8,7 @@ public API uses ``validate_gnn_syntax`` / ``validate_gnn_source`` /
 ``check_gnn_file_structure`` (the GNN 2.x ``validate_gnn*`` aliases were
 deleted upstream).
 
-Upstream is **CC-BY-NC-SA-4.0**; see ``LICENSES.md`` at the package root.
+Upstream is **Apache-2.0** (from GNN 5.4.0); see ``LICENSES.md`` at the package root.
 
 All call sites use lazy ``importlib`` loading so importing ``cogant`` does not
 eagerly initialize JAX/PyTorch until a bridge function runs.

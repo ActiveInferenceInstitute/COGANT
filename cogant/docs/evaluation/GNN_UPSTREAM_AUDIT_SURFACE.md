@@ -9,11 +9,11 @@ current compatibility scope. Dated earlier results are retained separately.
 | Field | Value |
 | --- | --- |
 | Distribution | `generalized-notation-notation` (optional `cogant[upstream]` extra; not part of `all`) |
-| Pin (`.github/gnn-pin.json`; dependency installation recorded in `cogant/pyproject.toml` and `cogant/uv.lock`) | `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` |
-| Distribution version / `gnn.__version__` | `5.2.1` / `5.2.1` |
-| Pin tag | [v5.2.1](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.1), peeled to the exact pinned commit |
+| Pin (`.github/gnn-pin.json`; dependency installation recorded in `cogant/pyproject.toml` and `cogant/uv.lock`) | `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` |
+| Distribution version / `gnn.__version__` | `5.4.0` / `5.4.0` |
+| Pin tag | [v5.4.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0), peeled to the exact pinned commit |
 | Import package | top-level `gnn` (GNN >= 4.0; the GNN 2.x `src.gnn` surface no longer exists) |
-| License | CC-BY-NC-SA-4.0 (see [`LICENSES.md`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/LICENSES.md)) |
+| License | Apache-2.0 from 5.4.0; releases up to 5.3.0 were CC-BY-NC-SA-4.0 (see [`LICENSES.md`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/LICENSES.md)) |
 
 The `GNN v2.0.0` value under `## GNNVersionAndFlags` in every COGANT
 `model.gnn.md` is COGANT's own schema identifier
@@ -22,7 +22,15 @@ upstream package release above.
 
 ## Current conformance scope
 
-The current pin update qualified the shared reader, dependency lock, and the
+The v5.4.0 pin update (2026-11-30) moves the pin, the `upstream` extra and the
+lock together. GNN 5.4.0 changes licensing only; its software behavior is
+unchanged from 5.3.0. The hosted workflows are disabled, so the full package
+and metrics qualification of this update ran locally on 2026-12-01 and
+regenerated `cogant/evaluation/METRICS.yaml` at the pin update.
+[COGANT #38](https://github.com/ActiveInferenceInstitute/COGANT/pull/38)
+records the commands and results.
+
+The previous pin update qualified the shared reader, dependency lock, and the
 emitted calculator package against v5.2.1. The bridge tests included installed
 release identity and upstream Steps 3, 5 and 6. [COGANT #32](https://github.com/ActiveInferenceInstitute/COGANT/pull/32)
 

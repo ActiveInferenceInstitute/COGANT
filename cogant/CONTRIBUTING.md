@@ -180,7 +180,7 @@ cp CHANGELOG.md docs/changelog.md
 COGANT is MIT-licensed. By submitting a contribution you agree to license your work under
 the same terms. See [`LICENSES.md`](LICENSES.md) for the full text and third-party
 license notes (the optional upstream `generalized-notation-notation` package, import `gnn`,
-is CC-BY-NC-SA-4.0).
+is Apache-2.0 from GNN 5.4.0).
 
 ## Questions?
 
