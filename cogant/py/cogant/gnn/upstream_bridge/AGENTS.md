@@ -20,7 +20,7 @@ keeping heavy dependencies (JAX, PyTorch) out of the eager import path.
   "unavailable") when the distribution is missing, older than
   `MIN_UPSTREAM_MAJOR` (4), or when the importable `gnn` package belongs to
   a different distribution.
-* Upstream license: **CC-BY-NC-SA-4.0** — see `cogant/LICENSES.md`.
+* Upstream license: **Apache-2.0** (from GNN 5.4.0) — see `cogant/LICENSES.md`.
 * Upstream calls are **opt-in**. `GNNValidator.validate_package` runs
   upstream validation only for `upstream_gnn=True`, or for
   `upstream_gnn=None` when `COGANT_ENABLE_UPSTREAM_GNN` is truthy
