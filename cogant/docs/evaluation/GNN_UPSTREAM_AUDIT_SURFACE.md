@@ -24,8 +24,11 @@ upstream package release above.
 
 The v5.4.0 pin update (2026-11-30) moves the pin, the `upstream` extra and the
 lock together. GNN 5.4.0 changes licensing only; its software behavior is
-unchanged from 5.3.0. Full package and metrics qualification against v5.4.0 is
-pending and is not claimed on this page.
+unchanged from 5.3.0. The hosted workflows are disabled, so the full package
+and metrics qualification of this update ran locally on 2026-12-01 and
+regenerated `cogant/evaluation/METRICS.yaml` at the pin update.
+[COGANT #38](https://github.com/ActiveInferenceInstitute/COGANT/pull/38)
+records the commands and results.
 
 The previous pin update qualified the shared reader, dependency lock, and the
 emitted calculator package against v5.2.1. The bridge tests included installed
