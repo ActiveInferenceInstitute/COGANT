@@ -182,6 +182,24 @@ all finite-horizon policies or claim globally optimal POMDP control. The
 lower-level policy scorer can sum this objective along an explicitly supplied
 finite action sequence, without branching over future observations.
 
+### Reproducing the finite categorical checks
+
+The regression tests compare risk and ambiguity for informative and
+uninformative likelihoods, reject observations with zero evidence, and check
+the ordering of filtering and control. Separate cases compare preference
+sensitivities against analytic results and finite differences, execute an
+exported kernel in isolation, and verify that inference traces preserve
+conditioning, action, and source identity. Run these cases from the
+repository root.
+
+```bash
+uv run --directory cogant --extra dev pytest -q --no-cov \
+  tests/unit/test_categorical_inference_contracts.py \
+  tests/unit/test_categorical_preference_sensitivity.py \
+  tests/unit/test_categorical_shared_execution.py \
+  tests/unit/test_inference_trace_artifact.py
+```
+
 ### Source-bound execution and evidential scope
 
 Inference artifacts bind the exact GNN text and parsed matrix snapshot with
