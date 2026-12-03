@@ -13,8 +13,9 @@ conventions without importing the template package:
   with surviving placeholders.
 * Figure registry: ``tools/manuscript_figure_registry.py`` entries are checked
   against the generated files by ``tools/manuscript_figures.py --strict``.
-* One render command: pandoc + pandoc-crossref + citeproc over
-  ``output/manuscript/`` with ``output/figures/`` on the resource path.
+* One render command: Pandoc and pandoc-crossref prepare the document.
+  Latexmk coordinates XeLaTeX and BibTeX over ``output/manuscript/`` with
+  ``output/figures/`` on the resource path.
 
 Usage (from the COGANT project root)::
 
@@ -208,7 +209,10 @@ def pandoc_command(
         "-o",
         str(pdf),
         "--from=markdown+tex_math_dollars+raw_tex+header_attributes+pipe_tables+citations",
-        "--pdf-engine=xelatex",
+        "--pdf-engine=latexmk",
+        "--pdf-engine-opt=-xelatex",
+        "--pdf-engine-opt=-bibtex",
+        "--pdf-engine-opt=-Werror",
         "--standalone",
         "--number-sections",
         # Resource paths first, then filters, then citation machinery: the
@@ -228,8 +232,8 @@ def pandoc_command(
         command.extend(["--filter", crossref])
     bibliography = INJECTED_DIR / "references.bib"
     if bibliography.is_file():
-        # The PDF lane uses natbib (the preamble loads it), matching the parent
-        # template's combined-PDF command; pandoc drives bibtex itself.
+        # Match the parent template's natbib and BibTeX route. Latexmk
+        # reads the auxiliary file and reruns XeLaTeX after BibTeX.
         command.extend(["--natbib", f"--bibliography={bibliography}"])
     return command
 
@@ -265,12 +269,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    status = tool_error(["pandoc"])
+    status = tool_error(["pandoc", "pandoc-crossref", "latexmk", "xelatex", "bibtex"])
     if status:
         return status
     crossref = shutil.which("pandoc-crossref")
-    if not crossref:
-        print("render_manuscript: pandoc-crossref unavailable; cross-references will not resolve", file=sys.stderr)
 
     if not args.skip_generate:
         if generate_injected_manuscript() != 0:
@@ -300,8 +302,6 @@ def main(argv: list[str] | None = None) -> int:
 
     config = load_config(INJECTED_DIR)
     preamble_tex = extract_preamble(INJECTED_DIR)
-    if shutil.which("xelatex") is None:
-        return tool_error(["xelatex"])
 
     command = pandoc_command(
         pandoc=shutil.which("pandoc") or "pandoc",

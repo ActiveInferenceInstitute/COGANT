@@ -94,8 +94,10 @@ The Python setup in every job uses the org composite action
 
 ## Prerequisites for the non-Python arms
 
-- `manuscript`: `pandoc`, `pandoc-crossref`, and `xelatex` on `PATH`, plus
-  generated run artifacts. The preamble requires `algorithm2e.sty` and
+- `manuscript`: `pandoc`, `pandoc-crossref`, `latexmk`, `xelatex`, and
+  `bibtex` on `PATH`, plus generated run artifacts. Latexmk runs BibTeX
+  and requires all references and citations to resolve. The preamble
+  requires `algorithm2e.sty` and
   `siunitx.sty`. Debian provides both in `texlive-science`. Verify your TeX
   installation with `kpsewhich algorithm2e.sty` and `kpsewhich siunitx.sty`.
   Missing figure sources fail the arm. Generate them with `cd cogant && uv run
