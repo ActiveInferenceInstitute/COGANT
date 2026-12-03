@@ -80,10 +80,11 @@ has exactly one ruff invocation, `run_gate.py lint`.
   What the job parses is recorded in [`.github/GNN.md`](../../.github/GNN.md).
 - The job prepares the upstream environment through the `upstream` extra in
   [`cogant/pyproject.toml`](../../cogant/pyproject.toml), then calls
-  `python -m gnn.importers check` on the project root with `--require-pointer`,
+  `cogant/scripts/check_gnn_importer.py` on the project root with `--require-pointer`,
   `--workflow .github/workflows/ci.yml` and `--job gnn-conformance`.
-  The shared reader owns the pin, pointer and discovered specification checks.
-  The audit surface uses `gnn.importers.read_pin` for the expected revision;
+  The wrapper verifies the reviewed producer inputs before invoking the shared
+  reader for pin, pointer, and specification checks. The audit surface reads
+  the expected revision through the reviewed bootstrap;
   `cogant/uv.lock` supplies dependency observations, not another expected pin.
   Shared-reader adoption arrived with the pin advance from `v5.0.3`
   (`8f293d9b`) to `v5.1.0` (`75c834bd`); the interim local readers are gone,
@@ -105,7 +106,9 @@ The Python setup in every job uses the org composite action
 - `gnn`: the `upstream` extra builds `h5py`, which needs the HDF5 system
   library on macOS/Python versions without a prebuilt wheel. CI uses Python
   3.12, where the wheel is available; on this host the arm can run under 3.12
-  with `UV_PYTHON=3.12 UV_PROJECT_ENVIRONMENT=.venv-gnn`.
+  with `UV_PYTHON=3.12 UV_PROJECT_ENVIRONMENT=.venv-gnn`. Prepare the reviewed
+  inputs listed in [the GNN setup guide](../../.github/GNN.md) before
+  running that arm.
 - A successful `manuscript` render writes
   [`manuscript-render.json`](../manuscript-render.json): source commit,
   repository-relative PDF artifact location, and exact byte count. Commit this
