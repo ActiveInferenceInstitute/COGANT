@@ -46,3 +46,25 @@ def test_render_receipt(tmp_path, monkeypatch, returncode, size, success):
         }
     else:
         assert receipt.read_text() == "previous successful render\n"
+
+def test_pdf_command_runs_bibtex_and_requires_resolved_references(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("render_manuscript", ROOT / "scripts/render_manuscript.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(module, "INJECTED_DIR", tmp_path)
+    bibliography = tmp_path / "references.bib"
+    bibliography.write_text("@article{example, title={A bibliography}, year={2025}}\n")
+    command = module.pandoc_command(
+        pandoc="pandoc",
+        combined=tmp_path / "paper.md",
+        pdf=tmp_path / "paper.pdf",
+        preamble_tex=None,
+        config={},
+        crossref="pandoc-crossref",
+    )
+    assert "--pdf-engine=latexmk" in command
+    assert "--pdf-engine-opt=-xelatex" in command
+    assert "--pdf-engine-opt=-bibtex" in command
+    assert "--pdf-engine-opt=-Werror" in command
+    bibliography_flag = f"--bibliography={bibliography}"
+    assert command.index("--filter") < command.index("--natbib") < command.index(bibliography_flag)

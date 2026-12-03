@@ -147,9 +147,10 @@ uv run --directory cogant python ../scripts/render_manuscript.py
 The script injects registered manuscript variables from
 `cogant/evaluation/METRICS.yaml` (via `scripts/z_generate_manuscript_variables.py`),
 validates the figure registry against `output/figures/`, and renders one PDF to
-`output/manuscript/COGANT.pdf` with pandoc, pandoc-crossref and xelatex. It
+`output/manuscript/COGANT.pdf` with Pandoc, pandoc-crossref, XeLaTeX, and BibTeX. It
 refuses to render while a placeholder survives or a registered figure is
-missing. Requires `pandoc`, `pandoc-crossref` and a LaTeX engine on `PATH`.
+missing. Install `pandoc`, `pandoc-crossref`, `latexmk`, `xelatex`, and `bibtex`
+on `PATH`. Latexmk fails the build when citations or references remain unresolved.
 
 Figure sources come from real runs; generate them first when they are absent:
 
