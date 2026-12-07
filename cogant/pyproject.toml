@@ -74,7 +74,7 @@ server = [
 ]
 upstream = [
     # Exact commit peeled from the published v5.4.0 annotated release tag.
-    "generalized-notation-notation @ git+https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git@e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
+    "generalized-notation-notation @ git+https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git@574a43ed25670d52e1e6c0a8418ab25cb2f47041",
 ]
 all = [
     "pytest>=9.1",
