@@ -15,7 +15,7 @@ import re
 from cogant.schema import versions
 
 # ``GNNVersionAndFlags`` patterns quoted verbatim from the pinned upstream
-# commit (``.github/gnn-pin.json`` -> ``v5.4.0`` / ``e2bba8ae``):
+# commit (``.github/gnn-pin.json`` -> ``v6.0.0`` / ``574a43ed``):
 # ``src/gnn/schemas/json.json`` and ``src/gnn/schemas/yaml.yaml``.
 JSON_SCHEMA_PATTERN = r"^GNN v[0-9]+\.[0-9]+$|^GNN v[0-9]+$"
 YAML_SCHEMA_PATTERN = r"^GNN v[0-9]+(\.[0-9]+)?( .+)?$"

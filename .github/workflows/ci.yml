@@ -1,3 +1,6 @@
+# Hosted GitHub Actions is currently unavailable for the organization, so this
+# workflow does not run. Local evidence: `python run_gate.py all`
+# (see docs/guides/RUN_GUIDE.md). The file stays as the contract.
 name: CI
 
 on:
