@@ -49,6 +49,12 @@ not run separately in CI because `test-full` collects the property tree.
 
 ## CI mapping
 
+**Hosted CI is currently unavailable.** GitHub Actions is turned off for the
+ActiveInferenceInstitute organization, so the workflows below do not run and a
+hosted run is not evidence. The evidence for a change is a local
+`python run_gate.py all`. The workflows stay as the contract for when hosted
+CI returns.
+
 | Workflow job (key / display) | Gate invocation |
 | --- | --- |
 | `static` / Static gates (lint, content, docs) | `python ../run_gate.py --prepare lint content docs` |
@@ -69,8 +75,8 @@ has exactly one ruff invocation, `run_gate.py lint`.
 
 - Pin file: [`.github/gnn-pin.json`](../../.github/gnn-pin.json), schema
   `gnn-importer-pin/v1`, repository
-  `ActiveInferenceInstitute/Generalized_Notation_Notation`, tag `v5.4.0`,
-  commit `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`.
+  `ActiveInferenceInstitute/Generalized_Notation_Notation`, tag `v6.0.0`,
+  commit `574a43ed25670d52e1e6c0a8418ab25cb2f47041`.
 - Workflow job: key `gnn-conformance`, display name
   `gnn conformance (pinned)`, in
   [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
