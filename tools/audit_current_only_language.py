@@ -64,7 +64,6 @@ BANNED_PATTERNS = (
     BannedPattern("removed-version", _p("v", "0.1.0")),
     BannedPattern("removed-version", _p("v", "0.2.0")),
     BannedPattern("removed-version", _p("v", "0.5")),
-    BannedPattern("removed-gnn-version", _p("GNN v", "1")),
     BannedPattern("removed-gnn-version", _p("v", "1.1")),
     BannedPattern("removed-gnn-version", _p("v", "1.6")),
     BannedPattern("removed-gnn-version", _p("GNNVersion=1", ".0")),

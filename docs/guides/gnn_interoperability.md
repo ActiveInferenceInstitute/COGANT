@@ -13,7 +13,8 @@ check that answers your question.
 
 The optional `upstream` extra selects the exact source revision recorded in
 [the importer pin](../../.github/gnn-pin.json). A COGANT-generated document's
-`GNNVersionAndFlags` field identifies COGANT's schema for that document. The
+`GNNVersionAndFlags` field carries the upstream value `GNN v1`; COGANT's schema
+id is `cogant_schema: 2.0.0` under `## ModelParameters`. The
 [GNN audit reference](../../cogant/docs/evaluation/GNN_UPSTREAM_AUDIT_SURFACE.md)
 explains which results belong to which upstream revision.
 

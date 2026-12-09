@@ -28,9 +28,9 @@ keeping heavy dependencies (JAX, PyTorch) out of the eager import path.
   and the 25-step pass needs `PipelineConfig.upstream_gnn_pipeline = True`.
   `COGANT_DISABLE_UPSTREAM_GNN` (truthy) beats `COGANT_ENABLE_UPSTREAM_GNN`
   for `upstream_gnn=None`; an explicit `True`/`False` always wins.
-* The `GNN v2.0.0` value under `## GNNVersionAndFlags` is COGANT's own schema
-  identifier (`cogant.schema.versions.CURRENT_GNN_VERSION`), not the upstream
-  release.
+* The `GNN v1` value under `## GNNVersionAndFlags` is the upstream version id
+  (`cogant.schema.versions.UPSTREAM_GNN_VERSION_ID`); COGANT's schema id is
+  `cogant_schema: 2.0.0` under `## ModelParameters`.
 
 ### Required producer inputs
 
