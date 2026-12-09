@@ -10,16 +10,15 @@ keeping heavy dependencies (JAX, PyTorch) out of the eager import path.
 
 * **Optional** dependency: installed only through the `upstream` extra
   (`uv sync --extra upstream`; not part of `all`). The extra pins a full
-  commit of the published GNN v5.1.0 tag in `cogant/pyproject.toml`
+  commit of the published GNN v6.0.0 tag in `cogant/pyproject.toml`
   (mirrored in `uv.lock`). `.github/gnn-pin.json` is the one statement of the
   expected revision: `tools/gnn_upstream_audit_surface.py` reads it through
-  `gnn.importers.read_pin`, `tools/audit_release_integrity.py` keeps the extra
-  and the lock in agreement, and `cogant/scripts/gnn_conformance_probe.py`
+  the reviewed producer bootstrap. `tools/audit_release_integrity.py` checks
+  agreement between the extra and the lock. `cogant/scripts/gnn_conformance_probe.py`
   rejects an installed PEP 610 commit that differs from the pin.
-* Version gate: `_require_upstream_gnn()` raises `ImportError` (surfaced as
-  "unavailable") when the distribution is missing, older than
-  `MIN_UPSTREAM_MAJOR` (4), or when the importable `gnn` package belongs to
-  a different distribution.
+* Admission: `_require_upstream_gnn()` raises `ImportError` when independently
+  bound bootstrap/manifest inputs or exact source identity cannot qualify.
+  Version metadata alone is not source admission. See the required inputs below.
 * Upstream license: **Apache-2.0** (from GNN 5.4.0) — see `cogant/LICENSES.md`.
 * Upstream calls are **opt-in**. `GNNValidator.validate_package` runs
   upstream validation only for `upstream_gnn=True`, or for
@@ -33,6 +32,29 @@ keeping heavy dependencies (JAX, PyTorch) out of the eager import path.
   identifier (`cogant.schema.versions.CURRENT_GNN_VERSION`), not the upstream
   release.
 
+### Required producer inputs
+
+`COGANT_GNN_BOOTSTRAP` and `COGANT_GNN_MANIFEST` select independently reviewed
+artifacts whose trusted hashes are checked before target imports. The complete
+manifest, not only importer-file digests, binds the selected package.
+`COGANT_GNN_PIN` can select the checkout's canonical `.github/gnn-pin.json`.
+Use the v6.0.0 producer inputs and pinned installation in
+[the GNN setup guide](../../../../../.github/GNN.md). For a COGANT wheel,
+set `COGANT_GNN_PIN` explicitly to the canonical pin.
+
+`COGANT_GNN_ORIGIN=installed` is the default and requires genuine matching
+PEP610 VCS origin and package content. Explicit `source` mode additionally
+requires `COGANT_GNN_SOURCE_ROOT`; it never certifies installed-origin acceptance.
+Neither unavailable mode silently falls back to the other. Do not manufacture
+distribution metadata or copy bootstrap code over the target importer.
+
+Keep the qualified context active during target calls, lazy iteration and
+serialization. Numbered Python workers require their own startup/source receipts;
+a parent receipt alone does not certify descendants. Missing parser dependencies
+remain failures even when source bytes qualify. These controls do not establish
+scientific semantics, release readiness or arbitrary-code isolation.
+
+
 ## Public API
 
 All callers should use the `upstream_*` facade — never `import gnn`
@@ -40,8 +62,8 @@ directly anywhere else in the package.
 
 | Symbol | Returns | Use |
 | --- | --- | --- |
-| `is_upstream_gnn_available()` | `bool` | Probe (runs the version/ownership gate); never raises. |
-| `upstream_version()` | `str \| None` | Upstream `gnn.__version__` (`"5.1.0"` for the current pin), when available. |
+| `is_upstream_gnn_available()` | `bool` | Checks the selected upstream source and returns a Boolean. |
+| `upstream_version()` | `str \| None` | Upstream `gnn.__version__` (`"5.4.0"` for the current pin), when available. |
 | `UPSTREAM_DISTRIBUTION`, `UPSTREAM_IMPORT_NAME`, `MIN_UPSTREAM_MAJOR`, `DEFAULT_VALIDATION_LEVEL` | constants | `"generalized-notation-notation"`, `"gnn"`, `4`, `"standard"`. |
 | `UpstreamGNNValidation` | dataclass | Outcome of a validation call (`available`, `ok`, `errors`, `version`, `skipped_reason`). |
 | `run_upstream_validate_gnn(markdown, *, validation_level="standard")` | `UpstreamGNNValidation` | Stage the markdown to a temporary `.gnn.md` file and run upstream `validate_gnn_syntax` at the given `ValidationLevel` (`basic` / `standard` / `strict` / `research` / `round_trip`). |
@@ -166,8 +188,9 @@ counts them in `executed`.
   upstream imports happen inside the function body via
   `_require_upstream_gnn()` so `import cogant` does not pull in JAX.
 * `run_upstream_validate_gnn` never raises on a missing upstream — it
-  returns `UpstreamGNNValidation(available=False, ok=True, skipped_reason=…)`
-  so callers can fall back to COGANT-only checks. The thin `upstream_*`
+  returns `UpstreamGNNValidation(available=False, ok=False, skipped_reason=…)`.
+  Core-only validation remains distinct; unavailable is not a successful upstream check.
+  The thin `upstream_*`
   passthroughs raise `ImportError` when upstream is unavailable;
   `parse_upstream_model_gnn_md` returns a dict with an `"error"` key instead.
 * Parsing helpers return JSON-coercible payloads via `json_safe()` so the
