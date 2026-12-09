@@ -2,7 +2,7 @@
 full_pomdp
 
 ## GNNVersionAndFlags
-GNN v2.0.0
+GNN v1
 
 ## ModelName
 full_pomdp
@@ -50,6 +50,9 @@ o_sensor=Observation
 u_action=Action
 C_preferences=Preference
 E_habits=HabitVector
+
+## ModelParameters
+cogant_schema: 2.0.0
 
 ## Footer
 GNN specification for the `full_pomdp` zoo example. Emitted by COGANT.

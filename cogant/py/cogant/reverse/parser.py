@@ -1,10 +1,12 @@
 """GNN markdown → :class:`ReverseGNNModel` parser.
 
 This module is the inverse of :mod:`cogant.gnn.formatter`. It reads a
-GNN markdown file (COGANT schema ``GNN v2.0.0``, including the bundle emitted by
-current COGANT) and extracts the structured content required to synthesize a
+GNN markdown file and extracts the structured content required to synthesize a
 Python package: the state space, observation modalities, actions,
-policies, constraints, ontology annotations, and A/B/C/D matrices.
+policies, constraints, ontology annotations, and A/B/C/D matrices. Both header
+forms are accepted: the old ``GNN v2.0.0`` value and the current upstream
+``GNN v1`` value with ``cogant_schema: 2.0.0`` under ``## ModelParameters``.
+Upstream-only GNN files remain parseable even when the schema id is absent.
 
 Connection and section parsing accepts bare upstream connection
 syntax (``D_f0>s_f0``), grouped multi-source edges (``(A_m0, s_f0)>o_m0``),
@@ -39,6 +41,8 @@ from pathlib import Path
 from typing import Any, Literal
 
 from cogant.reverse.fenced import MatrixValue, read_matrices
+from cogant.schema.detector import detect_version
+from cogant.schema.versions import UNSUPPORTED_GNN_VERSION
 
 logger = logging.getLogger(__name__)
 
@@ -120,6 +124,9 @@ class ReverseGNNModel:
         human_names: Map from ``s_f0``-style slot to the human-readable
             name pulled from ``## State Space`` → ``### State Variables``.
             Used by the planner to produce meaningful Python identifiers.
+        schema_version: Detected COGANT schema id (``"2.0.0"``) for either
+            accepted header form, or ``"unsupported"`` when the document does
+            not declare COGANT's schema contract.
     """
 
     model_name: str = "cogant_model"
@@ -141,6 +148,7 @@ class ReverseGNNModel:
     degraded: bool = False
     diagnostics: list[str] = field(default_factory=list)
     matrix_source: Literal["parameterization", "fenced"] = "parameterization"
+    schema_version: str = UNSUPPORTED_GNN_VERSION
 
     @property
     def n_hidden_factors(self) -> int:
@@ -1163,6 +1171,7 @@ def parse_gnn(gnn: str | Path) -> ReverseGNNModel:
         raise TypeError(f"parse_gnn: expected str or Path, got {type(gnn).__name__}")
 
     model = ReverseGNNModel()
+    model.schema_version = detect_version(text)
     sections = _split_sections(text)
 
     def first(name: str) -> str | None:

@@ -2,7 +2,7 @@
 hierarchical
 
 ## GNNVersionAndFlags
-GNN v2.0.0
+GNN v1
 
 ## ModelName
 hierarchical
@@ -40,6 +40,9 @@ D_planner_prior=PriorBelief
 D_executor_prior=PriorBelief
 B_planner=TransitionMatrix
 B_executor=TransitionMatrix
+
+## ModelParameters
+cogant_schema: 2.0.0
 
 ## Footer
 GNN specification for the `hierarchical` zoo example. Emitted by COGANT.

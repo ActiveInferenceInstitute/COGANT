@@ -429,18 +429,16 @@ cogant plugin info <name>
 
 ### migrate
 
-Migrate GNN files to the current schema version. A Typer command group whose single subcommand is itself named `migrate` (so the full invocation is `cogant migrate migrate <path>`).
+Migrate GNN files to the current header form. A Typer command group whose single subcommand is itself named `migrate` (so the full invocation is `cogant migrate migrate <path>`). The rewrite changes the old `GNN v2.0.0` value under `## GNNVersionAndFlags` to `GNN v1` and ensures `cogant_schema: 2.0.0` appears under `## ModelParameters`; a file that already uses the current form is left byte-identical.
 
 ```bash
 cogant migrate migrate <path>
-cogant migrate migrate output/model.gnn.md --target 1.1
 cogant migrate migrate output/model.gnn.md --dry-run
 ```
 
 **Subcommand `migrate`:**
 - `path`: Path to GNN markdown file to migrate. Required.
-- `--dry-run`: Print diff without modifying the file.
-- `--target`: Target schema version. Default: `1.1`.
+- `--dry-run`: Report the rewrite without modifying the file.
 
 ### upstream-gnn
 

@@ -1,4 +1,4 @@
-"""Unit tests for AII GNN v2.0.0 spec compliance in COGANT's output formatter.
+"""Unit tests for AII GNN spec compliance in COGANT's output formatter.
 
 These tests assert the three non-conformances identified during the 2026-04-09
 GNN spec validation audit and fixed in this session:
@@ -8,7 +8,6 @@ GNN spec validation audit and fixed in this session:
 3. No duplicate ``## Connections`` header (COGANT extended section renamed).
 
 Spec source: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation
-             doc/gnn/reference/gnn_syntax.md v2.0.0
 Upstream type-checker: src/type_checker/checker.py
 
 All tests use real COGANT value objects — no mocks.
@@ -16,6 +15,7 @@ All tests use real COGANT value objects — no mocks.
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -30,6 +30,8 @@ if str(_PY_ROOT) not in sys.path:
 from cogant.gnn.formatter.base import GNNMarkdownFormatter
 from cogant.gnn.validator import GNNValidator
 from cogant.graph.builder import ProgramGraphBuilder
+from cogant.schema import CURRENT_GNN_VERSION, detect_version
+from cogant.schema.versions import COGANT_SCHEMA_ID, UPSTREAM_GNN_VERSION_ID
 from cogant.schemas.core import EdgeKind, NodeKind
 from cogant.schemas.graph import ProgramGraph
 from cogant.statespace.compiler import (
@@ -184,7 +186,7 @@ def _build_multi_observation_formatter() -> GNNMarkdownFormatter:
 
 
 class TestTimeSection:
-    """GNN 2.0.0 spec: Time section must use Discrete and Time=t separately."""
+    """upstream GNN spec: Time section must use Discrete and Time=t separately."""
 
     def test_dynamic_time_emits_discrete_keyword(self):
         """Dynamic model must have 'Discrete' on its own line (not 'DiscreteTime=t').
@@ -216,7 +218,7 @@ class TestTimeSection:
         fmt = _build_formatter(dynamic=True)
         md = fmt.format()
         assert "DiscreteTime=t" not in md, (
-            "The fused token 'DiscreteTime=t' is not a valid upstream GNN 2.0.0 "
+            "The fused token 'DiscreteTime=t' is not a valid upstream GNN "
             "time specification. Use 'Discrete' + 'Time=t' on separate lines."
         )
 
@@ -313,7 +315,7 @@ class TestConnectionSyntax:
 
 
 class TestNoDuplicateConnectionsHeader:
-    """GNN 2.0.0: Only one ## Connections section should appear in the document.
+    """upstream GNN: Only one ## Connections section should appear in the document.
 
     Having two ## Connections headers confuses the upstream parser which
     treats the second as a continuation of the first upstream connections block.
@@ -341,8 +343,31 @@ class TestNoDuplicateConnectionsHeader:
         )
 
 
+class TestVersionHeader:
+    """Emitted headers use the upstream GNN value plus COGANT's schema id."""
+
+    JSON_SCHEMA_PATTERN = r"^GNN v[0-9]+\.[0-9]+$|^GNN v[0-9]+$"
+    YAML_SCHEMA_PATTERN = r"^GNN v[0-9]+(\.[0-9]+)?( .+)?$"
+
+    def test_emitted_version_header_is_upstream_v1(self):
+        """``GNNVersionAndFlags`` matches the pinned upstream schema patterns."""
+        md = _build_formatter().format()
+        match = re.search(r"^## GNNVersionAndFlags\n(?P<value>[^\n]+)$", md, re.MULTILINE)
+        assert match is not None, "missing ## GNNVersionAndFlags section"
+        value = match.group("value")
+        assert value == UPSTREAM_GNN_VERSION_ID == "GNN v1"
+        assert re.fullmatch(self.JSON_SCHEMA_PATTERN, value), value
+        assert re.fullmatch(self.YAML_SCHEMA_PATTERN, value), value
+
+    def test_emitted_model_parameters_carries_cogant_schema_id(self):
+        """The COGANT schema id travels under ``## ModelParameters``."""
+        md = _build_formatter().format()
+        assert f"## ModelParameters\ncogant_schema: {COGANT_SCHEMA_ID}\n" in md
+        assert detect_version(md) == CURRENT_GNN_VERSION
+
+
 class TestUpstreamSectionOrder:
-    """GNN v2.0.0 spec: required upstream sections must appear in canonical order."""
+    """Required upstream GNN sections must appear in canonical order."""
 
     UPSTREAM_REQUIRED = [
         "GNNSection",
@@ -360,7 +385,7 @@ class TestUpstreamSectionOrder:
     ]
 
     def test_all_upstream_sections_present(self):
-        """All required upstream GNN v2.0.0 sections must appear."""
+        """All required upstream GNN sections must appear."""
         fmt = _build_formatter()
         md = fmt.format()
         for section in self.UPSTREAM_REQUIRED:
@@ -380,7 +405,7 @@ class TestUpstreamSectionOrder:
 
 
 class TestStateSpaceBlockSyntax:
-    """GNN 2.0.0 spec: StateSpaceBlock variable declarations must parse correctly."""
+    """upstream GNN spec: StateSpaceBlock variable declarations must parse correctly."""
 
     def test_variable_declarations_match_spec_pattern(self):
         """Each variable declaration must match pattern: NAME[dim,dim,...,type=T].
@@ -413,7 +438,7 @@ class TestStateSpaceBlockSyntax:
             )
 
     def test_variable_declarations_have_type_annotation(self):
-        """Each variable declaration must include 'type=' per GNN 2.0.0 spec."""
+        """Each variable declaration must include 'type=' per upstream GNN spec."""
         fmt = _build_formatter()
         md = fmt.format()
 
@@ -430,7 +455,7 @@ class TestStateSpaceBlockSyntax:
         ]
         for line in var_lines:
             assert "type=" in line, (
-                f"Variable declaration missing 'type=' annotation per GNN 2.0.0: {line!r}"
+                f"Variable declaration missing 'type=' annotation per upstream GNN: {line!r}"
             )
 
     def test_each_observation_modality_has_likelihood_matrix(self):
@@ -518,7 +543,7 @@ class TestValidatorSpec:
         # A minimal document with the correct time format
         md_correct = (
             "## GNNSection\nTest\n\n"
-            "## GNNVersionAndFlags\nGNN v2.0.0\n\n"
+            "## GNNVersionAndFlags\nGNN v1\n\n"
             "## ModelName\nTest\n\n"
             "## StateSpaceBlock\ns_f0[2,1,type=int]\n\n"
             "## Connections\nD_f0>s_f0\n\n"
@@ -526,13 +551,13 @@ class TestValidatorSpec:
             "## Equations\nQ(s) = softmax(ln(D) + ln(A^T * o))\n\n"
             "## Time\nDynamic\nDiscrete\nTime=t\nModelTimeHorizon=Unbounded\n\n"
             "## ActInfOntologyAnnotation\ns_f0=HiddenState\n\n"
-            "## ModelParameters\nnum_hidden_states=1\n\n"
+            "## ModelParameters\ncogant_schema: 2.0.0\nnum_hidden_states=1\n\n"
             "## Footer\nGenerated by COGANT.\n\n"
             "## Signature\npending\n"
         )
         errors = validator.validate_markdown(md_correct)
         # Should find no upstream section errors
-        upstream_errors = [e for e in errors if "upstream GNN v2.0.0 section" in e]
+        upstream_errors = [e for e in errors if "upstream GNN section" in e]
         assert upstream_errors == [], (
             f"Correct upstream document should have no section errors: {upstream_errors}"
         )

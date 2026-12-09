@@ -56,7 +56,7 @@ and fail fast when a reader sees an unsupported header. The v1.0.0 gate should
 make that behavior explicit across bundle manifests, validators, and fixtures.
 
 - [ ] `BundleManifest.schema_version: str` bump policy documented in `deprecation_policy.md`
-- [ ] `cogant migrate <bundle_dir>`: current-contract verifier that reports unsupported headers
+- [ ] `cogant migrate migrate <file>`: rewrite an old GNN header and report unsupported headers
 - [ ] Automated current-contract tests across all packaged fixtures
 - [ ] `cogant validate-bundle manifest.json`: includes schema version check + checksum verification
 

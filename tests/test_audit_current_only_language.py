@@ -13,7 +13,7 @@ import audit_current_only_language as audit  # noqa: E402
 
 def test_current_only_language_audit_rejects_removed_gnn_marker(tmp_path: Path) -> None:
     doc = tmp_path / "bad.md"
-    doc.write_text("## GNNVersionAndFlags\nGNN v" + "1\n", encoding="utf-8")
+    doc.write_text("## GNNVersionAndFlags\nGNN v" + "1.6\n", encoding="utf-8")
 
     findings = audit.audit([doc])
 
@@ -23,6 +23,9 @@ def test_current_only_language_audit_rejects_removed_gnn_marker(tmp_path: Path) 
 
 def test_current_only_language_audit_accepts_current_gnn_marker(tmp_path: Path) -> None:
     doc = tmp_path / "good.md"
-    doc.write_text("## GNNVersionAndFlags\nGNN v2.0.0\n", encoding="utf-8")
+    doc.write_text(
+        "## GNNVersionAndFlags\nGNN v1\n\n## ModelParameters\ncogant_schema: 2.0.0\n",
+        encoding="utf-8",
+    )
 
     assert audit.audit([doc]) == []

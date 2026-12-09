@@ -56,7 +56,7 @@ cogant upstream-gnn: Re-run the Active Inference Institute 25-step upstream GNN 
 
 cogant plugin list / cogant plugin info: Enumerate discovered plugins and print details about a specific plugin.
 
-cogant migrate: Migrate on-disk artifacts to the current bundle schema version.
+cogant migrate: Rewrite an old `GNN v2.0.0` header to `GNN v1` plus `cogant_schema: 2.0.0`; current files are unchanged.
 
 ## Usage Examples
 

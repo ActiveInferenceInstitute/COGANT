@@ -31,6 +31,6 @@
 | `version` | Print the COGANT version and exit. |
 | `upstream-gnn` | Re-run the Active Inference Institute 25-step upstream GNN pipeline (`python -m gnn.main`, optional `upstream` extra) on an existing `gnn_package/` directory. |
 | `plugin` | Manage and inspect COGANT plugins (subcommands: `list`, `info`). |
-| `migrate` | Migrate GNN files to the current schema version (single default leaf under the `migrate` sub-typer). |
+| `migrate` | Migrate GNN files to the current header form (single leaf under the `migrate` sub-typer). |
 
 See [Commands](commands.md) for full per-command argument and flag documentation.

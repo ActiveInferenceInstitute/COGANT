@@ -217,7 +217,7 @@ class GNNValidator:
         "validation_notes",
     ]
 
-    # Upstream GNN 2.0.0 headers. COGANT emits these at the top of
+    # Upstream GNN headers. COGANT emits these at the top of
     # ``model.gnn.md`` for upstream validation.
     UPSTREAM_SECTIONS = [
         "GNNSection",
@@ -350,7 +350,7 @@ class GNNValidator:
 
         Checks both the COGANT-extended canonical sections
         (``## Model Metadata``, ``## Source Coverage``, ``## Markov
-        Blanket``, etc.) and the upstream GNN 2.0.0 required headers
+        Blanket``, etc.) and the upstream GNN required headers
         (``## GNNSection``, ``## StateSpaceBlock``, ``## Connections``,
         ``## InitialParameterization``, ``## Equations``, ``## Time``,
         ``## ActInfOntologyAnnotation``, ``## ModelParameters``, etc.). Upstream section
@@ -372,7 +372,7 @@ class GNNValidator:
             if section_header.lower() not in lowered:
                 errors.append(f"Missing canonical section: {section}")
 
-        # 2) Upstream GNN 2.0.0 required sections — each must be present.
+        # 2) Upstream GNN required sections — each must be present.
         missing_upstream: list[str] = []
         upstream_offsets: list[tuple[str, int]] = []
         for section in self.UPSTREAM_SECTIONS:
@@ -383,7 +383,7 @@ class GNNValidator:
             else:
                 upstream_offsets.append((section, idx))
         for section in missing_upstream:
-            errors.append(f"Missing upstream GNN 2.0.0 section: {section}")
+            errors.append(f"Missing upstream GNN section: {section}")
 
         # 3) Upstream sections must appear in canonical order.
         if not missing_upstream and upstream_offsets:
@@ -391,7 +391,7 @@ class GNNValidator:
             found_order = [section for section, _ in sorted(upstream_offsets, key=lambda x: x[1])]
             if expected_order != found_order:
                 errors.append(
-                    "Upstream GNN 2.0.0 sections out of canonical order: "
+                    "Upstream GNN sections out of canonical order: "
                     f"found {found_order}, expected {expected_order}"
                 )
 

@@ -8,6 +8,11 @@
 `cogant/scripts/check_gnn_importer.py`. Its explicit checkout path and arguments
 select this repository's pin, pointer and specification files.
 
+Emitted `model.gnn.md` files declare `GNN v1` under `## GNNVersionAndFlags`;
+COGANT's own schema id is `cogant_schema: 2.0.0` under `## ModelParameters`.
+Bundles that still carry the old `GNN v2.0.0` value are accepted by the reader
+and can be rewritten with `cogant migrate migrate`.
+
 The job runs `uv sync --extra upstream --extra dev`, emits a package from
 `cogant/examples/control_positive/calculator` with the pipeline runner, and
 validates the resulting `gnn_package/model.gnn.md` at the `standard` and
