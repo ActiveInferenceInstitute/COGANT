@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Exported `model.gnn.md` headers change once: `## GNNVersionAndFlags` now
+  carries the upstream `GNN v1` value, and COGANT's schema id moves to
+  `cogant_schema: 2.0.0` under `## ModelParameters`. The detector and reverse
+  parser accept both the old `GNN v2.0.0` header and the new form; run
+  `cogant migrate migrate <file>` to upgrade an old bundle.
 - Dynamic extraction consumes explicit traces and reports actual evidence counts.
   Incremental reuse binds effective dynamic inputs and exported artifact bytes;
   coverage keeps configured XML aliases and reads SQLite/WAL evidence without writes.

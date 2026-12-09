@@ -15,10 +15,22 @@ current compatibility scope. Dated earlier results are retained separately.
 | Import package | top-level `gnn` (GNN >= 4.0; the GNN 2.x `src.gnn` surface no longer exists) |
 | License | Apache-2.0 from 5.4.0; releases up to 5.3.0 were CC-BY-NC-SA-4.0 (see [`LICENSES.md`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/LICENSES.md)) |
 
-The `GNN v2.0.0` value under `## GNNVersionAndFlags` in every COGANT
-`model.gnn.md` is COGANT's own schema identifier
-(`cogant.schema.versions.CURRENT_GNN_VERSION`). It is independent of the
-upstream package release above.
+Every COGANT `model.gnn.md` declares the upstream value `GNN v1` under
+`## GNNVersionAndFlags` and COGANT's own schema identifier
+(`cogant.schema.versions.COGANT_SCHEMA_ID`) as `cogant_schema: 2.0.0` under
+`## ModelParameters`. The schema id is independent of the upstream package
+release above. The detector and reverse parser still accept bundles that carry
+the old `GNN v2.0.0` header; `cogant migrate migrate <file>` rewrites such a
+bundle to the current form.
+
+### GNN request item 6
+
+The GNN ecosystem request asked COGANT to emit the upstream GNN version id in
+`GNNVersionAndFlags` instead of its own `GNN v2.0.0` marker. COGANT now emits
+`GNN v1`, carries `cogant_schema: 2.0.0` separately under `## ModelParameters`,
+accepts both header forms when reading, and ships `cogant migrate migrate` for
+bundles produced with the old header. No GNN v2 specification is required to read
+COGANT output.
 
 ## Current conformance scope
 

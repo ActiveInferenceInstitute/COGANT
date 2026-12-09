@@ -105,9 +105,9 @@ approximation used in continuous-state extensions of COGANT.
 Notation: A Text-Based Format for Active Inference Generative Models.**
 Active Inference Institute technical report. The maintained reference
 implementation is the `generalized-notation-notation` package; COGANT's
-`cogant.gnn` formatter is checked against its pinned 5.1.0 release line,
-while the GNN version value COGANT writes under `GNNVersionAndFlags` remains
-COGANT's own schema identifier.
+`cogant.gnn` formatter is checked against its pinned 5.1.0 release line.
+COGANT writes the upstream `GNN v1` value under `GNNVersionAndFlags` and keeps
+its own schema identifier as `cogant_schema: 2.0.0` under `ModelParameters`.
 
 [18] Champion, T., Grzes, M., Bowman, H. (2022). **Branching Time Active
 Inference: Empirical Study and Complexity Class Analysis.** *Neural

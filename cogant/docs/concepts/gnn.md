@@ -22,7 +22,7 @@ A GNN file emitted by COGANT contains these sections in canonical order:
 
 ### GNNSection and GNNVersionAndFlags
 
-The header block that identifies the file as a GNN model and declares the version. COGANT emits `GNN v2.0.0` — COGANT's own schema identifier (`cogant.schema.versions.CURRENT_GNN_VERSION`), independent of the upstream package release — so the upstream checker and COGANT's own validator agree on the required header surface.
+The header block that identifies the file as a GNN model and declares the version. COGANT emits the upstream value `GNN v1` under `## GNNVersionAndFlags` and carries its own schema identifier as `cogant_schema: 2.0.0` under `## ModelParameters` (`cogant.schema.versions.COGANT_SCHEMA_ID`), independent of the upstream package release. The detector accepts both that form and the old `GNN v2.0.0` header, so the upstream checker and COGANT's own validator agree on the required header surface.
 
 ### ModelName and ModelAnnotation
 
@@ -113,7 +113,7 @@ The behavior described on this page is implemented by the `cogant.gnn` package. 
 | `GNNPackage` directory layout (`model.gnn.md` + satellites) | `gnn/package.py` | [`cogant.gnn` → Package builder](../api/gnn.md#package-builder) | `GNNPackageBuilder` |
 | A / B / C / D matrix construction from rule output | `gnn/matrices.py` | [`cogant.gnn` → Matrix builder](../api/gnn.md#matrix-builder) | `build_matrices`, `MatrixBuilder` |
 | `load_gnn_package()` parser used in [reverse mode](roundtrip.md) | `gnn/runner.py` | [`cogant.gnn` → Runner](../api/gnn.md#runner) | `load_gnn_package` |
-| GNN v2.0.0 schema conformance + 0–100 score | `gnn/validator.py` | [`cogant.gnn` → Validator](../api/gnn.md#validator) | `GNNValidator` |
+| GNN schema conformance + 0–100 score | `gnn/validator.py` | [`cogant.gnn` → Validator](../api/gnn.md#validator) | `GNNValidator` |
 | Mapping the [seven Active Inference roles](../reference/semantic_roles.md) and supporting evidence roles onto GNN sections | `translate/rules/` | [`cogant.translate` → Rules](../api/translate.md#rules) | `ObservationRule`, `ActionRule`, `MutatingSubsystemRule`, ... — see [Translation rules reference](../reference/translation_rules.md) |
 | State-space basis projection (variables / observations / actions) | `statespace/compiler.py` | [`cogant.statespace`](../api/statespace.md#compiler) | `StateSpaceCompiler` |
 

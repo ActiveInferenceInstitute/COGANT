@@ -34,3 +34,14 @@ def test_published_patterns_reject_the_three_component_identifier() -> None:
     for pattern in (JSON_SCHEMA_PATTERN, YAML_SCHEMA_PATTERN):
         assert re.fullmatch(pattern, "GNN v1.1") is not None
         assert re.fullmatch(pattern, f"GNN v{versions.CURRENT_GNN_VERSION}") is None
+
+
+def test_schema_id_and_upstream_id_are_declared_separately() -> None:
+    assert versions.COGANT_SCHEMA_ID == "2.0.0"
+    assert versions.CURRENT_GNN_VERSION == versions.COGANT_SCHEMA_ID
+    assert versions.UPSTREAM_GNN_VERSION_ID == "GNN v1"
+
+
+def test_emitted_upstream_id_matches_both_published_patterns() -> None:
+    for pattern in (JSON_SCHEMA_PATTERN, YAML_SCHEMA_PATTERN):
+        assert re.fullmatch(pattern, versions.UPSTREAM_GNN_VERSION_ID) is not None
