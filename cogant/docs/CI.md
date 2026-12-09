@@ -41,7 +41,7 @@ On pushes to `main`, after a successful `CI` workflow, or through manual dispatc
 `peaceiris/actions-gh-pages` pinned at v4.1.0 (a
 Node 24 release, so no runtime override is needed). The job uses
 `actions/checkout` pinned at v7.0.1, `actions/setup-python` pinned at v7.1.0, and
-`astral-sh/setup-uv` pinned at v10.3.3; every action reference in this
+`astral-sh/setup-uv` pinned at v10.4.0; every action reference in this
 repository's workflows is a full commit SHA.
 The workflow defaults to `contents: read`; only the deploy job grants
 `contents: write`, because the action publishes the generated site to the
