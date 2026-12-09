@@ -23,6 +23,7 @@ from typer.testing import CliRunner
 from cogant.reverse.cli import reverse_command, roundtrip_command
 from cogant.reverse.matrices import render_matrices_module
 from cogant.reverse.parser import ReverseGNNModel, parse_gnn
+from cogant.schema.versions import CURRENT_GNN_VERSION, UNSUPPORTED_GNN_VERSION
 
 ZOO = Path(__file__).resolve().parents[2] / "examples" / "zoo"
 
@@ -363,3 +364,31 @@ def test_reverse_cli_flags_projected_matrices(tmp_path: Path) -> None:
 
     assert payload["degraded_source_projection"] is True
     assert any("C declarations" in item for item in payload["diagnostics"])
+
+
+def test_reverse_parser_accepts_old_header_form() -> None:
+    model = parse_gnn(
+        "## GNNVersionAndFlags\nGNN v2.0.0\n\n"
+        "## ModelName\nm\n\n"
+        "## StateSpaceBlock\ns[2,1,type=int]\n"
+    )
+
+    assert model.schema_version == CURRENT_GNN_VERSION
+
+
+def test_reverse_parser_accepts_new_header_form() -> None:
+    model = parse_gnn(
+        "## GNNVersionAndFlags\nGNN v1\n\n"
+        "## ModelName\nm\n\n"
+        "## StateSpaceBlock\ns[2,1,type=int]\n\n"
+        "## ModelParameters\ncogant_schema: 2.0.0\n"
+    )
+
+    assert model.schema_version == CURRENT_GNN_VERSION
+
+
+def test_upstream_only_header_remains_parseable() -> None:
+    model = parse_gnn(UPSTREAM_POMDP)
+
+    assert model.schema_version == UNSUPPORTED_GNN_VERSION
+    assert model.hidden_states == ["s"]

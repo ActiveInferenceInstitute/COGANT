@@ -9,7 +9,7 @@ Layout::
     cogant.gnn.formatter/
       __init__.py      -- re-exports GNNMarkdownFormatter
       base.py          -- class, format(), and shared helpers
-      upstream.py      -- upstream GNN 2.0.0 canonical header sections
+      upstream.py      -- upstream GNN canonical header sections
                           (GNNSection, GNNVersionAndFlags, ModelName,
                           StateSpaceBlock, Connections,
                           InitialParameterization, Equations, Time,

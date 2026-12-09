@@ -51,9 +51,9 @@ the upstream install is large and network/disk-intensive. The `upstream` extra
 pins the exact released commit (`cogant/pyproject.toml`, mirrored in `uv.lock`), and
 the bridge reports an unavailable upstream separately from validation failure.
 That package is licensed **Apache-2.0** (from GNN 5.4.0); see [`LICENSES.md`](LICENSES.md).
-COGANT itself remains MIT. The `GNN v2.0.0` value COGANT writes under
-`## GNNVersionAndFlags` is COGANT's own schema identifier, not the upstream
-package release.
+COGANT itself remains MIT. `## GNNVersionAndFlags` carries the upstream value
+`GNN v1`; COGANT's own schema identifier travels separately as
+`cogant_schema: 2.0.0` under `## ModelParameters`.
 
 Upstream checks never run implicitly. Single-file upstream validation
 (`gnn.validate_gnn_syntax` at the `standard` level) runs only when requested:

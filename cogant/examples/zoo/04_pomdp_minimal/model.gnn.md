@@ -2,7 +2,7 @@
 pomdp_minimal
 
 ## GNNVersionAndFlags
-GNN v2.0.0
+GNN v1
 
 ## ModelName
 pomdp_minimal
@@ -39,6 +39,9 @@ B_transition=TransitionMatrix
 A_observation=LikelihoodMatrix
 o_sensor=Observation
 u_action=Action
+
+## ModelParameters
+cogant_schema: 2.0.0
 
 ## Footer
 GNN specification for the `pomdp_minimal` zoo example. Emitted by COGANT.

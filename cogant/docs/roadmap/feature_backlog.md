@@ -144,9 +144,10 @@ Parquet export already works. A thin DuckDB wrapper would let analysts run SQL o
 
 ### 14. Current schema contract validation (hardening)
 **Effort:** M | **Complexity:** medium | **Value:** medium
-`cogant migrate` now acts as a current-contract verifier. The hardening work is
-to make unsupported artifact headers fail consistently across CLI, Python API,
-server models, generated bundles, and manuscript-facing examples.
+`cogant migrate migrate` now rewrites an old `GNN v2.0.0` header to `GNN v1`
+plus `cogant_schema: 2.0.0` and reports unsupported headers. The hardening work
+is to make unsupported artifact headers fail consistently across CLI, Python
+API, server models, generated bundles, and manuscript-facing examples.
 - [ ] `BundleManifest.schema_version` bump policy
 - [ ] Automated current-contract tests for all packaged fixtures
 - [ ] `cogant validate-bundle` with schema version check

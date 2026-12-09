@@ -141,7 +141,7 @@ Defaults to 3 iterations. Each iteration runs the pipeline with `export` and `va
 | `cogant reverse <gnn_file>` | Synthesize a Python package from a GNN markdown file (`--output DIR`, `--json`). |
 | `cogant roundtrip <target>` | Verify forward-reverse-forward roundtrip invariants (`--threshold FLOAT`, `--keep-tmp`, `--json`). JSON reports `roundtrip_status`, `role_preservation_score`, strict structural checks, matrix/GNN preservation, and generated-code status. |
 | `cogant plugin list` / `cogant plugin info <name>` | Manage and inspect COGANT plugins. |
-| `cogant migrate migrate <path>` | Migrate GNN files to the current schema version (`--target`, `--dry-run`). |
+| `cogant migrate migrate <path>` | Migrate an old `GNN v2.0.0` header to `GNN v1` plus `cogant_schema: 2.0.0` (`--dry-run`). |
 | `cogant upstream-gnn <package_dir>` | Drive the upstream GNN 25-step pipeline (`generalized-notation-notation`) against an existing `gnn_package/` (`--only-steps`, `--skip-steps`, `--output-dir`, `--frameworks`, `--llm-model`, `--verbose`). |
 | `cogant analyze-static` / `analyze-graph` / `visualize` / `export` | Real artifact-producing commands; see [analysis, visualization, and export commands](#analysis-visualization-and-export-commands). |
 

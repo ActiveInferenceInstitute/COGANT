@@ -45,9 +45,10 @@ GNN >= 4.0 ships the top-level Python package ``gnn``. The bridge
 (``cogant.gnn.upstream_bridge``, re-exported from ``cogant.gnn``) requires
 independently bound bootstrap/full-manifest admission in addition to the pin;
 see [required producer inputs](upstream_bridge/AGENTS.md#required-producer-inputs).
-The ``GNN v2.0.0`` value COGANT writes under
-``## GNNVersionAndFlags`` is COGANT's own schema identifier
-(``cogant.schema.versions.CURRENT_GNN_VERSION``), not the upstream release.
+``## GNNVersionAndFlags`` carries the upstream value ``GNN v1``
+(``cogant.schema.versions.UPSTREAM_GNN_VERSION_ID``); COGANT's own schema id
+(``COGANT_SCHEMA_ID``) travels as ``cogant_schema: 2.0.0`` under
+``## ModelParameters``.
 
 Upstream single-file validation is **off by default**.
 ``GNNValidator.validate_package(package_dir, upstream_gnn=...)`` resolves the
