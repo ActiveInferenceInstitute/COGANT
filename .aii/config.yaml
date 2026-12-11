@@ -58,7 +58,7 @@ artifacts:
 - path: tests
   kind: test
   description: Test suite.
-- path: manuscript
+- path: docs/manuscript
   kind: publication
   description: Manuscript sources and artifacts.
 provenance:
