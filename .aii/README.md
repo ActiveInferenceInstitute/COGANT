@@ -47,8 +47,8 @@ Institute repositories without touching this project's own content. The schema i
 
 ## Links
 
-- **github:** https://github.com/ActiveInferenceInstitute/COGANT
-- **website:** https://www.activeinference.org
+- **github:** <https://github.com/ActiveInferenceInstitute/COGANT>
+- **website:** <https://www.activeinference.org>
 
 ## Validate
 
