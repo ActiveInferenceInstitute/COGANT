@@ -127,3 +127,12 @@ Related machine-readable trees outside the docs site:
   not found" in a package-only checkout).
 - **Conventions for authors and agents:** [`cogant/docs/AGENTS.md`](../cogant/docs/AGENTS.md)
   (one topic per file; extend a module directory instead of recreating monoliths).
+
+## When is a program graph a faithful model export?
+
+Trace a program construct through the
+[program graph](manuscript/02_01_program_graph_and_formal_foundations.md) and locate
+its representation in the
+[GNN export](manuscript/02_04_gnn_export_and_error_handling.md). Identify any
+intermediate inference or unsupported construct. A readable export is only one check on
+whether the translation preserved the intended behavior.
