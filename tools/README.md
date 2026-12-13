@@ -135,3 +135,24 @@ modules so strict publication QA can evolve without rebuilding a monolith.
 All scripts here are **directory-independent** — paths are anchored on
 `__file__`, so any `uv run python tools/<script>.py` invocation works
 from any cwd. See [`AGENTS.md`](AGENTS.md) for the full tool inventory.
+
+## Portable skill coverage
+
+The [bundle guide](../skills/README.md) and [maintenance notes](../skills/AGENTS.md)
+cover the two exported skills and their `references` folders. Adding folder
+guides inside these four directories breaks the exporter's exact file check.
+The audit checks the selection receipt, install manifest and every exported
+file against SHA-256 pins. It also compares directory entries on disk, including
+ignored files and empty directories. Missing entries, extra entries or symlinks
+fail the audit. All bundle Markdown still receives link and placeholder checks.
+Independent sibling folders need their own README and AGENTS files.
+
+For a refresh, reproduce the portable export from the selected Skills commit
+in an empty directory. Review the host, source revision, selected skills,
+licenses, links and references. Compare all files with the staged bundle.
+Only then update `SELECTION_SHA256` and `INSTALL_SHA256` in
+[audit_folder_docs.py](audit_folder_docs.py) from the reviewed receipt and
+manifest bytes. Check the two-level layout and regression fixtures if the
+format changes. Run `python3 tools/audit_folder_docs.py` from the root and
+the [portable coverage tests](../cogant/tests/unit/test_managed_skill_docs.py)
+before proposing the refresh.

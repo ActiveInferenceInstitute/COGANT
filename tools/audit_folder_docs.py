@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import re
 import subprocess
 import sys
@@ -14,11 +16,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TEXT_DOC_NAMES = {"README.md", "AGENTS.md"}
 
+# Host selection and portable install from aii-active-inference-skills a51b4323.
+# Review a fresh export before changing these pins (tools/README.md).
+SELECTION_SHA256 = "4084dbf09d3433880ba8b1750828152009ef29504994a4c179c353c004898746"
+INSTALL_SHA256 = "2184ef533de7c835af75107c9d152d7ed4d761a1805c819f527cf94b1c525030"
+
 HARD_EXCLUDED_PARTS = {
     # .aii is an editor/tool sidecar owned by the surrounding workspace, not
     # part of the COGANT source or release tree.
     ".aii",
-	".git",
+    ".git",
     ".mypy_cache",
     ".pytest_cache",
     ".ruff_cache",
@@ -137,10 +144,56 @@ def documentable_dirs(files: set[Path]) -> set[Path]:
     return dirs
 
 
-def audit_coverage(files: set[Path]) -> list[Finding]:
+def verified_file(path: Path, digest: str) -> bytes:
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"{path.relative_to(ROOT)}: missing, symlink or non-file")
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError(f"{path.relative_to(ROOT)}: digest mismatch")
+    return data
+
+
+def managed_skill_dirs() -> set[Path]:
+    """Only exact portable exports inherit the bundle's README and AGENTS."""
+    bundle = ROOT / "skills"
+    if bundle.is_symlink() or not bundle.is_dir():
+        raise ValueError("missing skills directory or symlink")
+    verified_file(bundle / "repository-selection.json", SELECTION_SHA256)
+    manifest = json.loads(verified_file(bundle / ".aii-skills-install.json", INSTALL_SHA256))
+    covered: set[Path] = set()
+    for skill, entries in manifest["skills"].items():
+        folder = bundle / skill
+        expected_files = {folder / name for name in entries}
+        for directory in (folder, folder / "references"):
+            if directory.is_symlink() or not directory.is_dir():
+                raise ValueError(f"{directory.relative_to(ROOT)}: missing directory or symlink")
+            expected = {path.name for path in expected_files if path.parent == directory}
+            if directory == folder:
+                expected.add("references")
+            if {child.name for child in directory.iterdir()} != expected:
+                raise ValueError(f"{directory.relative_to(ROOT)}: unexpected or missing entries")
+            covered.add(directory)
+        for name, digest in entries.items():
+            verified_file(folder / name, digest)
+    for guide in TEXT_DOC_NAMES:
+        if (bundle / guide).is_symlink():
+            raise ValueError(f"{guide}: symlink")
+    return covered
+
+
+def audit_coverage(files: set[Path], *, full: bool = False) -> list[Finding]:
     findings: list[Finding] = []
+    covered: set[Path] = set()
+    bundle = ROOT / "skills"
+    if full or any(path.is_relative_to(bundle) for path in files):
+        try:
+            covered = managed_skill_dirs()
+        except (OSError, ValueError) as error:
+            findings.append(Finding(bundle, f"invalid portable export: {error}"))
     file_set = {path.relative_to(ROOT) for path in files if path.is_relative_to(ROOT)}
     for folder in sorted(documentable_dirs(files), key=lambda p: p.relative_to(ROOT).as_posix()):
+        if folder in covered:
+            continue
         rel = folder.relative_to(ROOT).as_posix()
         readme = Path(rel) / "README.md"
         agents = Path(rel) / "AGENTS.md"
@@ -153,7 +206,10 @@ def audit_coverage(files: set[Path]) -> list[Finding]:
 
 def iter_doc_files(files: set[Path]) -> Iterable[Path]:
     for path in sorted(files):
-        if path.name in TEXT_DOC_NAMES and not is_excluded(path):
+        skill_doc = path.is_relative_to(ROOT / "skills") and path.suffix == ".md"
+        if skill_doc and any(p.is_symlink() for p in (path, *path.parents) if p.is_relative_to(ROOT)):
+            continue
+        if (path.name in TEXT_DOC_NAMES or skill_doc) and not is_excluded(path):
             yield path
 
 
@@ -170,12 +226,7 @@ def audit_placeholders(files: set[Path]) -> list[Finding]:
 
 def is_external_link(target: str) -> bool:
     lowered = target.lower()
-    return (
-        target.startswith("#")
-        or lowered.startswith("http://")
-        or lowered.startswith("https://")
-        or lowered.startswith("mailto:")
-    )
+    return target.startswith("#") or lowered.startswith(("http://", "https://", "mailto:"))
 
 
 def audit_links(files: set[Path]) -> list[Finding]:
@@ -206,9 +257,9 @@ def audit_documented_exceptions(files: set[Path]) -> list[Finding]:
     return findings
 
 
-def audit(files: set[Path]) -> list[Finding]:
+def audit(files: set[Path], *, full: bool = False) -> list[Finding]:
     return [
-        *audit_coverage(files),
+        *audit_coverage(files, full=full),
         *audit_documented_exceptions(files),
         *audit_placeholders(files),
         *audit_links(files),
@@ -230,7 +281,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
     files = files_under(args.paths) if args.paths else tracked_and_untracked_files()
-    findings = audit(files)
+    findings = audit(files, full=not args.paths or Path("skills") in args.paths)
     if findings:
         print("Folder documentation audit failed:", file=sys.stderr)
         for finding in findings:
