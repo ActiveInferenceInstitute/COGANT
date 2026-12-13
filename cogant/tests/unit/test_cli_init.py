@@ -198,7 +198,8 @@ class TestConsoleRendering:
         assert "ERROR" in output
         assert "Hint" in output
         assert "Did you mean" in output
-        assert "missing" in output
+        # A long temporary path can wrap inside the final component at column 120.
+        assert str(tmp_path / "missing") in output.replace("\n", "")
 
     def test_render_scaffold_summary_fresh(self, tmp_path: Path) -> None:
         proj = tmp_path / "new"

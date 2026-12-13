@@ -177,6 +177,19 @@ def extract_preamble(source_dir: Path) -> str | None:
     return str(target)
 
 
+def cover_path(config: dict) -> Path | None:
+    """Bind the fixed local drawing to the same receipt as the paper."""
+    cover = (config.get("paper") or {}).get("cover")
+    if cover is None:
+        return None
+    if not isinstance(cover, dict) or cover.get("image") != "figures/cover.png":
+        raise ValueError("Unexpected cover asset")
+    image = MANUSCRIPT_DIR / "figures" / "cover.png"
+    if not image.is_file() or image.is_symlink() or image.parent.is_symlink():
+        raise ValueError("Manuscript cover missing or symlinked")
+    return image
+
+
 def pandoc_metadata(config: dict) -> list[str]:
     paper = config.get("paper") or {}
     metadata = config.get("metadata") or {}
@@ -225,12 +238,14 @@ def pandoc_command(
         "--pdf-engine-opt=-bibtex",
         "--pdf-engine-opt=-Werror",
         "--standalone",
+        "--fail-if-warnings",  # An unresolved figure would leave a blank cover.
         "--number-sections",
         # Resource paths first, then filters, then citation machinery: the
         # template's documented ordering contract.
         f"--resource-path={INJECTED_DIR}",
         f"--resource-path={FIGURES_DIR}",
         f"--resource-path={OUTPUT_DIR}",
+        f"--resource-path={MANUSCRIPT_DIR}",
         *pandoc_metadata(config),
     ]
     metadata = config.get("metadata") or {}
@@ -393,9 +408,24 @@ def main(argv: list[str] | None = None) -> int:
         f"render_manuscript: {len(ordered)} section file(s), first={ordered[0].name}, last={ordered[-1].name}"
     )
 
+    config = load_config(INJECTED_DIR)
+    try:
+        cover = cover_path(config)
+    except ValueError as exc:
+        return _fail(str(exc))
+    opening = ""
+    if cover is not None:
+        affiliations = dict.fromkeys(
+            field for person in config.get("authors", []) for field in person.get("affiliations", [])
+        )
+        opening = (
+            " · ".join(affiliations) + "\n\n"
+            + f"![]({cover.relative_to(MANUSCRIPT_DIR).as_posix()})" + "{width=94%}\n\n"
+            + r"\clearpage" + "\n\n"
+        )
     combined = INJECTED_DIR / COMBINED_NAME
     combined.write_text(
-        "\n\n".join(path.read_text(encoding="utf-8").strip() for path in ordered)
+        opening + "\n\n".join(path.read_text(encoding="utf-8").strip() for path in ordered)
         + "\n",
         encoding="utf-8",
     )
@@ -403,12 +433,13 @@ def main(argv: list[str] | None = None) -> int:
     if survived:
         return _fail("unresolved placeholders remain: " + ", ".join(survived[:20]))
 
-    config = load_config(INJECTED_DIR)
     preamble_tex = extract_preamble(INJECTED_DIR)
 
     pdf = args.pdf.resolve()
     pdf.parent.mkdir(parents=True, exist_ok=True)
     inputs = [*ordered, combined, INJECTED_DIR / "config.yaml"]
+    if cover is not None:
+        inputs.append(cover)
     for optional in (INJECTED_DIR / "references.bib", INJECTED_DIR / "preamble.md"):
         if optional.is_file():
             inputs.append(optional)
