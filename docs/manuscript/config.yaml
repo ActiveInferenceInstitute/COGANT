@@ -2,6 +2,9 @@
 # Consumed by infrastructure rendering and publishing helpers when this project is under projects/
 
 paper:
+  cover:
+    image: figures/cover.png
+    alt: "Repository and program graph representations inform semantic mapping to a state-space description. Support for higher-level process translation can vary."
   title: "COGANT: Deterministic Codebase-to-GNN Translation"
   subtitle: "Program Graphs, Active-Inference Model Artifacts, and Reproducible Evidence"
   version: "0.8.0"

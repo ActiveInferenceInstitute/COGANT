@@ -1,5 +1,12 @@
 # COGANT manuscript
 
+## Reading the cover
+
+Repository and program graph representations inform semantic mapping to a state-space description. Support for higher-level process translation can vary.
+
+The [editable drawing](figures/cover.svg) supplies the [print image](figures/cover.png). To rebuild it from this directory, run `rsvg-convert -w 2240 -o figures/cover.png figures/cover.svg`.
+
+
 Template-aligned Markdown for **COGANT** (Codebase-to-GNN Translation): theory of the program graph IR and practice of the Python/Rust pipeline. Authoritative API, CLI, export schema, and plugin docs remain in the package tree:
 
 **Documentation map:** [`../../cogant/docs/index.md`](../../cogant/docs/index.md) (MkDocs site home; narrative entry) and [`../../cogant/docs/reference/documentation_modules.md`](../../cogant/docs/reference/documentation_modules.md) (every `docs/<module>/` area). Consolidated CLI flags: [`../../cogant/docs/cli_reference.md`](../../cogant/docs/cli_reference.md). Implementation scope: [`../../cogant/docs/reference/implementation_status.md`](../../cogant/docs/reference/implementation_status.md).

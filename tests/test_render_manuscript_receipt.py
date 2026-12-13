@@ -133,8 +133,25 @@ def test_pdf_command_runs_bibtex_and_requires_resolved_references(tmp_path, monk
         crossref="pandoc-crossref",
     )
     assert "--pdf-engine=latexmk" in command
+    assert f"--resource-path={module.MANUSCRIPT_DIR}" in command
+    assert "--fail-if-warnings" in command
     assert "--pdf-engine-opt=-xelatex" in command
     assert "--pdf-engine-opt=-bibtex" in command
     assert "--pdf-engine-opt=-Werror" in command
     bibliography_flag = f"--bibliography={bibliography}"
     assert command.index("--filter") < command.index("--natbib") < command.index(bibliography_flag)
+
+
+def test_cover_requires_the_recorded_model_diagram(render_workspace, monkeypatch):
+    module, _, _, source = render_workspace
+    monkeypatch.setattr(module, "MANUSCRIPT_DIR", source.parent)
+    assert module.cover_path({}) is None
+    config = {"paper": {"cover": {"image": "figures/cover.png"}}}
+    with pytest.raises(ValueError, match="missing"):
+        module.cover_path(config)
+    png = source.parent / "figures" / "cover.png"
+    png.parent.mkdir()
+    png.write_bytes(b"illustration")
+    assert module.cover_path(config) == png
+    with pytest.raises(ValueError, match="Unexpected"):
+        module.cover_path({"paper": {"cover": {"image": "../other.png"}}})
