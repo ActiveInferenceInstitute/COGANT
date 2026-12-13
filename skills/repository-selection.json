@@ -1,0 +1,37 @@
+{
+  "schema": "aii-host-skill-bundle/v1",
+  "host_repository": "ActiveInferenceInstitute/COGANT",
+  "host_baseline": "939fc1f750fc5a84052d7df0982a097785ca8eac",
+  "skills_source": {
+    "repository": "ActiveInferenceInstitute/aii-active-inference-skills",
+    "commit": "a51b4323f4aab07011948cb223203b9410a256e5"
+  },
+  "selected_ids": [
+    "aii-check-release-compatibility",
+    "aii-validate-gnn"
+  ],
+  "selection": {
+    "repository": "ActiveInferenceInstitute/COGANT",
+    "revision": "d798ea2699523eedb398b389853c949cdf0a6329",
+    "url": "https://github.com/ActiveInferenceInstitute/COGANT/blob/d798ea2699523eedb398b389853c949cdf0a6329/docs/guides/gnn_interoperability.md",
+    "direct_skills": [
+      "aii-check-release-compatibility",
+      "aii-validate-gnn"
+    ],
+    "prerequisite_skills": [],
+    "routes": [
+      {
+        "route_id": "repo-1270308046",
+        "revision": "d798ea2699523eedb398b389853c949cdf0a6329",
+        "url": "https://github.com/ActiveInferenceInstitute/COGANT/blob/d798ea2699523eedb398b389853c949cdf0a6329/docs/guides/gnn_interoperability.md",
+        "runtime": null,
+        "skills": [
+          "aii-validate-gnn",
+          "aii-check-release-compatibility"
+        ],
+        "qualification": "reference",
+        "run_ids": []
+      }
+    ]
+  }
+}
