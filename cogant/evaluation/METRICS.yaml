@@ -3,33 +3,33 @@
 # DO NOT EDIT BY HAND. Run: cd cogant && uv run python ../tools/regenerate_metrics.py
 
 schema_version: '1.0'
-generated_at: '2026-12-01T00:05:40.750414Z'
-generator_git_sha: 166ac7a6c00380ecb3a02c15f7e0aaa9d68fd307
+generated_at: '2026-12-14T16:42:18.280345Z'
+generator_git_sha: e1c9971cf5eed585e9048185a4e4e7d4504d04c4
 cogant_version: 0.8.0
 package:
   name: cogant
   version: 0.8.0
   python_min: '3.12'
 testing:
-  test_count_total: 10097
-  test_count_passing: 10066
+  test_count_total: 10171
+  test_count_passing: 10139
   test_count_failing: 0
-  test_count_skipped: 31
+  test_count_skipped: 32
   test_count_xfailed: 0
   test_count_xpassed: 0
-  test_files_unit: 385
+  test_files_unit: 389
   test_files_integration: 30
   test_files_property: 10
   test_files_fuzz: 1
-  coverage_percent: 94.55
+  coverage_percent: 93.57
   mypy_strict_errors: 0
   ruff_violations: 0
 codebase:
-  python_source_files: 261
-  python_loc: 84664
-  public_modules: 212
-  public_classes: 447
-  public_functions: 1260
+  python_source_files: 263
+  python_loc: 85880
+  public_modules: 214
+  public_classes: 448
+  public_functions: 1277
 pipeline:
   stage_count: 10
   translation_rules: 22
@@ -499,7 +499,7 @@ literature:
   source: cogant/docs/evaluation/LITERATURE.md
   bibliography_entries: 104
 benchmark:
-  suite_runtime_s: 1646.09
+  suite_runtime_s: 667.12
   shipped_fixture_count: 12
   benchmark_suite_file: suite_20261015.md
   benchmark_python_version: 3.12.13
@@ -844,7 +844,7 @@ ablation:
       c_entries_total: 8
       d_uniform: true
     flask_mini:
-      a_cols_uniform: 0
+      a_cols_uniform: 3
       a_cols_total: 5
       b_actions_identity: 11
       b_actions_total: 17

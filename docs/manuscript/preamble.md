@@ -30,20 +30,22 @@ This file contains LaTeX packages and commands that are automatically injected i
 % Typography and formatting
 \usepackage{microtype}
 \usepackage{xcolor}
+\usepackage{tikz}
+\definecolor{inkred}{HTML}{A2201A}
 \usepackage[binary-units]{siunitx}
 
 % Cross-references and citations
-% Internal and citation links: red; URLs: blue---reduces reliance on hue alone for distinction.
+% Use dark red for links against white paper.
 \usepackage{hyperref}
 \hypersetup{
     colorlinks=true,
-    linkcolor=red,
-    citecolor=red,
-    filecolor=red,
-    urlcolor=blue,
-    menucolor=red,
-    runcolor=red,
-    anchorcolor=red
+    linkcolor=inkred,
+    citecolor=inkred,
+    filecolor=inkred,
+    urlcolor=inkred,
+    menucolor=inkred,
+    runcolor=inkred,
+    anchorcolor=inkred
 }
 \usepackage[capitalise,noabbrev]{cleveref}
 \usepackage{natbib}

@@ -41,7 +41,7 @@ On pushes to `main`, after a successful `CI` workflow, or through manual dispatc
 `peaceiris/actions-gh-pages` pinned at v4.1.0 (a
 Node 24 release, so no runtime override is needed). The job uses
 `actions/checkout` pinned at v7.0.1, `actions/setup-python` pinned at v7.1.0, and
-`astral-sh/setup-uv` pinned at v10.4.0; every action reference in this
+`astral-sh/setup-uv` pinned at v10.4.2; every action reference in this
 repository's workflows is a full commit SHA.
 The workflow defaults to `contents: read`; only the deploy job grants
 `contents: write`, because the action publishes the generated site to the
@@ -51,3 +51,23 @@ The workflow defaults to `contents: read`; only the deploy job grants
 
 For the exact triggers, paths, permissions, and deployment settings, treat the
 workflow file as authoritative rather than copying an independent workflow snippet.
+
+## Reproduce the metrics environment
+
+The metrics job installs every extra, including the pinned GNN distribution. The
+installed-origin check also needs the verified bootstrap and source manifest.
+Both the conformance and metrics jobs fetch them through
+`.github/prepare-gnn-inputs.sh` and export paths only after both SHA-256 checks pass.
+For local work, follow the preparation steps in `.github/GNN.md` from the
+repository root. Keep those environment variables in the shell, then run
+
+```bash
+cd cogant
+uv sync --locked --all-extras
+uv run --locked python ../tools/regenerate_metrics.py
+uv run --locked python ../tools/check_metrics_fresh.py
+```
+
+Review the generated coverage report and metrics together. A failed origin
+check stops regeneration. Check the two input paths and their digests before
+retrying with the same locked version.
