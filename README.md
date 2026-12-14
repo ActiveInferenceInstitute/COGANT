@@ -41,7 +41,7 @@ to the [docs site home](cogant/docs/index.md):
 - **Works offline once installed:** the forward pipeline, CLI, export formats,
   finite-model compilation, and GNN validation are the supported surface today.
 - **Not yet published:** COGANT is not on PyPI — install from source
-  (`cd cogant && uv sync --all-extras`).
+  (run `uv sync --directory cogant` from this project root with Python 3.12+).
 - **Needs network:** the default `run_all` batch shallow-clones two small public
   repos, and the optional upstream GNN conformance lane fetches a pinned external
   checkout (only when `COGANT_ENABLE_UPSTREAM_GNN` is set and the `upstream` extra
@@ -80,8 +80,12 @@ uv run --directory cogant cogant finite compile examples/finite_models/toggle.js
 uv run --directory cogant cogant finite verify examples/finite_models/toggle.json output/finite/toggle.json
 ```
 
-These commands consume an explicit model declaration. The repository-analysis
-pipeline continues to produce evidence-bearing candidate models from source.
+In the [toggle declaration](cogant/examples/finite_models/toggle.json), the
+initial state is `off`. The `toggle` action moves it to `on`, where the
+observation is `lit`. Open `cogant/output/finite/toggle.json` to inspect the
+compiled model. Verification reports `"passed": true`, 16 entries checked and
+zero mismatches. That comparison tests fidelity to the authored tables.
+The separate translation example below derives a candidate model from code.
 
 ## Execute exported GNN matrices
 
@@ -224,7 +228,7 @@ measured wall time):
 
 ```bash
 python run_gate.py --list                    # arms and required extras
-python run_gate.py lint types                # fast arms
+python run_gate.py --prepare lint types      # install required extras and check code
 python run_gate.py --prepare test-fast       # one uv sync, then the default test arm
 python run_gate.py all                       # everything
 ```
@@ -233,7 +237,7 @@ The installable package suite lives in the inner [`cogant/`](cogant/) package ro
 
 ```bash
 uv run --directory cogant pytest tests/ -q                                   # full suite
-uv run --directory cogant pytest tests/unit/test_engine.py -v                # one file
+uv run --directory cogant pytest tests/unit/test_finite_models.py --no-cov   # toggle and related models
 uv run --directory cogant pytest tests/ -q -m "not slow" --no-cov            # fast pass
 ```
 
