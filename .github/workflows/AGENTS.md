@@ -9,9 +9,14 @@ through `uv run` so CI matches local development.
 |------|-----------|------|---------|
 | [`ci.yml`](ci.yml) | `push` to `main`/`feat/**`/`fix/**`, `pull_request`, `workflow_dispatch` | `static`, `typecheck`, `test (3.12/3.13/3.14)`, `rust-build`, `clean-wheel`, `gnn-conformance` (`gnn conformance (pinned)`), `pre-commit` | Primary quality gate. Every check runs through the root [`run_gate.py`](../../run_gate.py) entry point, so the commands live in one place: `static` runs `lint content docs` with one checkout and one `uv sync`; `typecheck` keeps the mypy check-run name and runs `types`; 3.12 runs `test-full` (coverage gate `--cov-fail-under=89`), 3.13–3.14 run `test-fast`; `rust-build` runs `rust`; `clean-wheel` runs `wheel`; `gnn-conformance` runs `gnn`; `pre-commit` runs only third-party hygiene hooks (ruff is not a hook). See [`docs/guides/RUN_GUIDE.md`](../../docs/guides/RUN_GUIDE.md). |
 | [`metrics.yml`](metrics.yml) | `push`/`pull_request` to `main` | `metrics` | Regenerate `cogant/evaluation/METRICS.yaml` against the live tree and refuse to merge if any structural field drifted (env-dependent fields like `generated_at`, `test_count_*`, `suite_runtime_s`, and `coverage_percent` are tolerated via `git diff -I`). |
-| [`metrics-fresh.yml`](metrics-fresh.yml) | `pull_request` | `check-metrics` | Fast out-of-syncness gate — verifies `METRICS.yaml` was regenerated against the PR's HEAD. Runs `tools/check_metrics_fresh.py`. |
+| [`metrics-fresh.yml`](metrics-fresh.yml) | `pull_request` | `check-metrics` | Checks coverage and source changes since the recorded generation commit. Runs `tools/check_metrics_fresh.py`. |
 | [`docs.yml`](docs.yml) | `push` to `main` (paths `cogant/docs/**`, `cogant/mkdocs.yml`, `cogant/py/**`); `workflow_run: [CI] completed`; `workflow_dispatch` | `deploy` | `run_gate.py --prepare docs` (strict MkDocs build plus relative-link verification) and GitHub Pages deploy via `peaceiris/actions-gh-pages`. Only deploys when CI is green. |
 | [`perf-smoke.yml`](perf-smoke.yml) | `schedule: 0 6 * * 1` (Mondays 06:00 UTC); `workflow_dispatch` | `perf` | Weekly graph-build benchmark; uploads `perf_results.txt` for 90 days. |
+
+The conformance and metrics jobs both run the [GNN input helper](../prepare-gnn-inputs.sh)
+before testing the installed upstream distribution. Keep its bootstrap and manifest
+digests aligned with the [origin guard](../../cogant/py/cogant/gnn/upstream_bridge/qualification.py).
+Run the [workflow regression tests](../../tests/test_gnn_workflow_inputs.py) after changes.
 
 ## Runtime versions
 
