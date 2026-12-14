@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
 
       # ``prune-cache: true`` restores the pre-v9 setup-uv default.
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "latest"
           prune-cache: true
@@ -40,10 +40,13 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: uv sync --all-extras
+        run: uv sync --locked --all-extras
+
+      - name: Prepare reviewed GNN source qualification inputs
+        run: bash ../.github/prepare-gnn-inputs.sh
 
       - name: Regenerate metrics
-        run: uv run python ../tools/regenerate_metrics.py
+        run: uv run --locked python ../tools/regenerate_metrics.py
 
       - name: Check metrics not out-of-sync
         # Compare regenerated METRICS.yaml to the committed copy while

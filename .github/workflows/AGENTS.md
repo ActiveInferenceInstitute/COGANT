@@ -9,9 +9,14 @@ through `uv run` so CI matches local development.
 |------|-----------|------|---------|
 | [`ci.yml`](ci.yml) | `push` to `main`/`feat/**`/`fix/**`, `pull_request`, `workflow_dispatch` | `static`, `typecheck`, `test (3.12/3.13/3.14)`, `rust-build`, `clean-wheel`, `gnn-conformance` (`gnn conformance (pinned)`), `pre-commit` | Primary quality gate. Every check runs through the root [`run_gate.py`](../../run_gate.py) entry point, so the commands live in one place: `static` runs `lint content docs` with one checkout and one `uv sync`; `typecheck` keeps the mypy check-run name and runs `types`; 3.12 runs `test-full` (coverage gate `--cov-fail-under=89`), 3.13–3.14 run `test-fast`; `rust-build` runs `rust`; `clean-wheel` runs `wheel`; `gnn-conformance` runs `gnn`; `pre-commit` runs only third-party hygiene hooks (ruff is not a hook). See [`docs/guides/RUN_GUIDE.md`](../../docs/guides/RUN_GUIDE.md). |
 | [`metrics.yml`](metrics.yml) | `push`/`pull_request` to `main` | `metrics` | Regenerate `cogant/evaluation/METRICS.yaml` against the live tree and refuse to merge if any structural field drifted (env-dependent fields like `generated_at`, `test_count_*`, `suite_runtime_s`, and `coverage_percent` are tolerated via `git diff -I`). |
-| [`metrics-fresh.yml`](metrics-fresh.yml) | `pull_request` | `check-metrics` | Fast out-of-syncness gate — verifies `METRICS.yaml` was regenerated against the PR's HEAD. Runs `tools/check_metrics_fresh.py`. |
+| [`metrics-fresh.yml`](metrics-fresh.yml) | `pull_request` | `check-metrics` | Checks coverage and source changes since the recorded generation commit. Runs `tools/check_metrics_fresh.py`. |
 | [`docs.yml`](docs.yml) | `push` to `main` (paths `cogant/docs/**`, `cogant/mkdocs.yml`, `cogant/py/**`); `workflow_run: [CI] completed`; `workflow_dispatch` | `deploy` | `run_gate.py --prepare docs` (strict MkDocs build plus relative-link verification) and GitHub Pages deploy via `peaceiris/actions-gh-pages`. Only deploys when CI is green. |
 | [`perf-smoke.yml`](perf-smoke.yml) | `schedule: 0 6 * * 1` (Mondays 06:00 UTC); `workflow_dispatch` | `perf` | Weekly graph-build benchmark; uploads `perf_results.txt` for 90 days. |
+
+The conformance and metrics jobs both run the [GNN input helper](../prepare-gnn-inputs.sh)
+before testing the installed upstream distribution. Keep its bootstrap and manifest
+digests aligned with the [origin guard](../../cogant/py/cogant/gnn/upstream_bridge/qualification.py).
+Run the [workflow regression tests](../../tests/test_gnn_workflow_inputs.py) after changes.
 
 ## Runtime versions
 
@@ -25,7 +30,7 @@ resolved release. All of them run on **Node 24** (the mandatory runtime starting
 | `actions/setup-python` | `v7.1.0` (`6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`) | Node 24. v7 is an internal ESM migration; inputs unchanged. |
 | `actions/cache` | `v6.1.0` (`55cc8345863c7cc4c66a329aec7e433d2d1c52a9`) | Node 24. v6 is an internal ESM migration; inputs unchanged. |
 | `actions/upload-artifact` | `v7.0.2` (`cf430e030ddbb5b0abf93d22962f4752f3646cd9`) | Node 24 since v6 (v5 still ran on Node 20). v7 adds an opt-in `archive: false`; the zipped default is unchanged. |
-| `astral-sh/setup-uv` | `v10.4.0` (`1db35dd8eee11c5894872e0b383ae6c406cf738d`) | The SHA is the stable reference form here: Astral publishes no floating major tag for this action. v9 changed the `prune-cache` default to `false`, so every cached step sets `prune-cache: true` to keep the old behaviour. v10's `enable-cache: auto` skips the cache on `release`, tag push, `pull_request_target` and `workflow_run` events (so the `docs` job's `workflow_run` runs are uncached); jobs that set `enable-cache: true` are unaffected. |
+| `astral-sh/setup-uv` | `v10.4.2` (`36300bab3f61b84e19f32b6bd26b7897f3c7e951`) | The SHA is the stable reference form here: Astral publishes no floating major tag for this action. v9 changed the `prune-cache` default to `false`, so every cached step sets `prune-cache: true` to keep the old behaviour. v10's `enable-cache: auto` skips the cache on `release`, tag push, `pull_request_target` and `workflow_run` events (so the `docs` job's `workflow_run` runs are uncached); jobs that set `enable-cache: true` are unaffected. |
 | `dtolnay/rust-toolchain` | `stable` branch tip `b725eda525362e7cf34af9a7243cac1e3f01a7ec` | Replacement for the immutable `actions-rs/toolchain`. The action's `toolchain` input defaults to `stable` in this revision, so pinning the ref does not change which toolchain is installed. |
 | `peaceiris/actions-gh-pages` | `v4.1.0` (`84c30a85c19949d7eee79c4ff27748b70285e453`) | Runs on Node 24, so the former `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24` override was removed. |
 | `actions/upload-pages-artifact` | `v5.0.0` (`fc324d3547104276b827a68afc52ff2a11cc49c9`) | Only used by the package-root template workflow [`../../cogant/.github/workflows/docs.yml`](../../cogant/.github/workflows/docs.yml). |

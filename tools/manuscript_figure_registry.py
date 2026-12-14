@@ -27,26 +27,8 @@ class ManuscriptFigure:
 
 
 MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
-    ManuscriptFigure(
-        key="graphical_abstract",
-        source="cogant/output/calculator/figures/graphical_abstract.png",
-        destination="cogant_graphical_abstract.png",
-        role="code-gnn-code-graphical-abstract",
-        caption=(
-            "COGANT graphical abstract generated from the calculator run, "
-            "showing source code, program graph, semantic roles, state-space "
-            "compilation, GNN matrices, Markov blanket partition, and "
-            "roundtrip artifact status."
-        ),
-        source_artifact="cogant/output/calculator/data/program_graph.json",
-        renderer="cogant.viz.inspection_dashboard.render_graphical_abstract_png",
-        method_note="End-to-end visual synopsis composed from run artifacts.",
-        reading_guide="Read left-to-right as code graph, semantic mapping, matrices, boundary, and roundtrip evidence.",
-        limitations="Overview only; detailed panels provide the inspectable counts and deltas.",
-        alt_text="Graphical abstract summarizing COGANT's code to graph to GNN to code evidence chain.",
-        min_width_px=1400,
-        min_height_px=600,
-    ),
+    # The batch dashboard's graphical_abstract.png is a compact diagnostic.
+    # The paper opens with the three measured panels in 00_01_reader_map.md.
     ManuscriptFigure(
         key="interpretability_overview",
         source="cogant/output/calculator/figures/interpretability_overview.png",
