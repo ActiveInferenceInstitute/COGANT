@@ -11,6 +11,13 @@ PyMDP provides a related executable implementation [@heins2022pymdp]. The
 equations below specify COGANT's implemented objective and update order,
 without claiming the full range of algorithms available in those references.
 
+To reproduce a single step, use @eq:categorical-filter to condition on
+the observation. At the exact posterior, @eq:observed-posterior-gap
+gives the surprise of that observation. To compare prospective actions,
+use @eq:action-risk-ambiguity and check the answer against
+@eq:action-information-preference. Both expressions score the same
+one-step prediction. Neither computes generalized free energy.
+
 ### POMDP formulation {#sec:S04-pomdp-formulation}
 
 Let $S$, $O$, and $\mathcal{U}$ denote finite, ordered state, observation, and
@@ -20,7 +27,7 @@ define the preference distribution
 
 $$
 p_C(o)=\frac{\exp C[o]}{\sum_{\tilde o}\exp C[\tilde o]}.
-$$
+$$ {#eq:outcome-preference-softmax}
 
 Every column of $A$, every conditional column $B[:,s,a]$, and $D$ must have
 nonnegative finite entries and unit mass within the numerical admission
@@ -41,7 +48,7 @@ be authored tables on ordered finite domains. The compiler assigns
 
 $$
 B[j,i,k]=T(s_j\mid s_i,a_k),\qquad A[\ell,i]=L(o_\ell\mid s_i),
-$$
+$$ {#eq:finite-kernel-axes}
 
 and copies the declared prior and log preferences into $D$ and $C$.
 Unlisted outcomes have zero mass. For any represented state distribution $q$,
@@ -49,7 +56,7 @@ Unlisted outcomes have zero mass. For any represented state distribution $q$,
 $$
 q'(s_j)=\sum_i B[j,i,k]q(s_i)
       =\sum_i T(s_j\mid s_i,a_k)q(s_i).
-$$
+$$ {#eq:action-pushforward}
 
 This is a representation identity for the declared kernel. The compiler
 preserves parsed floating-point coefficients; the independent checker compares
@@ -67,7 +74,7 @@ $q$, the implemented variational free energy is
 $$
 F_t[q]=\mathrm{KL}(q\Vert r_t)
        -\sum_s q(s)\log A[o_t,s].
-$$
+$$ {#eq:observed-complexity-accuracy}
 
 The terms are complexity relative to the incoming prior and negative expected
 log likelihood. Posterior entropy alone is not the likelihood ambiguity term
@@ -76,7 +83,7 @@ $Z_t=\sum_s A[o_t,s]r_t(s)$ is positive,
 
 $$
 F_t[q]=\mathrm{KL}(q\Vert P(s\mid o_t,r_t))-\log Z_t.
-$$
+$$ {#eq:observed-posterior-gap}
 
 Thus the exact represented posterior has $F_t=-\log Z_t$. Later steps use their
 incoming predicted prior, not a repeated comparison against the initial $D$.
@@ -95,7 +102,7 @@ Filtering uses the normalized likelihood-prior product
 
 $$
 q_t(s)=\frac{A[o_t,s]r_t(s)}{Z_t}.
-$$
+$$ {#eq:categorical-filter}
 
 This is exact Bayesian conditioning for the represented finite categorical
 model, up to floating-point arithmetic. After evaluating actions and choosing
@@ -103,7 +110,7 @@ $a_t$, prediction advances the prior:
 
 $$
 r_{t+1}(s')=\sum_s B[s',s,a_t]q_t(s).
-$$
+$$ {#eq:controlled-prediction}
 
 A trace distinguishes incoming prior $r_t$, filtered posterior $q_t$, and
 predicted next belief $r_{t+1}$. This update uses one likelihood factor;
@@ -138,14 +145,14 @@ mean of normalized final posteriors,
 
 $$
 D^{(k+1)}=\frac{kD^{(k)}+q_{\mathrm{final}}^{(k)}}{k+1},
-$$
+$$ {#eq:episode-prior-average}
 
 where $k$ counts previously completed updates. For nonnegative observation-state
 counts $n_{os}$ and learning rate $\eta$, the optional likelihood update is
 
 $$
 A'_{os}=(1-\eta)A_{os}+\eta\frac{n_{os}}{\sum_{\tilde o}n_{\tilde o s}}
-$$
+$$ {#eq:likelihood-adaptation}
 
 for columns with positive total count; unseen-state columns are unchanged.
 These adaptation helpers are not invoked by the fixed-matrix CLI trace.
@@ -159,7 +166,7 @@ the outcome-risk plus likelihood-ambiguity objective
 
 $$
 G(a)=\mathrm{KL}(q_a^O\Vert p_C)+\sum_s q_a(s)H(A[:,s]).
-$$
+$$ {#eq:action-risk-ambiguity}
 
 This is a particular discrete active-inference formulation. Broader treatments
 distinguish state risk, outcome risk, and additional parameter-learning terms
@@ -169,7 +176,7 @@ $q_a(s)A[o,s]$, expanding the implemented expression gives
 $$
 G(a)=-\mathbb{E}_{q_a^O}[C(o)]-I_{q_a}(S;O)
      +\log\sum_o \exp C[o].
-$$
+$$ {#eq:action-information-preference}
 
 This algebraic identity follows from
 $I(S;O)=H(q_a^O)-\sum_s q_a(s)H(A[:,s])$; the final term is constant across
