@@ -21,7 +21,7 @@ under `../cogant/docs/reference/`.
 
 The interpreters in @tbl:python-interpreter-matrix are listed in the `classifiers` block of `../cogant/pyproject.toml`. The declared minimum is Python 3.12, the oldest interpreter in the CI test matrix, so the pattern-matching front end in `cogant.static.parser.PythonASTParser` can use `match`/`case` statements without a compatibility shim, and the benchmark suite recorded in `benchmarks/results/{{BENCHMARK_SUITE_FILE}}` was executed on CPython {{BENCHMARK_PYTHON_VERSION}} under {{BENCHMARK_OS}}.
 
-Module-level coverage is concentrated in the layers that the **{{SHIPPED_FIXTURE_COUNT}}** packaged fixtures exercise end-to-end. @tbl:coverage-stmt-modules records statement coverage (`coverage.py` **Stmts** / **Cover**) for the algorithmic core (translation, state-space compilation, Markov blanket extraction, GNN matrix construction, validation, simulation helpers) --- the modules whose correctness is load-bearing for the claims in this manuscript. Figures match the `uv run pytest tests/ --cov=py/cogant` run that produced the {{TEST_COUNT}}/{{TEST_COUNT_SKIPPED}} pass/skip summary in `METRICS.yaml` (**{{METRICS_GENERATED_AT}}**).
+@tbl:coverage-stmt-modules reports the number of executable statements and the percentage exercised for each selected module. It covers translation, state-space compilation, Markov blanket extraction, GNN matrices, validation, simulation and visualization. The underlying coverage report and the counts of {{TEST_COUNT}} passes and {{TEST_COUNT_SKIPPED}} skips in `METRICS.yaml` come from the same test run on {{METRICS_GENERATED_AT}}. The suite includes the **{{SHIPPED_FIXTURE_COUNT}}** packaged fixtures.
 
 | Module | Stmts | Cover |
 |---|---:|---:|
@@ -48,8 +48,8 @@ Module-level coverage is concentrated in the layers that the **{{SHIPPED_FIXTURE
 | `cogant.validate.integrity` | 140 | 96% |
 | `cogant.validate.schema_check` | 103 | 96% |
 | `cogant.validate.provenance_check` | 73 | 100% |
-| `cogant.viz.png.mermaid` | 505 | 88% |
-| `cogant.viz.png.program_graph` | 284 | 89% |
+| `cogant.viz.png.mermaid` | 505 | 78% |
+| `cogant.viz.png.program_graph` | 284 | 87% |
 | `cogant.viz.png.state_space` | 452 | 92% |
 | `cogant.viz.matrix_view` | 324 | 92% |
 | `cogant.viz.network_view` | 229 | 91% |
@@ -64,7 +64,7 @@ Module-level coverage is concentrated in the layers that the **{{SHIPPED_FIXTURE
 
 : Statement coverage of load-bearing modules (canonical v{{VERSION}} run, {{METRICS_GENERATED_AT}}). {#tbl:coverage-stmt-modules}
 
-The aggregate **{{COVERAGE_PCT}}%** in `METRICS.yaml` is measured with `[tool.coverage.run] source = ["py/cogant"]` and **omits** `cogant/static/treesitter_parser.py` (configured in `../cogant/pyproject.toml`). The `viz/` package is instrumented and covered in v{{VERSION}} by a dedicated viz test suite because the rendered program graphs, matrix panels, Markov blanket views, and run overviews are part of the human interpretability surface rather than decorative output. Lower rows in @tbl:coverage-stmt-modules (for example `static.calls` and `static.parser`) highlight residual statement coverage gaps, not omitted packages. See `../cogant/CHANGELOG.md` for release-cycle deltas.
+The aggregate **{{COVERAGE_PCT}}%** includes the visualization package and excludes `cogant/static/treesitter_parser.py`, as specified in `../cogant/pyproject.toml`. The Mermaid and program graph renderers have uncovered statements. A statement can execute even if the resulting diagram omits an edge or transposes a matrix. Assessing that risk requires comparing the displayed structures against the input graph and matrix axes.
 
 ## Mutation testing
 
