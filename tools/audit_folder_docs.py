@@ -16,10 +16,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TEXT_DOC_NAMES = {"README.md", "AGENTS.md"}
 
-# Host selection and portable install from aii-active-inference-skills a51b4323.
+# The portable source revision is recorded in skills/repository-selection.json.
 # Review a fresh export before changing these pins (tools/README.md).
-SELECTION_SHA256 = "4084dbf09d3433880ba8b1750828152009ef29504994a4c179c353c004898746"
-INSTALL_SHA256 = "2184ef533de7c835af75107c9d152d7ed4d761a1805c819f527cf94b1c525030"
+SELECTION_SHA256 = "40a927df9a14774afffa6cde656b79b854f7fd5972cbf80c795e5ca8c9dbbaca"
+INSTALL_SHA256 = "45d0854fda8ab87ac97bcc05ebb95ee024913a28fbbbd504f97db0a759a26c77"
 
 HARD_EXCLUDED_PARTS = {
     # .aii is an editor/tool sidecar owned by the surrounding workspace, not

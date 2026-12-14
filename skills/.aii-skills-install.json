@@ -4,12 +4,12 @@
     "aii-check-release-compatibility": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "SKILL.md": "44389e52bd12fb55149c7cf7c81eceaaecf27b1e150209fef7e31128f9568133",
-      "references/consumer-checks.md": "62480244d9db2b1f8e8afcde41821b68186d1ea8e2404a9ef91827cb799e1485"
+      "references/consumer-checks.md": "9bc6becd3ddb1f3f5162fe82da224751358c1561dc7f1d6c66887f4898948949"
     },
     "aii-validate-gnn": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "SKILL.md": "ab4cbaf6dc80c89816df496d029748ee17c0994b79b445438e17b18af6e2f55d",
-      "references/standalone-validation.md": "b08ea270ed73bb8c7f332e26c682ede3c90d905490644bbd8d096f8fbf899658"
+      "references/standalone-validation.md": "16bcd0d832c9b9dd824cde0ace0d253c564e1b35ddd865c9bd378e4f71eaf88b"
     }
   },
   "target": "portable"
