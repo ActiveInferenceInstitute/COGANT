@@ -1,5 +1,18 @@
 # AGENTS.md — COGANT project root
 
+## Choosing a check
+
+From the outer project root, use `python run_gate.py --prepare docs content`
+for guide changes. This builds the package site, verifies links and checks
+claims against repository records. Also open changed links from their actual
+source files, especially links from the [evaluation corpus](cogant/evaluation/eval_repos/README.md)
+to the [manuscript](docs/manuscript/README.md) outside the site.
+
+For model changes, replay the [toggle example](README.md#explicit-finite-state-space-models)
+and inspect any reported counterexamples against the declared tables. Record
+fixture availability with `git submodule status -- cogant/evaluation/eval_repos`
+before citing benchmark results. A leading `-` marks an uninitialized fixture.
+
 ## Layout
 
 | Path | Role |
@@ -129,10 +142,10 @@ Keep `docs/manuscript/config.yaml` `paper.date` empty for active publication bui
 ## Package development commands (run from `cogant/` — inner package root)
 
 ```bash
-uv sync --extra all                                  # install everything
+uv sync --extra all                                  # local extras, upstream GNN separate
 uv run cogant doctor                                 # verify environment
 uv run pytest tests/ -q                              # full suite (see live count; coverage gate in cogant/pyproject.toml)
-uv run pytest tests/unit/test_engine.py -v           # single test file
+uv run pytest tests/unit/test_finite_models.py --no-cov  # focused test, full suite gates coverage
 uv run pytest -m property                            # Hypothesis law tests
 MYPYPATH=py uv run mypy --package cogant               # strict mypy (target: 0 errors)
 uv run ruff check py/cogant/                         # lint (target: 0 violations)
@@ -146,7 +159,7 @@ Test markers: `unit`, `integration`, `slow`, `requires_rust`, `fuzz`, `property`
 `cogant/evaluation/METRICS.yaml` is the single source of truth for every numeric claim in the
 manuscript. If a prose number looks drifted, regenerate and re-inject; never hand-edit.
 
-**Live suite:** run `cd cogant && uv run pytest tests/ -q` from the inner package root; counts are
+**Live suite:** run `uv run pytest tests/ -q` from the inner package root; counts are
 not duplicated here (they drift every commit).
 
 **Coverage (package `pyproject.toml`):** `pytest-cov` measures `py/cogant` with `branch = false`
