@@ -3,13 +3,13 @@
   "skills": {
     "aii-check-release-compatibility": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-      "SKILL.md": "44389e52bd12fb55149c7cf7c81eceaaecf27b1e150209fef7e31128f9568133",
-      "references/consumer-checks.md": "9bc6becd3ddb1f3f5162fe82da224751358c1561dc7f1d6c66887f4898948949"
+      "SKILL.md": "103cf2a9824adfee5f3963d6da4c052e831af070645b7280dd00eeb376aeb6f6",
+      "references/consumer-checks.md": "610cd350b4a800b1decf3ee0a97c256d4f3ec3dd2d1210e05b6b04a2e87f7db7"
     },
     "aii-validate-gnn": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-      "SKILL.md": "ab4cbaf6dc80c89816df496d029748ee17c0994b79b445438e17b18af6e2f55d",
-      "references/standalone-validation.md": "16bcd0d832c9b9dd824cde0ace0d253c564e1b35ddd865c9bd378e4f71eaf88b"
+      "SKILL.md": "a42d52d955a46c034d47f1260768f06e2e76358669ca701dde90ba4a8d85e12a",
+      "references/standalone-validation.md": "c9d55ce5382c6748446a97ea867304efae1d798aad744e072ed69d4121ef3390"
     }
   },
   "target": "portable"
