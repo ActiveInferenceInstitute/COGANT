@@ -18,8 +18,8 @@ TEXT_DOC_NAMES = {"README.md", "AGENTS.md"}
 
 # The portable source revision is recorded in skills/repository-selection.json.
 # Review a fresh export before changing these pins (tools/README.md).
-SELECTION_SHA256 = "40a927df9a14774afffa6cde656b79b854f7fd5972cbf80c795e5ca8c9dbbaca"
-INSTALL_SHA256 = "45d0854fda8ab87ac97bcc05ebb95ee024913a28fbbbd504f97db0a759a26c77"
+SELECTION_SHA256 = "e0c6433ba582f388bc58f55a95ae1ce2f4fa935f291ee203b7c7f109994b0fcf"
+INSTALL_SHA256 = "f8b37f7aeaf527ad8843d1a59e0060f8660afa6c368860bb8e576d69d986df78"
 
 HARD_EXCLUDED_PARTS = {
     # .aii is an editor/tool sidecar owned by the surrounding workspace, not
