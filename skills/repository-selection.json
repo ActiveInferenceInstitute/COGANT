@@ -1,5 +1,5 @@
 {
-  "host_baseline": "b2bb37746487f45c97fb0257a5a18669fcf60535",
+  "host_baseline": "852b22582ca09e6fb63322996e620ee63f8051bc",
   "host_repository": "ActiveInferenceInstitute/COGANT",
   "schema": "aii-host-skill-bundle/v1",
   "selected_ids": [
@@ -31,7 +31,7 @@
     "url": "https://github.com/ActiveInferenceInstitute/COGANT/blob/d798ea2699523eedb398b389853c949cdf0a6329/docs/guides/gnn_interoperability.md"
   },
   "skills_source": {
-    "commit": "bf2042e70430b9ec5787559c7fca26b87d3c15aa",
+    "commit": "472c77a40b751349e09583bae328e5879249ee55",
     "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
   }
 }
