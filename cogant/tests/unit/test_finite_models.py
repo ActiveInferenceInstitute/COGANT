@@ -1,4 +1,5 @@
 import itertools
+import math
 from pathlib import Path
 
 import pytest
@@ -17,6 +18,179 @@ SPEC = Path(__file__).parents[2] / "examples" / "finite_models" / "toggle.json"
 @pytest.fixture
 def toggle() -> FiniteModelSpec:
     return FiniteModelSpec.model_validate_json(SPEC.read_text())
+
+
+def _noisy_sensor_spec(
+    states: dict[str, str], actions: dict[str, str], observations: dict[str, str]
+) -> FiniteModelSpec:
+    return FiniteModelSpec.model_validate(
+        {
+            "name": "noisy thermostat",
+            "states": list(states.values()),
+            "actions": list(actions.values()),
+            "observations": list(observations.values()),
+            "transitions": [
+                {
+                    "state": states[state],
+                    "action": actions[action],
+                    "next_state": states[target],
+                    "probability": probability,
+                }
+                for state, action, outcomes in (
+                    ("cold", "heat", {"cold": 0.25, "warm": 0.25, "hot": 0.5}),
+                    ("warm", "heat", {"warm": 0.25, "hot": 0.75}),
+                    ("hot", "heat", {"cold": 1.0}),
+                    ("cold", "cool", {"cold": 0.875, "warm": 0.125}),
+                    ("warm", "cool", {"cold": 0.625, "warm": 0.25, "hot": 0.125}),
+                    ("hot", "cool", {"warm": 1.0}),
+                )
+                for target, probability in outcomes.items()
+            ],
+            "likelihoods": [
+                {
+                    "state": states[state],
+                    "observation": observations[signal],
+                    "probability": probability,
+                }
+                for state, outcomes in (
+                    ("cold", {"dark": 0.75, "dim": 0.25}),
+                    ("warm", {"dark": 0.25, "dim": 0.75}),
+                    ("hot", {"dim": 0.125, "bright": 0.25, "alarm": 0.625}),
+                )
+                for signal, probability in outcomes.items()
+            ],
+            "prior": [
+                {"state": states[state], "probability": probability}
+                for state, probability in (("cold", 0.5), ("warm", 0.375), ("hot", 0.125))
+            ],
+            "preferences": [
+                {"observation": observations[signal], "log_preference": value}
+                for signal, value in (("bright", -1.0), ("alarm", 3.0))
+            ],
+        }
+    )
+
+
+@pytest.fixture
+def noisy_sensor() -> FiniteModelSpec:
+    return _noisy_sensor_spec(
+        {"cold": "cold", "warm": "warm", "hot": "hot"},
+        {"heat": "heat", "cool": "cool"},
+        {"dark": "dark", "dim": "dim", "bright": "bright", "alarm": "alarm"},
+    )
+
+
+def test_declared_axes_can_be_independently_reordered_and_relabelled(
+    noisy_sensor: FiniteModelSpec,
+) -> None:
+    renamed_states = {"hot": "high", "cold": "low", "warm": "middle"}
+    renamed_actions = {"cool": "lower", "heat": "raise"}
+    renamed_observations = {"bright": "white", "alarm": "red", "dim": "grey", "dark": "black"}
+    original = compile_finite_model(noisy_sensor)
+    relabelled = compile_finite_model(
+        _noisy_sensor_spec(renamed_states, renamed_actions, renamed_observations)
+    )
+    assert original.source_sha256 != relabelled.source_sha256
+
+    likelihood = {(row.state, row.observation): row.probability for row in noisy_sensor.likelihoods}
+    transition = {
+        (row.next_state, row.state, row.action): row.probability for row in noisy_sensor.transitions
+    }
+    prior = {row.state: row.probability for row in noisy_sensor.prior}
+    preference = {row.observation: row.log_preference for row in noisy_sensor.preferences}
+    signal = "dim"
+    joint_with_signal = {state: mass * likelihood[state, signal] for state, mass in prior.items()}
+    evidence = sum(joint_with_signal.values())
+    posterior = {state: mass / evidence for state, mass in joint_with_signal.items()}
+    predictions = {}
+    scores = {}
+    log_partition = math.log(
+        sum(math.exp(preference.get(o, 0.0)) for o in noisy_sensor.observations)
+    )
+    for action in noisy_sensor.actions:
+        next_belief = {
+            target: sum(
+                mass * transition.get((target, source, action), 0.0)
+                for source, mass in posterior.items()
+            )
+            for target in noisy_sensor.states
+        }
+        predictions[action] = next_belief
+        joint = {
+            (state, o): next_belief[state] * probability
+            for (state, o), probability in likelihood.items()
+        }
+        outcomes = {
+            o: sum(joint.get((state, o), 0.0) for state in noisy_sensor.states)
+            for o in noisy_sensor.observations
+        }
+        # One-step EFE is the log partition minus expected log preference and mutual information.
+        scores[action] = log_partition - sum(
+            mass * (preference.get(o, 0.0) + math.log(likelihood[state, o] / outcomes[o]))
+            for (state, o), mass in joint.items()
+            if mass > 0
+        )
+    best = min(scores, key=scores.__getitem__)
+    assert scores["heat"] < scores["cool"]  # The relabelled case must not depend on tie-breaking.
+
+    for model, state_names, action_names, observation_names in (
+        (
+            original,
+            {s: s for s in noisy_sensor.states},
+            {a: a for a in noisy_sensor.actions},
+            {o: o for o in noisy_sensor.observations},
+        ),
+        (relabelled, renamed_states, renamed_actions, renamed_observations),
+    ):
+        assert model.states == tuple(state_names.values())
+        assert model.actions == tuple(action_names.values())
+        assert model.observations == tuple(observation_names.values())
+        states = {s: model.states.index(state_names[s]) for s in noisy_sensor.states}
+        actions = {a: model.actions.index(action_names[a]) for a in noisy_sensor.actions}
+        observations = {
+            o: model.observations.index(observation_names[o]) for o in noisy_sensor.observations
+        }
+
+        for o, oi in observations.items():
+            assert model.C[oi] == preference.get(o, 0.0)
+            for s, si in states.items():
+                assert model.A[oi][si] == likelihood.get((s, o), 0.0)
+        for s, si in states.items():
+            assert model.D[si] == prior[s]
+            for target, ti in states.items():
+                for a, ai in actions.items():
+                    assert model.B[ti][si][ai] == transition.get((target, s, a), 0.0)
+
+        runtime = model.to_runtime()
+        step = runtime.step(runtime.D, obs_idx=observations[signal])
+        assert step.action == actions[best]
+        assert step.free_energy == pytest.approx(-math.log(evidence))
+        assert {a: step.policy_scores[i] for a, i in actions.items()} == pytest.approx(scores)
+        assert {s: step.posterior[i] for s, i in states.items()} == pytest.approx(posterior)
+        assert {s: step.state_dist[i] for s, i in states.items()} == pytest.approx(
+            predictions[best]
+        )
+
+
+def test_swapping_action_data_changes_the_prediction_for_the_same_action_label(
+    noisy_sensor: FiniteModelSpec,
+) -> None:
+    model = compile_finite_model(noisy_sensor)
+    data = model.model_dump(mode="json")
+    for row in data["B"]:
+        for cell in row:
+            cell[0], cell[1] = cell[1], cell[0]
+    swapped = FiniteModel.model_validate(data)
+
+    # An alarm reveals "hot". Both destinations have the same EFE, so the runtime chooses
+    # the first action label either way; its next-state forecast still depends on the slice.
+    for artifact, target in ((model, "cold"), (swapped, "warm")):
+        runtime = artifact.to_runtime()
+        step = runtime.step(runtime.D, obs_idx=artifact.observations.index("alarm"))
+        assert artifact.actions[step.action] == "heat"
+        assert dict(zip(artifact.states, step.state_dist, strict=True)) == {
+            state: float(state == target) for state in noisy_sensor.states
+        }
 
 
 def test_transition_columns_match_an_independent_toggle_program(toggle: FiniteModelSpec) -> None:
