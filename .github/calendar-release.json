@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "repository": "ActiveInferenceInstitute/COGANT",
+  "tag": "v2026.12.16",
+  "mode": "snapshot",
+  "anchors": [
+    "README.md",
+    "pyproject.toml",
+    "cogant/pyproject.toml",
+    "cogant/docs/api/api_stability.md",
+    "tools/release_gate.py",
+    "CITATION.cff"
+  ],
+  "rationale": "The manuscript deposit and the coordinated Python and Rust compatibility line retain their issued identifiers."
+}
