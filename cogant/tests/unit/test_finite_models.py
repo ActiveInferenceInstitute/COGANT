@@ -94,8 +94,7 @@ def test_declared_axes_can_be_independently_reordered_and_relabelled(
 
     likelihood = {(row.state, row.observation): row.probability for row in noisy_sensor.likelihoods}
     transition = {
-        (row.next_state, row.state, row.action): row.probability
-        for row in noisy_sensor.transitions
+        (row.next_state, row.state, row.action): row.probability for row in noisy_sensor.transitions
     }
     prior = {row.state: row.probability for row in noisy_sensor.prior}
     preference = {row.observation: row.log_preference for row in noisy_sensor.preferences}
@@ -168,7 +167,9 @@ def test_declared_axes_can_be_independently_reordered_and_relabelled(
         assert step.free_energy == pytest.approx(-math.log(evidence))
         assert {a: step.policy_scores[i] for a, i in actions.items()} == pytest.approx(scores)
         assert {s: step.posterior[i] for s, i in states.items()} == pytest.approx(posterior)
-        assert {s: step.state_dist[i] for s, i in states.items()} == pytest.approx(predictions[best])
+        assert {s: step.state_dist[i] for s, i in states.items()} == pytest.approx(
+            predictions[best]
+        )
 
 
 def test_swapping_action_data_changes_the_prediction_for_the_same_action_label(
