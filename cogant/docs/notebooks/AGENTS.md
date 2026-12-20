@@ -19,18 +19,18 @@ existing notebook outputs.
 |------|---------|----------------|
 | `README.md` | TOC, reading order, "how to run" instructions | When a notebook is added, removed, or renumbered |
 | `AGENTS.md` | This file — maintenance rules | When the `.ipynb` / `.md` pairing policy or ownership changes |
-| `01_forward_pipeline.ipynb` / `.md` | Code → GNN forward pipeline walkthrough | When the forward pipeline or its default config changes |
+| `01_forward_pipeline.ipynb` / `.md` | Inspect the calculator program graph | When the forward pipeline or its default config changes |
 | `02_explore_gnn.ipynb` / `.md` | Inspecting and visualizing a generated GNN | When the GNN package schema or visualization helpers change |
 | `03_reverse_synthesis.ipynb` / `.md` | GNN → code reverse synthesis | When the reverse synthesis API changes |
 | `04_roundtrip.ipynb` / `.md` | Full forward + reverse roundtrip with equivalence checks | When the roundtrip invariant or equivalence check changes |
 | `05_custom_rules.ipynb` / `.md` | Writing and registering custom translation rules | When the rule registration API changes |
-| `06_plugin_authoring.ipynb` / `.md` | Authoring a parser/exporter plugin | When the plugin API changes |
-| `07_real_world_flask.ipynb` / `.md` | End-to-end run against a Flask application | When the Flask fixture or expected outputs change |
-| `08_constraint_authoring.ipynb` / `.md` | Authoring CONSTRAINT-class rules | When CONSTRAINT rule semantics change |
+| `06_plugin_authoring.ipynb` / `.md` | Implement a parser and inspect plugin discovery | When the plugin API changes |
+| `07_real_world_flask.ipynb` / `.md` | Analyze the Flask-style fixture | When the Flask fixture or expected outputs change |
+| `08_constraint_authoring.ipynb` / `.md` | Measure the effect of adding a validation function | When CONSTRAINT rule semantics change |
 | `09_plugin_authoring.ipynb` / `.md` | Deeper plugin authoring patterns | When the plugin API exposes new hooks |
 | `10_rule_dsl.ipynb` / `.md` | Working with the rule DSL directly | When the rule DSL surface changes |
-| `11_inference_learning.ipynb` / `.md` | Learning from review feedback to refine rules | When the learning loop API changes |
-| `12_cross_language.ipynb` / `.md` | Cross-language roundtrip and analysis | When a new language is added to the cross-language set |
+| `11_inference_learning.ipynb` / `.md` | Update the model prior from episode posteriors | When the runtime or the Flask fixture changes |
+| `12_cross_language.ipynb` / `.md` | Compare JavaScript and Python role assignments | When a new language is added to the cross-language set |
 
 ## Pairing convention
 
@@ -41,7 +41,7 @@ something to display without running Jupyter at build time.
 ### Regenerating the `.md` export
 
 ```bash
-uv run jupyter nbconvert --to markdown docs/notebooks/NN_slug.ipynb
+uv run --with nbconvert jupyter nbconvert --to markdown docs/notebooks/NN_slug.ipynb
 ```
 
 Run that command after editing any notebook, commit both files in the same
