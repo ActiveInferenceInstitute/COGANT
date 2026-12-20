@@ -384,18 +384,27 @@ class FailFastExit(RuntimeError):
         self.exit_code = exit_code
 
 
-def _read_bundle(run_dir: Path) -> dict[str, Any]:
-    """Return a parsed bundle or fail closed with an actionable error."""
-    for candidate in (run_dir / "data" / "bundle.json", run_dir / "bundle.json"):
-        if candidate.is_file():
-            try:
-                loaded = json.loads(candidate.read_text(encoding="utf-8"))
-            except json.JSONDecodeError as exc:
-                raise BundleSummaryError(f"invalid JSON in {candidate}: {exc}") from exc
-            if not isinstance(loaded, dict):
-                raise BundleSummaryError(f"bundle must be a JSON object: {candidate}")
-            return loaded
-    raise BundleSummaryError(f"bundle.json is missing from {run_dir}")
+def _bundle_path(run_dir: Path, layout: bool | None) -> Path:
+    """Use the producing run's layout, even if an earlier bundle is also present."""
+    organized = run_dir / "data" / "bundle.json"
+    flat = run_dir / "bundle.json"
+    if layout is None:  # Historical manifests or reading an existing run.
+        return organized if organized.is_file() else flat
+    return organized if layout else flat
+
+
+def _read_bundle(run_dir: Path, layout: bool | None = None) -> dict[str, Any]:
+    """Return the requested bundle or fail with an actionable error."""
+    candidate = _bundle_path(run_dir, layout)
+    if not candidate.is_file():
+        raise BundleSummaryError(f"bundle.json is missing from {run_dir}")
+    try:
+        loaded = json.loads(candidate.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise BundleSummaryError(f"invalid JSON in {candidate}: {exc}") from exc
+    if not isinstance(loaded, dict):
+        raise BundleSummaryError(f"bundle must be a JSON object: {candidate}")
+    return loaded
 
 
 def _stage_count(stage: dict[str, Any], *, prefer: str, fallback: str) -> int:
@@ -543,6 +552,7 @@ def _write_cross_target_summary(
             "failure_reason": None,
             "inference": None,
             "source_admitted": t.get("source_admitted", True),
+            "layout_output": t.get("layout_output"),
         }
         if not row["source_admitted"]:
             row.update(
@@ -556,7 +566,7 @@ def _write_cross_target_summary(
             rows.append(row)
             continue
         try:
-            bundle = _read_bundle(run_dir)
+            bundle = _read_bundle(run_dir, t.get("layout_output"))
             sr = bundle.get("stage_results", {}) or {}
             graph_stage = sr.get("graph", {}) or {}
             translate_stage = sr.get("translate", {}) or {}
@@ -570,10 +580,7 @@ def _write_cross_target_summary(
             validation_errors = list(package_validation.get("errors") or [])
             row["validator_result"] = package_validation
             row["artifact_presence"] = {
-                "bundle": any(
-                    (run_dir / name).is_file()
-                    for name in ("bundle.json", "data/bundle.json")
-                ),
+                "bundle": _bundle_path(run_dir, t.get("layout_output")).is_file(),
                 "gnn_package": package_dir.is_dir(),
                 "validation": bool(package_validation.get("valid")),
                 "dashboard": (run_dir / "site" / "inspection_dashboard.html").is_file(),
@@ -674,10 +681,7 @@ def _write_cross_target_summary(
                         "errors": [str(exc)],
                     },
                     "artifact_presence": {
-                        "bundle": any(
-                            (run_dir / name).is_file()
-                            for name in ("bundle.json", "data/bundle.json")
-                        ),
+                        "bundle": _bundle_path(run_dir, t.get("layout_output")).is_file(),
                         "gnn_package": (run_dir / "gnn_package").is_dir(),
                         "validation": False,
                         "dashboard": False,
@@ -793,7 +797,7 @@ def _write_cross_target_summary(
             lines.append(f"| failed steps | {', '.join(r['failed_steps'])} |")
         lines.append("")
         artifact_paths = [
-            ("bundle", run_dir / "data" / "bundle.json"),
+            ("bundle", _bundle_path(run_dir, r.get("layout_output"))),
             ("gnn package manifest", run_dir / "gnn_package" / "manifest.json"),
             ("static site", run_dir / "site" / "index.html"),
             ("forward gnn", run_dir / "roundtrip" / "forward" / "model.gnn.md"),
@@ -997,19 +1001,9 @@ def run_batch(options: RunBatchOptions | argparse.Namespace) -> int:
                     raise FailFastExit(2)
                 continue
 
-            # With --layout-output the bundle is relocated to <run_dir>/data/bundle.json.
-            # The closure resolves whichever path exists at call time so downstream
-            # steps fire reliably regardless of layout choice.
-            def _bundle_path(_run_dir: Path = run_dir) -> Path:
-                top = _run_dir / "bundle.json"
-                laid = _run_dir / "data" / "bundle.json"
-                if top.is_file():
-                    return top
-                if laid.is_file():
-                    return laid
-                return laid if steps.get("layout_output") else top
-
-            bundle_json = _bundle_path()
+            layout = bool(steps.get("layout_output")) if steps.get("translate", True) else None
+            bundle_json = _bundle_path(run_dir, layout)
+            entry["layout_output"] = bundle_json.parent == run_dir / "data"
 
             if steps.get("translate", True):
                 tr = [
@@ -1040,8 +1034,6 @@ def run_batch(options: RunBatchOptions | argparse.Namespace) -> int:
                     entry["status"] = "failed"
                     entry["failure_reason"] = "translation failed; existing artifacts not admitted"
                     continue
-                # Re-resolve after translate so downstream gates see the real path.
-                bundle_json = _bundle_path()
                 if not options.dry_run and not bundle_json.is_file():
                     print(
                         f"error: no bundle at {bundle_json} after translate",
@@ -1394,7 +1386,7 @@ def run_batch(options: RunBatchOptions | argparse.Namespace) -> int:
             entry["failed_steps"] = sorted(set(command_failures + target_failures))
             entry["status"] = "failed" if entry["failed_steps"] else "ok"
             entry["artifact_presence"] = {
-                "bundle": _bundle_path().is_file(),
+                "bundle": bundle_json.is_file(),
                 "gnn_package": (run_dir / "gnn_package").is_dir(),
                 "inference_trace": bool(entry["inference_completed"]),
                 "validation": (run_dir / "validate.txt").is_file(),

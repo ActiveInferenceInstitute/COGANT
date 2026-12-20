@@ -55,7 +55,11 @@ def test_failed_translation_never_infers_from_previous_artifacts(
     target = tmp_path / "output" / "calculator"
     trace = target / "data" / "inference_trace.json"
     before = hashlib.sha256(trace.read_bytes()).hexdigest()
-    (target / "bundle.json").mkdir()
+    # Block the final destination. The CLI writes organized bundles
+    # directly and leaves unrelated files at the run root alone.
+    destination = target / "data" / "bundle.json"
+    destination.unlink()
+    destination.mkdir()
 
     failed = run(settings, *(["--fail-fast"] if fail_fast else []))
 
@@ -130,3 +134,18 @@ def test_flat_batch_keeps_inference_beside_flat_bundle(tmp_path: Path) -> None:
     manifest = json.loads((target.parent / "run_manifest.json").read_text())
     assert manifest["targets"][0]["artifact_presence"]["inference_trace"] is True
     assert manifest["targets"][0]["inference"]["steps"] == 8
+
+
+@pytest.mark.parametrize("layout", [False, True])
+def test_batch_reads_only_the_selected_bundle_layout(tmp_path: Path, layout: bool) -> None:
+    from tools.run_all_runner import BundleSummaryError, _read_bundle
+
+    (tmp_path / "data").mkdir()
+    flat = tmp_path / "bundle.json"
+    organized = tmp_path / "data" / "bundle.json"
+    flat.write_text('{"layout": false}')
+    organized.write_text('{"layout": true}')
+    assert _read_bundle(tmp_path, layout) == {"layout": layout}
+    (organized if layout else flat).unlink()
+    with pytest.raises(BundleSummaryError, match="missing"):
+        _read_bundle(tmp_path, layout)
