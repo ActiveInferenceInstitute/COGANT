@@ -121,6 +121,7 @@ nav:
       - Installation: cli/installation.md
       - Quick Start: cli/quick_start.md
       - Commands: cli/commands.md
+      - Inspect a Saved Run: cli/inspect_run.md
       - Command Index: cli/command_index.md
       - Usage Examples: cli/usage_examples.md
       - Configuration File: cli/configuration_file.md

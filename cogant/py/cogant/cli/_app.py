@@ -147,6 +147,12 @@ def cli_path(value: str) -> str:
     return str(Path(value).expanduser().resolve())
 
 
+def _bundle_error(message: str) -> None:
+    """Preserve literal paths in redirected output, regardless of terminal width."""
+    safe = "".join(ch if ch.isprintable() else ascii(ch)[1:-1] for ch in message)
+    console.print(f"✗ {safe}", style="red", markup=False, highlight=False, soft_wrap=True)
+
+
 def read_bundle_json(path: Path) -> dict[str, Any]:
     """Load a bundle JSON object for a CLI command, or exit 2 with a message.
 
@@ -156,18 +162,16 @@ def read_bundle_json(path: Path) -> dict[str, Any]:
     """
 
     if not path.exists():
-        console.print(f"[red]✗ Not found:[/red] {path}")
+        _bundle_error(f"Not found: {path}")
         raise typer.Exit(code=2)
     try:
         with open(path, encoding="utf-8") as handle:
             data = json.load(handle)
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        console.print(f"[red]✗ Not a bundle JSON object:[/red] {path} ({exc})")
+    except (OSError, ValueError, RecursionError) as exc:
+        _bundle_error(f"Not a bundle JSON object: {path} ({exc})")
         raise typer.Exit(code=2) from exc
     if not isinstance(data, dict):
-        console.print(
-            f"[red]✗ Not a bundle JSON object:[/red] {path} (top level is {type(data).__name__})"
-        )
+        _bundle_error(f"Not a bundle JSON object: {path} (top level is {type(data).__name__})")
         raise typer.Exit(code=2)
     return data
 

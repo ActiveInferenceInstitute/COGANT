@@ -1,6 +1,7 @@
 ## Commands
 
-The Typer app in [`py/cogant/cli/main.py`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/py/cogant/cli/main.py) registers the current top-level commands and groups. `cogant --help` is ground truth; command inventory tests guard the registered surface, and the doc-link verifier checks reference links.
+The [command index](command_index.md) groups the available workflows.
+Use `cogant --help` for the commands registered in your installation.
 
 ### init
 
@@ -28,6 +29,11 @@ Diagnose the COGANT runtime environment. Prints a Rich panel listing the Python 
 ```bash
 cogant doctor
 ```
+
+### version
+
+Run `cogant version` to print the COGANT, Python and Rust extension versions
+as JSON.
 
 ### scan
 
@@ -115,13 +121,15 @@ cogant translate ./my_repo --output output/ --skip dynamic,export
 - `--skip`: Comma-separated list of stages to skip (e.g. `'dynamic,validate'`). Whitespace around names is trimmed.
 - `--output, -o`: Directory where `bundle.json` and derived artifacts are written. Default: `pipeline.output_dir` from `--config` / `COGANT_PIPELINE__OUTPUT_DIR`, else `output`. A relative path containing `..` is resolved to an absolute path.
 - `--layout-output` / `--no-layout-output`: Select organized or flat output. Default: `pipeline.layout_output` from `--config` / the environment, else off.
-- `--no-dynamic`: Skip the dynamic-analysis enrichment stage (coverage + trace). Faster but less accurate.
+- `--no-dynamic`: Skip enrichment from coverage and trace data.
 - `--coverage`: Path to a coverage database (`.coverage`) or Cobertura `coverage.xml`.
 - `--trace`: Path to a Chrome DevTools trace JSON file for dynamic analysis.
 - `--incremental`: Git ref (e.g. `HEAD~1`, a commit hash, or a tag) to use as the incremental baseline. An unchanged snapshot can reuse complete cached outputs; source changes trigger full-snapshot analysis. See `analyze` below for the cache contract.
 - `--cache-dir`: Override the incremental cache directory. Defaults to `~/.cache/cogant`. Useful for tests and benchmarks that need an isolated cache state.
 
-**Artifacts:** Writes **`bundle.json`** in the output directory or its `data/` subdirectory (full pipeline `Bundle` snapshot for `cogant render` / `cogant validate`) plus stage exports from the `export` stage when run.
+The command writes `bundle.json` in the output directory or, with
+`--layout-output`, under `data/`. Use [`inspect-run`](inspect_run.md)
+to review stage outcomes and check the recorded exports.
 
 **Exit status:** The results table shows each stage's recorded outcome (success, partial, skipped, unavailable, failed). The command exits `1` when any stage failed or errors were recorded; the bundle is still written for inspection.
 
@@ -149,6 +157,22 @@ cogant analyze ./my_repo --incremental HEAD~1 --no-dynamic
 - `--quiet, -q`: Suppress per-stage progress output (still prints summary).
 
 Incremental stats (`cache_hit`, `files_reparsed`, `files_total`, `reason`) are reported after the run and persisted on `bundle.metadata['incremental_stats']`.
+
+### analyze-static
+
+Run `cogant analyze-static PATH --format json` to review Python source
+metrics, skipped files and hotspots.
+
+### analyze-graph
+
+Run `cogant analyze-graph PATH_OR_BUNDLE --format table` to inspect graph
+metrics, centrality and cycles. See the [analysis options](../cli_reference.md#analysis-visualization-and-export-commands).
+
+### infer
+
+Run `cogant infer MODEL.gnn.md` to execute the exported matrices. Supply
+`--observations indices.json` to condition on recorded observations.
+The [inference guide](../api/inference.md) describes the trace and limits.
 
 ### finite
 
@@ -198,6 +222,11 @@ cogant process ./my_repo --no-dynamic
 **Options:**
 - `--no-dynamic`: Skip the dynamic-analysis enrichment stage (coverage + trace).
 
+### export
+
+Run `cogant export PATH_OR_BUNDLE --formats json,graphml --output-dir DIR`
+to write graph exports and an `exports_manifest.json` recording the results.
+
 ### export-gnn
 
 Re-export an existing bundle as JSON, Markdown, or both. The Markdown
@@ -242,6 +271,11 @@ Creates:
 - `models/process.html` - Process model Gantt chart
 - `provenance/` - Lineage inspector
 - `assets/` - CSS, JavaScript, data files
+
+### visualize
+
+Run `cogant visualize PATH_OR_RUN_DIR --format svg --output graph.svg` to
+render one graph. Other formats include Mermaid, PNG, PDF and HTML.
 
 ### viz
 
@@ -301,6 +335,23 @@ The validator prints its score, errors and warnings. For an organized run
 without a GNN package, pass `data/bundle.json` directly to check its structure.
 
 **Troubleshooting:** Validating a **run directory** after `cogant translate` expects `gnn_package/` once the export stage built it (requires program graph, state-space model, process model, and semantic mappings dict on the bundle). If `gnn_package/` is missing, inspect `bundle.json` / stage artifacts for `export_warnings` and see [SPEC § Implementation status](../reference/README.md).
+
+### inspect-run
+
+Review a saved bundle without rerunning analysis. Supply a JSON file or a
+run directory containing exactly one of `bundle.json` and `data/bundle.json`.
+If both exist, pass the intended file explicitly. The same rule applies to
+the baseline.
+
+```bash
+cogant inspect-run output/current
+cogant inspect-run output/current --against output/baseline --format json
+cogant inspect-run output/current --check-exports output/current --strict
+```
+
+Only `--check-exports` and `--baseline-exports` request reads of exported files.
+See the [inspection guide](inspect_run.md) for comparison rules, exit codes
+and report formats.
 
 ### diff
 
@@ -451,7 +502,11 @@ cogant migrate migrate output/model.gnn.md --dry-run
 
 ### upstream-gnn
 
-Drive the upstream GNN 25-step pipeline (`generalized-notation-notation`, optional `upstream` extra, GNN v5.1.0 release) against an existing COGANT-emitted `gnn_package/`. The selected steps run as one `python -m gnn.main --only-steps …` invocation; only `*.gnn.md` files are staged as upstream input. Steps 1 (`setup`), 2 (`tests`), 11 (`render`), and 12 (`execute`) are skipped by default; upstream may still run 11 and 12 as hard prerequisites of selected steps such as `16_analysis` and `18_security`.
+Run selected steps of the [pinned upstream GNN implementation](../evaluation/GNN_UPSTREAM_AUDIT_SURFACE.md#pinned-upstream-release)
+against an existing `gnn_package/`. This command requires the optional
+`upstream` extra. The bridge runs one `python -m gnn.main --only-steps …`
+invocation and passes its skip list explicitly. The default excludes setup,
+upstream tests, render and execute.
 
 ```bash
 cogant upstream-gnn output/gnn_package
@@ -466,7 +521,7 @@ cogant upstream-gnn output/gnn_package --skip-steps 1,2,11,12,13 --verbose
 **Options:**
 - `--output-dir, -o`: Where upstream artifacts are written (per-step `<step>_output/`, `00_pipeline_summary/`, `upstream_pipeline.log`, `upstream_pipeline_summary.json`). Default: `output/upstream_pipeline`.
 - `--only-steps`: Comma-separated step indices `0`–`24` to run (the numeric prefix of each upstream script).
-- `--skip-steps`: Comma-separated step indices to skip. Default `1,2,11,12`; pass an empty string to skip nothing and run all 25 steps.
+- `--skip-steps`: Comma-separated step indices to skip. The default excludes steps `1,2,11,12`. Use `--skip-steps ""` to clear the exclusions.
 - `--frameworks`: Render/execute targets forwarded to upstream (default `lite`; e.g. `all`, `pymdp,rxinfer`).
 - `--llm-model`: `OLLAMA_MODEL` for upstream step 13, set only in the upstream child environment.
 - `--verbose, -v`: Forward `--verbose` to the upstream invocation.

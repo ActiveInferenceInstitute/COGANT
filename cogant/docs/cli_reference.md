@@ -1,18 +1,35 @@
 # CLI Reference
 
-COGANT ships a Typer-based CLI (entry point `cogant`, defined in `py/cogant/cli/main.py`).
-Every subcommand supports `--help`; the list below covers common workflows.
+Use `cogant --help` for the commands available in your installation.
+See the [command index](cli/command_index.md) for the complete inventory
+and [command examples](cli/commands.md) for individual workflows.
 
-Run `cogant --help` to see the authoritative, in-tree list (counts change when new commands ship).
+## `cogant inspect-run`
+
+```text
+cogant inspect-run BUNDLE [--against BASELINE] [--check-exports DIR]
+                          [--baseline-exports DIR] [--format text|json|html]
+                          [--output PATH] [--strict] [--fail-on-change]
+```
+
+Pass a JSON file for either run or a directory containing exactly one of
+`bundle.json` and `data/bundle.json`. The report reads saved evidence.
+To check exported bytes on disk, pass `--check-exports` for the current
+run and `--baseline-exports` for the baseline. Without an explicit root,
+the corresponding exports remain unchecked.
+
+Use `--output` to write a **new file outside the checked directories**.
+The [inspection guide](cli/inspect_run.md) covers strict verification,
+baseline comparisons and examples.
 
 ## Analysis, Visualization, And Export Commands
 
-These four top-level commands are real package entry points. Each one can print JSON/table output and can write artifacts for scripts or dashboards:
+Use these commands to analyze source or graph data and write artifacts for scripts or dashboards.
 
 | Command | Behavior |
 | --- | --- |
-| `cogant analyze-static PATH --output report.json --format json|table` | Runs static analyzers over Python source files and reports complexity, dead-code, Halstead, skipped-file, and hotspot data. |
-| `cogant analyze-graph PATH_OR_BUNDLE --output graph.json --format json|table` | Loads or builds a `ProgramGraph`, then reports graph metrics, centrality, cycles, hotspots, node kinds, and edge kinds. |
+| `cogant analyze-static PATH --output report.json --format json\|table` | Runs static analyzers over Python source files and reports complexity, dead-code, Halstead, skipped-file, and hotspot data. |
+| `cogant analyze-graph PATH_OR_BUNDLE --output graph.json --format json\|table` | Loads or builds a `ProgramGraph`, then reports graph metrics, centrality, cycles, hotspots, node kinds, and edge kinds. |
 | `cogant visualize PATH_OR_RUN_DIR --format mermaid\|png\|svg\|pdf\|html --output PATH` | Renders a graph visualization artifact using the shipped visualization/export helpers. |
 | `cogant export PATH_OR_BUNDLE --formats json,jsonlines,graphml,parquet,svg --output-dir DIR` | Writes requested graph export formats plus `exports_manifest.json`. |
 
@@ -37,7 +54,7 @@ and resource-budget violations fail explicitly. See the
 
 ## `cogant translate`
 
-Run the full pipeline: ingest → static → normalize → graph → dynamic → translate → statespace → process → export → validate (the `dynamic` enrichment stage runs by default and is skipped only with `--no-dynamic`).
+Run the full pipeline: ingest → static → normalize → graph → dynamic → translate → statespace → process → export → validate. The dynamic stage uses available coverage or trace data. Pass `--no-dynamic` to skip enrichment.
 
 ```bash
 cogant translate <repo> [--output DIR] [--layout-output | --no-layout-output] [--no-dynamic]
@@ -135,15 +152,16 @@ Defaults to 3 iterations. Each iteration runs the pipeline with `export` and `va
 | `cogant init <path>` | Initialize a new COGANT project (creates `.cogant/config.json`; supports `--check`, `--run`, `-y`). |
 | `cogant version` | Print COGANT semver, Python version, and Rust extension metadata as JSON. |
 | `cogant doctor` | Diagnose the runtime environment (Python, deps, tree-sitter, Rust, git). Exits `1` on any required check failure. |
-| `cogant scan <target>` | Scan repository and print a summary table (`--format table|json`). |
+| `cogant scan <target>` | Scan repository and print a summary table (`--format table\|json`). |
 | `cogant extract-static <target>` | Run only the static-analysis stages. `--output DIR` triggers the full export path; `--layout-output` reorganizes artifacts. |
 | `cogant extract-dynamic <target>` | Run only the dynamic-analysis stage. `--traces PATH` merges a pre-recorded trace. |
 | `cogant graph <target>` | Build the program graph and print node / edge counts. |
+| `cogant finite compile` / `cogant finite verify` | [Compile an authored finite model and verify the resulting artifact](api/finite_models.md). |
 | `cogant statespace <target>` | Compile the state-space model and print state / observation / action / policy counts. |
-| `cogant export-gnn <bundle>` | Export an existing bundle as Markdown / JSON / both (`--format all|markdown|json`). |
+| `cogant export-gnn <bundle>` | Export an existing bundle as Markdown / JSON / both (`--format all\|markdown\|json`). |
 | `cogant render <bundle>` | Render an interactive HTML site from a bundle. |
 | `cogant viz <run_dir>` | Render diagrams and inspection figures. Use `--layout-output` for organized data or `--no-layout-output` for flat data when both are present. |
-| `cogant validate <target>` | Validate a bundle JSON, a run directory, or a `gnn_package/` (runs `GNNValidator`). |
+| `cogant validate <target>` | Check bundle structure or run `GNNValidator` on a GNN package. See [input routing](cli/commands.md#validate). |
 | `cogant diff <a> <b>` | Compare two bundles or two output directories (drift report in Markdown; `--output FILE`). |
 | `cogant reverse <gnn_file>` | Synthesize a Python package from a GNN markdown file (`--output DIR`, `--json`). |
 | `cogant roundtrip <target>` | Verify forward-reverse-forward roundtrip invariants (`--threshold FLOAT`, `--keep-tmp`, `--json`). JSON reports `roundtrip_status`, `role_preservation_score`, strict structural checks, matrix/GNN preservation, and generated-code status. |
@@ -177,11 +195,16 @@ cogant upstream-gnn output/gnn_package --frameworks pymdp,rxinfer --verbose
 
 ## Exit codes
 
+For [`inspect-run`](cli/inspect_run.md), use these statuses in scripts.
+
 | Code | Meaning |
 | --- | --- |
-| `0` | Success. |
-| `1` | Validation failed or diagnostic check failed. |
-| `2` | Input path not found, or argument invalid. |
+| `0` | The report is usable under the requested checks. |
+| `1` | Evidence is incomplete or invalid, or checked bytes differ. Strict mode also rejects missing disk verification or parser gaps. |
+| `2` | Usage, input or report-writing error. |
+| `3` | With `--fail-on-change`, comparable runs show graph or role changes. |
+
+For other commands, see their [individual options and exit codes](cli/commands.md).
 
 ## See also
 
