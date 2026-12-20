@@ -24,7 +24,7 @@ for the rest of the PNG pipeline. If neither is available, DOT files remain
 usable as source and no PNG is reported for them.
 
 `render_all_dot_in_run(run_dir, output_dir=review)` mirrors relative paths under
-the supplied review directory, skipping previous review output. Omit
-`output_dir` for sibling PNGs. Only successful renders replace existing images.
+the supplied review directory, skipping previous review output. Without
+`output_dir`, saved runs use `review/` and standalone inputs use sibling PNGs. Only successful renders replace existing images.
 A failure leaves the last image in place, so check the returned paths to see
 which diagrams were refreshed.

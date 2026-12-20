@@ -122,3 +122,27 @@ def test_saved_diagram_default_preserves_existing_file(tmp_path: Path) -> None:
     ]
     # During an explicit translation rerun the new digest covers the original path.
     assert list(diagram_outputs(tmp_path, "*.dot", tmp_path)) == [(dot, package / "graph.png")]
+
+
+@pytest.mark.parametrize("organized", [True, False])
+@pytest.mark.parametrize("target", ["batch", "subdirectory", "alias"])
+def test_require_exact_saved_run_root(tmp_path: Path, organized: bool, target: str) -> None:
+    run = tmp_path / "batch" / "calculator"
+    package = run / "gnn_package"
+    package.mkdir(parents=True)
+    data = run / "data" if organized else run
+    data.mkdir(exist_ok=True)
+    (data / "bundle.json").write_text("{}")
+    (package / "diagram.mmd").write_text("graph TD\nA --> B\n")
+    (package / "diagram.png").write_bytes(b"original")
+    before = _path_record(package)
+    path = run.parent if target == "batch" else package
+    if target == "alias":
+        path = tmp_path / "alias"
+        path.symlink_to(package)
+    with pytest.raises(ValueError, match="saved run directory"):
+        list(diagram_outputs(path, "*.mmd", None))
+    with pytest.raises(ValueError, match="saved run directory"):
+        render_all_pngs(path)
+    assert _path_record(package) == before
+    assert not (path / "summary_cover.png").exists()
