@@ -42,7 +42,7 @@ Run the full pipeline: ingest → static → normalize → graph → dynamic →
 ```bash
 cogant translate <repo> [--output DIR] [--layout-output | --no-layout-output] [--no-dynamic]
                         [--coverage PATH] [--trace PATH]
-                        [--config FILE] [--skip STAGES]
+                        [--preset NAME] [--config FILE] [--skip STAGES]
                         [--incremental REF] [--cache-dir DIR]
 ```
 
@@ -53,9 +53,10 @@ cogant translate <repo> [--output DIR] [--layout-output | --no-layout-output] [-
 | `--no-dynamic` | Skip the dynamic-analysis enrichment stage (coverage + trace). |
 | `--coverage` | Path to a `.coverage` database or Cobertura `coverage.xml`. |
 | `--trace` | Path to a Chrome DevTools trace JSON file. |
-| `--config`, `-c` | YAML or JSON pipeline config file (supports flat or `pipeline:` nested layout). |
+| `--preset` | Starting configuration before project, environment and command-line overrides. |
+| `--config`, `-c` | YAML or JSON project configuration. Place runner settings under `pipeline`. |
 | `--skip` | Comma-separated list of stage names to skip. |
-| `--incremental` | Git ref (e.g. `HEAD~1`, commit hash, tag) to use as the incremental baseline; only changed files are re-parsed. |
+| `--incremental` | Git reference for cache reuse. A changed input triggers whole-snapshot analysis. |
 | `--cache-dir` | Override the incremental cache directory (default: `~/.cache/cogant`). |
 | `--upstream-gnn-pipeline` / `--no-upstream-gnn-pipeline` | Enable/disable the upstream GNN 25-step pipeline pass after `validate` (default: disabled). |
 | `--upstream-gnn-only-steps` | Comma-separated step indices `0`–`24` to run (e.g. `3,5,6`); subset of the upstream catalog. |
@@ -63,11 +64,11 @@ cogant translate <repo> [--output DIR] [--layout-output | --no-layout-output] [-
 | `--upstream-gnn-frameworks` | Render/execute targets forwarded to upstream (default `lite`; e.g. `pymdp,rxinfer`). |
 | `--upstream-gnn-llm-model` | Override LLM model identifier for upstream step 13 (only relevant when step 13 is enabled). |
 
-Writes `bundle.json` under the output directory and prints a per-stage status table.
+Writes `bundle.json` under the output directory or its `data/` subdirectory and prints a per-stage status table.
 
 ## `cogant analyze`
 
-Canonical pipeline entry point with first-class incremental support. Default form is equivalent to `cogant translate`; with `--incremental <commit>` it resolves `git diff --name-only <commit> HEAD`, consults a cached bundle under `~/.cache/cogant`, and re-parses only the changed files.
+The default run executes the full pipeline. With `--incremental REF`, the runner checks Git changes, input and configuration digests, stage results and the contents of the recorded exports. A complete hit restores the serialized bundle. A changed snapshot, invalid reference, or missing or modified output triggers a full run. Requested upstream checks always execute.
 
 ```bash
 cogant analyze <repo> [--incremental REF] [--output DIR] [--cache-dir DIR]

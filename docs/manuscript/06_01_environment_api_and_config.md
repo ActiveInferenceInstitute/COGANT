@@ -2,11 +2,11 @@
 
 ## Environment
 
-**Requirements**: Python 3.12 or newer (enforced in `pyproject.toml`), plus an optional Rust toolchain (`cargo`, stable 1.70+) when building native acceleration crates under `../cogant/rust/`.
+COGANT requires Python 3.12 or newer. The optional native backend uses the Rust toolchain documented in `cogant/rust/RUST_SETUP.md`. Build the extension separately to exercise Python and Rust together.
 
-From the COGANT package root `../cogant/` (where `pyproject.toml` and `py/cogant/` live), install with `uv sync --all-extras`, or `pip install -e ".[dev,viz]"` / `pip install -e ".[all]"` as in the MkDocs installation and quickstart guides under `../cogant/docs/getting-started/`. Run those commands from that directory when working inside this monorepo layout. Python sources live under `../cogant/py/cogant/`; package orientation is in `../cogant/README.md`.
+From the repository root, run `uv sync --directory cogant --locked --extra all --extra dev`. This installs the package, visualization tools and test dependencies using the committed lockfile. The optional upstream GNN checks use a separate environment with the pinned producer. See `docs/guides/RUN_GUIDE.md` for that procedure.
 
-The environment claim is checked operationally rather than by prose alone, consistent with software-citation and reproducible-record guidance [@smith2016softwareCitationPrinciples; @vanDeSandt2019zenodoSoftwareCitations]. From `../cogant/`, `uv run cogant doctor` exercises the installed interpreter, optional runtime dependencies, parser availability, Rust-extension visibility, and Git context. Configuration-shape regressions are covered by `uv run pytest tests/unit/test_api_pipeline_config_validation.py tests/unit/test_typed_config_loaders_e2e.py -q`, while CLI/runtime environment reporting is covered by `uv run pytest tests/unit/test_cli_doctor.py -q`. These checks do not prove that every user machine will match the development environment; they bound the environment claim to the package's documented install and configuration contracts.
+The environment claim is checked operationally rather than by prose alone, consistent with software-citation and reproducible-record guidance [@smith2016softwareCitationPrinciples; @vanDeSandt2019zenodoSoftwareCitations]. From `../cogant/`, `uv run cogant doctor` exercises the installed interpreter, optional runtime dependencies, parser availability, Rust-extension visibility, and Git context. Configuration-shape regressions are covered by `uv run pytest tests/unit/test_api_pipeline_config_validation.py tests/unit/test_typed_config_loaders_e2e.py -q --no-cov`, while CLI/runtime environment reporting is covered by `uv run pytest tests/unit/test_cli_doctor.py -q --no-cov`. These checks do not prove that every user machine will match the development environment; they bound the environment claim to the package's documented install and configuration contracts.
 
 ## Terminology: runner stages and conceptual IRs
 
@@ -41,38 +41,24 @@ Adjust `PipelineConfig.stages`, `skip_stages`, and `plugins` to match the langua
 
 ## Configuration files
 
-YAML configuration can drive pipeline behavior (paths, stages, plugin options). The architecture and implementation-status package docs under `../cogant/docs/` describe the configuration surface; keep project-specific secrets out of version control.
-
-A minimal pipeline configuration looks like this:
+The translation command accepts a project file in YAML or JSON. Put runner settings under `pipeline`. The loader applies defaults, the selected preset, the file, environment values, then explicit command-line options. Each layer must pass validation. For example, a misspelled file key still causes an error when the command line supplies a valid output directory.
 
 ```yaml
-# cogant.config.yaml
+schema_version: "1.0"
 pipeline:
-  stages:
-    - ingest
-    - static
-    - normalize
-    - graph
-    - dynamic       # optional; skipped if no coverage/trace inputs
-    - translate
-    - statespace
-    - process
-    - export
-    - validate
-
-  skip_stages: []   # e.g. ["dynamic"] to force static-only runs
-
-  plugins:
-    dynamic:
-      coverage_path: "./coverage.xml"
-      trace_path: "./chrome_trace.json"
-
-  output_dir: "./cogant_output/"
-  verbose: true
-  dry_run: false
+  output_dir: output/calculator
+  layout_output: true
+  skip_dynamic: true
 ```
 
-Each stage key corresponds to a handler in `cogant.api.pipeline.PipelineRunner.stage_handlers`; plugin sub-dictionaries are passed through to the stage at invocation time. `cogant translate --config` accepts either a top-level `pipeline` object or a flat mapping and normalizes both forms into `PipelineConfig`.
+Save this example as `calculator.yaml` in the package directory. To run it from that directory, use
+
+```bash
+uv run cogant translate examples/control_positive/calculator \
+  --preset gnn-focused --config calculator.yaml
+```
+
+The organized run writes `output/calculator/data/bundle.json`. Passing `--no-layout-output` places the bundle at `output/calculator/bundle.json` even if the file or environment selects the organized layout. The settings in `pipeline.ingest`, `pipeline.graph`, `pipeline.translate`, `pipeline.statespace`, `pipeline.gnn` and `pipeline.reverse` are reserved. They validate but have no effect on stage execution.
 
 ## CLI
 
