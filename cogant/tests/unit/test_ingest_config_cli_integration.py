@@ -936,12 +936,14 @@ class TestChangedCommand:
 class TestRunPipelineWithProgressFallback:
     """Cover lines 417-421 (the Rich Progress fallback)."""
 
-    def test_run_pipeline_with_progress_calls_runner_run(self, tiny_repo: Path) -> None:
+    def test_run_pipeline_with_progress_calls_runner_run(
+        self, tiny_repo: Path, tmp_path: Path
+    ) -> None:
         """The helper must end up calling runner.run regardless of Progress success."""
         from cogant.api.pipeline import PipelineConfig, PipelineRunner
 
         runner = PipelineRunner()
-        config = PipelineConfig(skip_dynamic=True)
+        config = PipelineConfig(skip_dynamic=True, output_dir=str(tmp_path / "output"))
         # Just verify it returns *something* without raising — the Bundle may
         # have errors but the function itself must complete.
         bundle = _run_pipeline_with_progress(runner, str(tiny_repo), config)

@@ -28,6 +28,14 @@ runner = CliRunner()
 # ------------------------------------------------------------------ fixtures --
 
 
+@pytest.fixture(autouse=True)
+def _isolate_cli_outputs(
+    monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    """Keep default CLI output outside both the input repo and real batch results."""
+    monkeypatch.chdir(tmp_path_factory.mktemp("cli-work"))
+
+
 @pytest.fixture()
 def calc_repo() -> Path:
     """Return the path of the built-in calculator fixture repo.
@@ -186,8 +194,8 @@ def test_translate_file_instead_of_dir(tmp_path: Path):
 def test_translate_empty_dir(tmp_path: Path):
     """translate on an empty dir runs the pipeline and exits."""
     result = runner.invoke(app, ["translate", str(tmp_path), "--no-dynamic"])
-    # Any exit code is valid — main thing is no uncaught exception
-    assert result.exit_code in {0, 1}
+    assert result.exit_code == 0, result.output
+    assert (Path("output") / "bundle.json").is_file()
 
 
 def test_translate_with_skip_stages(tmp_path: Path):

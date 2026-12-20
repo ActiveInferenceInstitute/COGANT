@@ -206,9 +206,9 @@ def test_cli_explain_json_format(calculator_repo: Path) -> None:
 
 
 @pytest.mark.integration
-def test_cli_analyze_json_format(calculator_repo: Path) -> None:
+def test_cli_analyze_json_format(calculator_repo: Path, tmp_path: Path) -> None:
     """``cogant analyze <repo> --format json`` prints a JSON summary."""
-    result = _run_cli("analyze", str(calculator_repo), "--format", "json")
+    result = _run_cli("analyze", str(calculator_repo), "--format", "json", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
     stdout = result.stdout.strip()
     start = stdout.find("{")
