@@ -48,14 +48,14 @@ The interpreters in @tbl:python-interpreter-matrix are listed in the `classifier
 | `cogant.validate.integrity` | 140 | 96% |
 | `cogant.validate.schema_check` | 103 | 96% |
 | `cogant.validate.provenance_check` | 73 | 100% |
-| `cogant.viz.png.mermaid` | 505 | 78% |
+| `cogant.viz.png.mermaid` | 505 | 88% |
 | `cogant.viz.png.program_graph` | 284 | 87% |
 | `cogant.viz.png.state_space` | 452 | 92% |
 | `cogant.viz.matrix_view` | 324 | 92% |
 | `cogant.viz.network_view` | 229 | 91% |
 | `cogant.viz.flow` | 251 | 99% |
 | `cogant.runtime.categorical` | 149 | 97% |
-| `cogant.runtime.inference` | 62 | 97% |
+| `cogant.runtime.inference` | 65 | 97% |
 | `cogant.runtime.inference_records` | 85 | 93% |
 | `cogant.gnn.execution` | 47 | 100% |
 | `cogant.gnn.runner` | 88 | 100% |
