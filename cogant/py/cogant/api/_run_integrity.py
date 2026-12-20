@@ -16,7 +16,13 @@ from typing import Any, Literal
 from cogant.api._run_consistency import check_summaries
 from cogant.api._run_diagnostics import same_json
 from cogant.api._run_exports import check_disk
-from cogant.api._run_runtime import dynamic_inputs, full_cache_hit, graph_records, mapping_records
+from cogant.api._run_runtime import (
+    cache_evidence,
+    dynamic_inputs,
+    full_cache_hit,
+    graph_records,
+    mapping_records,
+)
 from cogant.api.bundle import Bundle, StageOutcome
 from cogant.config.pipeline import PipelineConfig
 from cogant.pipeline import RUNNER_STAGES
@@ -418,6 +424,15 @@ def audit_integrity(bundle: dict[str, Any], *, export_root: Path | None = None) 
                 "Configuration",
             )
             check("stages", _stages(bundle, meta, manifest, config), "Stage plan")
+            check("cache", cache_evidence(meta, config), "Incremental reuse")
+            check(
+                "version",
+                _agreement(
+                    meta.get("version"),
+                    _mapping(manifest.get("reproducibility")).get("cogant_version"),
+                ),
+                "Producer version",
+            )
             check(
                 "validation",
                 _validation(_mapping(results.get("validate")), artifacts, config),

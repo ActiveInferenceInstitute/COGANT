@@ -72,6 +72,8 @@ def test_real_cache_hits_retain_the_same_export_and_graph_evidence(tmp_path: Pat
     assert audit_integrity(data)["status"] == "invalid"
     del meta["graph_capability_report"]
     meta["incremental_stats"]["files_reparsed"] = False
+    assert audit_integrity(data)["status"] == "invalid"
+    del meta["incremental_stats"]["files_reparsed"]
     assert audit_integrity(data)["status"] == "incomplete"
 
 
@@ -356,3 +358,44 @@ def test_directory_record_fields_cannot_be_wrong_types(saved: str, key: str) -> 
     )
     record[key] = True
     assert audit_integrity(data)["status"] == "invalid"
+
+
+@pytest.mark.parametrize("field", ["version", "cogant_version"])
+def test_producer_version_disagreement(saved: str, field: str) -> None:
+    data = json.loads(saved)
+    meta = data["metadata"]
+    source = meta if field == "version" else meta["artifact_manifest"]["reproducibility"]
+    source[field] = "wrong"
+    assert audit_integrity(data)["status"] == "invalid"
+
+
+def test_incremental_reanalysis_and_reported_cache_misses(tmp_path: Path) -> None:
+    # A non-Git input legitimately misses the cache before asking Git for a diff.
+    source = shutil.copytree(_EXAMPLE, tmp_path / "source")
+    cfg = PipelineConfig(
+        output_dir=str(tmp_path / "out"),
+        cache_dir=str(tmp_path / "cache"),
+        incremental_since="HEAD",
+        skip_dynamic=True,
+        render_visualizations=False,
+    )
+    data = json.loads(PipelineRunner().run(str(source), cfg).to_json())
+    meta = data["metadata"]
+    stats = meta["incremental_stats"]
+    assert stats["cache_hit"] is False
+    assert audit_integrity(data)["status"] == "recorded"
+    stats.update(files_total=1, files_reparsed=1, files_changed=2)
+    assert audit_integrity(data)["status"] == "recorded"
+    for key, bad in (
+        ("enabled", False),
+        ("since", "wrong"),
+        ("cache_hit", 0),
+        ("cache_hit", True),
+        ("files_reparsed", 0),
+        ("files_total", -1),
+        ("files_changed", False),
+    ):
+        meta["incremental_stats"] = {**stats, key: bad}
+        assert audit_integrity(data)["status"] == "invalid"
+    del meta["incremental_stats"]
+    assert audit_integrity(data)["status"] == "incomplete"
