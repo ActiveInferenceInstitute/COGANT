@@ -1,9 +1,20 @@
 # Gate and CI run guide
 
-`run_gate.py` at the COGANT project root is the single entry point for every
-check. GitHub Actions jobs run the same arms, so a command exists in exactly
-one place: this file describes what the gate runs, not a second copy of the
-commands.
+[`run_gate.py`](../../run_gate.py) owns the check definitions. Run individual
+arms during development and use the [release gate](../../tools/release_gate.py)
+for a single go/no-go report. It composes the shared checks with the release
+audits, including publication readiness and strict metrics freshness.
+
+From the outer project root, after preparing the package and generating the
+[manuscript artifacts](../manuscript/README.md), run
+
+```bash
+uv run --project cogant python tools/release_gate.py
+```
+
+Read `output/reports/release_gate.json` for the first failed check. A dry run
+or a run with `--skip-tests` cannot establish a passing release. Use the
+separate `gnn` arm for installed upstream conformance.
 
 ## Entry point
 
@@ -39,7 +50,7 @@ CI invokes it from `cogant/` as `python ../run_gate.py ...`.
 | `test-fast` | default test arm: `--no-cov`, `--ignore=tests/property/`, `-m "not slow"` | `all` |
 | `test-property` | Hypothesis law tests (also collected by `test-full`) | `all` |
 | `test-full` | full suite with the coverage gate (`--cov=cogant --cov-fail-under=89`) | `all` |
-| `gnn` | shared GNN-FEP pin/pointer/spec checker, pinned upstream conformance probe, four bridge/integration test files, the audit-surface tests, release-integrity provenance audit | `upstream`, `dev` |
+| `gnn` | shared GNN-FEP pin/pointer/spec checker, pinned upstream conformance probe, bridge and integration tests, the audit-surface tests, release-integrity provenance audit | `upstream`, `dev` |
 | `wheel` | `tools/wheel_smoke.py` clean-wheel build + isolated import smoke, then `audit_release_integrity.py --require-wheel --check-wheel-reproducibility` | `dev` |
 | `rust` | `cargo fmt --check`, `check`, `test`, `clippy -D warnings` for `cogant/rust` | — |
 | `manuscript` | inject variables, validate the figure registry, render the PDF, verify manuscript links | `dev` |
@@ -96,7 +107,7 @@ has exactly one ruff invocation, `run_gate.py lint`.
   (`8f293d9b`) to `v5.1.0` (`75c834bd`); the interim local readers are gone,
   as [`.github/GNN.md`](../../.github/GNN.md) records.
 
-The Python setup in every job uses the org composite action
+All workflows that set up Python use the Institute composite action
 `ActiveInferenceInstitute/.github/.github/actions/setup-python-uv@7159e67315330aac8e414aebae0ad1e999a41448`.
 
 ## Prerequisites for the non-Python arms
@@ -116,9 +127,9 @@ The Python setup in every job uses the org composite action
   inputs listed in [the GNN setup guide](../../.github/GNN.md) before
   running that arm.
 - A successful `manuscript` render writes
-  [`manuscript-render.json`](../manuscript-render.json): source commit,
-  repository-relative PDF artifact location, and exact byte count. Commit this
-  small receipt after a successful run; the PDF remains under ignored `output/`.
+  [`manuscript-render.json`](../manuscript-render.json). This receipt covers
+  observed render inputs and output bytes. It does not certify Git history or
+  release status. Keep the PDF under ignored `output/`.
 - `wheel`: network access for `uv build` dependencies and the isolated install.
 
 ## Measured wall time on the estate workstation
