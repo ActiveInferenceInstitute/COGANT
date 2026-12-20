@@ -9,11 +9,27 @@ import re
 import subprocess
 import sys
 from collections import Counter
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+if __package__:
+    from .claim_ledger import build_claim_ledger
+    from .figures.png import _png_dimensions, _sha256_file
+    from .manuscript_evidence_audit import build_manuscript_evidence_audit
+    from .manuscript_figure_registry import MANUSCRIPT_FIGURES
+    from .manuscript_review_dashboard import build_review_dashboard
+    from .visualization_quality_audit import build_visualization_quality_audit
+else:
+    from claim_ledger import build_claim_ledger
+    from figures.png import _png_dimensions, _sha256_file
+    from manuscript_evidence_audit import build_manuscript_evidence_audit
+    from manuscript_figure_registry import MANUSCRIPT_FIGURES
+    from manuscript_review_dashboard import build_review_dashboard
+    from visualization_quality_audit import build_visualization_quality_audit
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_ROOT = PROJECT_ROOT / "output"
@@ -88,7 +104,7 @@ def _read_json(path: Path, issues: list[str], *, required: bool = True) -> dict[
         return {}
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
+    except (OSError, ValueError) as exc:
         issues.append(f"invalid JSON in {path}: {exc}")
         return {}
     if not isinstance(data, dict):
@@ -103,7 +119,7 @@ def _read_yaml(path: Path, issues: list[str]) -> dict[str, Any]:
         return {}
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except yaml.YAMLError as exc:
+    except (OSError, UnicodeError, yaml.YAMLError) as exc:
         issues.append(f"invalid YAML in {path}: {exc}")
         return {}
     if data is None:
@@ -155,15 +171,18 @@ def _date_config_check(root: Path) -> dict[str, Any]:
             issues.append(f"generated manuscript config has not been refreshed: {rel_path}")
             continue
         data = _read_yaml(path, issues)
-        paper = data.get("paper") if isinstance(data.get("paper"), dict) else {}
-        date_value = paper.get("date") if isinstance(paper, dict) else None
+        paper = data.get("paper")
+        if not isinstance(paper, dict) or not paper:
+            issues.append(f"missing manuscript paper configuration in {rel_path}")
+            paper = {}
+        date_value = paper.get("date")
         autofill_enabled = date_value in (None, "")
         status = "autofill" if autofill_enabled else "fixed"
         configs.append(
             {
                 "path": str(rel_path),
                 "status": status,
-                "paper_date": date_value,
+                "paper_date": None if date_value is None else str(date_value),
                 "autofill_enabled": autofill_enabled,
             }
         )
@@ -230,15 +249,37 @@ def classify_claim_record(record: dict[str, Any]) -> str:
     return "unsupported"
 
 
-def _claim_readiness(claim_ledger: dict[str, Any]) -> dict[str, Any]:
-    records = claim_ledger.get("records") if isinstance(claim_ledger.get("records"), list) else []
+def _rows(report: dict[str, Any], name: str, issues: list[str]) -> list[dict[str, Any]]:
+    rows = report.get(name)
+    if not isinstance(rows, list) or not rows or not all(isinstance(row, dict) for row in rows):
+        issues.append(f"{name} must be a non-empty list of objects")
+        return []
+    return rows
+
+
+def _same_fields(report: dict[str, Any], current: dict[str, Any], *fields: str) -> bool:
+    """Compare generated content without timestamps, retaining JSON boolean/number distinctions."""
+    return all(
+        json.dumps(report.get(name), sort_keys=True) == json.dumps(current[name], sort_keys=True)
+        for name in fields
+    )
+
+
+def _claim_readiness(claim_ledger: dict[str, Any], manuscript: Path) -> dict[str, Any]:
+    issues: list[str] = []
+    records = _rows(claim_ledger, "records", issues)
+    try:
+        expected = [asdict(record) for record in build_claim_ledger(manuscript)]
+        current = {"record_count": len(expected), "records": expected}
+        if not _same_fields(claim_ledger, current, "record_count", "records"):
+            issues.append("claim records or record_count differ from the current manuscript")
+    except (OSError, UnicodeError) as exc:
+        issues.append(f"cannot verify manuscript claims: {exc}")
     class_counts: Counter[str] = Counter()
     kind_counts: Counter[str] = Counter()
     unsupported: list[dict[str, Any]] = []
     actionable_literals: list[dict[str, Any]] = []
     for record in records:
-        if not isinstance(record, dict):
-            continue
         support_class = classify_claim_record(record)
         if support_class not in SUPPORTED_CLASSES:
             support_class = "unsupported"
@@ -250,7 +291,8 @@ def _claim_readiness(claim_ledger: dict[str, Any]) -> dict[str, Any]:
             actionable_literals.append(record)
     return {
         "name": "claim_readiness",
-        "passed": not unsupported and not actionable_literals,
+        "passed": not issues and not unsupported and not actionable_literals,
+        "issues": issues,
         "record_count": len(records),
         "class_counts": dict(sorted(class_counts.items())),
         "kind_counts": dict(sorted(kind_counts.items())),
@@ -261,11 +303,19 @@ def _claim_readiness(claim_ledger: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _evidence_check(evidence_audit: dict[str, Any]) -> dict[str, Any]:
-    summary = evidence_audit.get("summary") if isinstance(evidence_audit.get("summary"), dict) else {}
-    failed = int(summary.get("failed") or 0)
-    review_queue = list(summary.get("review_queue") or [])
-    sections = evidence_audit.get("sections") if isinstance(evidence_audit.get("sections"), list) else []
+def _evidence_check(evidence_audit: dict[str, Any], manuscript: Path) -> dict[str, Any]:
+    issues: list[str] = []
+    sections = _rows(evidence_audit, "sections", issues)
+    try:
+        current = build_manuscript_evidence_audit(manuscript)
+        if not _same_fields(evidence_audit, current, "sections", "summary"):
+            issues.append("sections or summary differ from the current manuscript evidence audit")
+    except (OSError, UnicodeError) as exc:
+        issues.append(f"cannot verify manuscript evidence: {exc}")
+    failed = sum(section.get("status") != "pass" for section in sections)
+    summary = evidence_audit.get("summary")
+    queue = summary.get("review_queue") if isinstance(summary, dict) else None
+    review_queue = queue if isinstance(queue, list) else []
     thin_sections = [
         {
             "file": section.get("file"),
@@ -273,11 +323,12 @@ def _evidence_check(evidence_audit: dict[str, Any]) -> dict[str, Any]:
             "support_lane_count": section.get("support_lane_count"),
         }
         for section in sections
-        if isinstance(section, dict) and int(section.get("support_lane_count") or 0) < 3
+        if isinstance(section.get("support_lane_count"), int) and section["support_lane_count"] < 3
     ]
     return {
         "name": "manuscript_evidence_audit",
-        "passed": failed == 0,
+        "passed": not issues and failed == 0,
+        "issues": issues,
         "failed": failed,
         "review_queue_count": len(review_queue),
         "review_queue": review_queue[:10],
@@ -285,73 +336,143 @@ def _evidence_check(evidence_audit: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _visual_check(visual_qa: dict[str, Any]) -> dict[str, Any]:
-    summary = visual_qa.get("summary") if isinstance(visual_qa.get("summary"), dict) else {}
-    failed = int(summary.get("failed") or 0)
-    figures = visual_qa.get("figures") if isinstance(visual_qa.get("figures"), list) else []
-    failed_figures = [
-        str(figure.get("key") or figure.get("destination"))
-        for figure in figures
-        if isinstance(figure, dict) and figure.get("status") not in {None, "pass"}
-    ]
-    missing_metadata = [
-        str(figure.get("key") or figure.get("destination"))
-        for figure in figures
-        if isinstance(figure, dict)
-        and not (
-            isinstance(figure.get("checks"), dict)
-            and figure.get("checks", {}).get("sidecar") is True
-            or figure.get("render_backend")
-        )
-    ]
-    return {
-        "name": "visual_quality_audit",
-        "passed": failed == 0 and not missing_metadata and not failed_figures,
-        "failed": failed,
-        "figure_count": len(figures),
-        "failed_figures": failed_figures[:10],
-        "missing_metadata": missing_metadata[:10],
+def _figure_manifest_check(figure_manifest: dict[str, Any], root: Path) -> dict[str, Any]:
+    issues: list[str] = []
+    figures = _rows(figure_manifest, "figures", issues)
+    by_key = {row["key"]: row for row in figures if isinstance(row.get("key"), str)}
+    if len(by_key) != len(figures) or by_key.keys() != {spec.key for spec in MANUSCRIPT_FIGURES}:
+        issues.append("expected exactly one copy of every registered manuscript figure")
+    expected = {
+        "copied_count": len(figures),
+        "missing_count": 0,
+        "missing": [],
+        "strict_metadata_failure_count": 0,
+        "strict_metadata_failures": [],
     }
+    if not _same_fields(figure_manifest, expected, *expected):
+        issues.append("inconsistent copy counts, missing figures or strict metadata failures")
 
-
-def _figure_manifest_check(figure_manifest: dict[str, Any]) -> dict[str, Any]:
-    figures = figure_manifest.get("figures") if isinstance(figure_manifest.get("figures"), list) else []
-    missing_metadata = [
-        str(figure.get("key") or figure.get("destination"))
-        for figure in figures
-        if isinstance(figure, dict)
-        and not (
-            figure.get("metadata_complete") is True
-            or figure.get("destination_figure_sidecar_exists") is True
-            or figure.get("render_backend")
-            or figure.get("figure_metadata")
-        )
-    ]
-    missing_sources = [
-        str(figure.get("key") or figure.get("destination"))
-        for figure in figures
-        if isinstance(figure, dict) and not figure.get("source")
-    ]
+    missing_sources: list[str] = []
+    missing_metadata: list[str] = []
+    # Read only registered paths. A manifest must never choose which bytes prove its own claims.
+    for spec in MANUSCRIPT_FIGURES:
+        row = by_key.get(spec.key)
+        if row is None:
+            continue
+        destination = Path("output/figures") / spec.destination
+        sidecar = destination.with_suffix(".figure.json")
+        image = root / destination
+        digest = _sha256_file(image)
+        dimensions = _png_dimensions(image)
+        try:
+            byte_count = image.stat().st_size
+        except OSError:
+            byte_count = 0
+        if (
+            row.get("copied") is not True
+            or row.get("destination") != str(destination)
+            or not digest
+            or byte_count != row.get("bytes")
+            or digest != row.get("sha256")
+            or not dimensions
+            or dimensions != row.get("dimensions_px")
+            or dimensions["width"] < spec.min_width_px
+            or dimensions["height"] < spec.min_height_px
+        ):
+            issues.append(f"{spec.key}: missing or inconsistent publication PNG, dimensions or sha256")
+        artifact_digest = _sha256_file(root / spec.source_artifact)
+        if (
+            row.get("source") != spec.source
+            or _sha256_file(root / spec.source) != digest
+            or row.get("source_artifact") != spec.source_artifact
+            or row.get("source_artifact_exists") is not True
+            or not artifact_digest
+            or artifact_digest != row.get("source_artifact_sha256")
+            or artifact_digest != row.get("source_artifact_digest")
+            or artifact_digest != row.get("data_digest_sha256")
+        ):
+            missing_sources.append(spec.key)
+            issues.append(f"{spec.key}: missing or inconsistent registered source PNG or source artifact")
+        metadata = _read_json(root / sidecar, issues)
+        if (
+            row.get("metadata_complete") is not True
+            or row.get("metadata_missing") != []
+            or row.get("source_artifact_recency_issues")
+            or row.get("destination_figure_sidecar_exists") is not True
+            or row.get("destination_figure_sidecar") != str(sidecar)
+            or metadata != row.get("figure_metadata")
+            or any(
+                metadata.get(field) != row.get(field)
+                for field in (
+                    "key", "source", "destination", "bytes", "sha256", "dimensions_px", "visual_qa",
+                    "source_artifact", "source_artifact_sha256", "source_artifact_digest", "data_digest_sha256",
+                )
+            )
+        ):
+            missing_metadata.append(spec.key)
+            issues.append(f"{spec.key}: missing or inconsistent figure metadata or sidecar")
     return {
         "name": "figure_manifest",
-        "passed": not missing_metadata and not missing_sources,
+        "passed": not issues,
+        "issues": issues,
         "figure_count": len(figures),
         "missing_metadata": missing_metadata[:10],
         "missing_sources": missing_sources[:10],
     }
 
 
-def _review_dashboard_check(review_dashboard: dict[str, Any]) -> dict[str, Any]:
+def _visual_check(visual_qa: dict[str, Any], root: Path, manifest: Path | None) -> dict[str, Any]:
+    issues: list[str] = []
+    figures = _rows(visual_qa, "figures", issues)
+    if manifest is None:
+        issues.append("cannot verify visual QA against an invalid figure manifest")
+    else:
+        try:
+            current = build_visualization_quality_audit(manifest, root=root)
+            if not _same_fields(visual_qa, current, "figures", "summary"):
+                issues.append("figure checks or summary differ from the registered manifest")
+        except (OSError, ValueError) as exc:
+            issues.append(f"cannot verify visual QA: {exc}")
+    failed_figures = [str(row.get("key")) for row in figures if row.get("status") != "pass"]
+    missing_metadata = [
+        str(row.get("key"))
+        for row in figures
+        if not isinstance(row.get("checks"), dict) or row["checks"].get("sidecar") is not True
+    ]
+    return {
+        "name": "visual_quality_audit",
+        "passed": not issues and not missing_metadata and not failed_figures,
+        "issues": issues,
+        "failed": len(failed_figures),
+        "figure_count": len(figures),
+        "failed_figures": failed_figures[:10],
+        "missing_metadata": missing_metadata[:10],
+    }
+
+
+def _review_dashboard_check(review_dashboard: dict[str, Any], **inputs: Path) -> dict[str, Any]:
     status = str(review_dashboard.get("status") or "unknown")
-    issues = review_dashboard.get("issues") if isinstance(review_dashboard.get("issues"), list) else []
-    checks = review_dashboard.get("checks") if isinstance(review_dashboard.get("checks"), list) else []
+    reported = review_dashboard.get("issues")
+    issues = list(reported) if isinstance(reported, list) else ["invalid dashboard issues"]
+    checks = review_dashboard.get("checks")
+    if not isinstance(checks, dict) or not checks or not all(value is True for value in checks.values()):
+        issues.append("expected a non-empty set of passing review checks")
+    if inputs:
+        try:
+            current = build_review_dashboard(**inputs)
+            if not _same_fields(review_dashboard, current, "checks", "summary"):
+                issues.append("dashboard checks or summary differ from the current evidence")
+        except (OSError, ValueError) as exc:
+            issues.append(f"cannot verify review dashboard: {exc}")
+    else:
+        issues.append("cannot verify dashboard until underlying evidence passes")
     return {
         "name": "manuscript_review_dashboard",
         "passed": status == "pass" and not issues,
         "status": status,
         "issue_count": len(issues),
         "issues": issues[:10],
-        "check_count": len(checks),
+        "check_count": len(checks) if isinstance(checks, dict) else 0,
     }
 
 
@@ -473,14 +594,28 @@ def build_publication_readiness(
     figure_manifest = _read_json(figure_manifest_path, issues)
     review_dashboard = _read_json(review_dashboard_path, issues)
 
+    manuscript = root / "docs" / "manuscript"
+    manifest_check = _figure_manifest_check(figure_manifest, root)
+    evidence_checks = [
+        _claim_readiness(claim_ledger, manuscript),
+        _evidence_check(evidence_audit, manuscript),
+        _visual_check(visual_qa, root, figure_manifest_path if manifest_check["passed"] else None),
+        manifest_check,
+    ]
+    dashboard_inputs = {
+        "evidence_path": evidence_audit_path,
+        "visual_path": visual_qa_path,
+        "claim_path": claim_ledger_path,
+        "figure_manifest_path": figure_manifest_path,
+    } if all(check["passed"] for check in evidence_checks) else {}
+    # Both external scripts bind their own checkout at import time. An audit
+    # of another directory must never inherit the local checkout's success.
+    external = run_external_audits and root == PROJECT_ROOT.resolve()
     checks = [
         _date_config_check(root),
-        _claim_readiness(claim_ledger),
-        _evidence_check(evidence_audit),
-        _visual_check(visual_qa),
-        _figure_manifest_check(figure_manifest),
-        _review_dashboard_check(review_dashboard),
-        *_external_checks(enabled=run_external_audits),
+        *evidence_checks,
+        _review_dashboard_check(review_dashboard, **dashboard_inputs),
+        *_external_checks(enabled=external),
     ]
     if issues:
         checks.append({"name": "readiness_inputs", "passed": False, "issues": issues})
@@ -489,6 +624,8 @@ def build_publication_readiness(
     caveats = _collect_caveats(checks)
     if blockers:
         verdict = "blocked"
+    elif not external:
+        verdict = "incomplete"
     elif caveats:
         verdict = "ready_with_caveats"
     else:
@@ -499,6 +636,7 @@ def build_publication_readiness(
         "schema_version": 1,
         "generated_at": _utc_now(),
         "verdict": verdict,
+        "external_audits_enabled": external,
         "claim_primitives": {
             "metric-backed": "Resolved manuscript metric token or generated metric value.",
             "artifact-backed": "Generated file, figure, manifest entry, or artifact path.",
@@ -529,6 +667,8 @@ def build_publication_readiness(
 
 
 def _recommendation(verdict: str) -> str:
+    if verdict == "incomplete":
+        return "Run the claim-scope and documentation checks from the target checkout before publication."
     if verdict == "ready":
         return "Publication surfaces are internally consistent under the current generated evidence gates."
     if verdict == "ready_with_caveats":
@@ -591,10 +731,10 @@ def render_markdown(report: dict[str, Any]) -> str:
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--strict", action="store_true", help="Exit nonzero when readiness is blocked.")
-    parser.add_argument("--root", type=Path, default=PROJECT_ROOT, help="COGANT project root.")
-    parser.add_argument("--json", type=Path, default=DEFAULT_JSON_OUTPUT, help="JSON report path.")
-    parser.add_argument("--markdown", type=Path, default=DEFAULT_MARKDOWN_OUTPUT, help="Markdown report path.")
+    parser.add_argument("--strict", action="store_true", help="Exit nonzero if readiness is blocked or incomplete.")
+    parser.add_argument("--root", type=Path, default=PROJECT_ROOT, help="COGANT project root. External checks require this script’s own checkout.")
+    parser.add_argument("--json", type=Path, help="JSON report path.")
+    parser.add_argument("--markdown", type=Path, help="Markdown report path.")
     parser.add_argument(
         "--skip-external-audits",
         action="store_true",
@@ -609,15 +749,18 @@ def main(argv: list[str] | None = None) -> int:
         root=args.root,
         run_external_audits=not args.skip_external_audits,
     )
-    write_publication_readiness(report, args.json, args.markdown)
+    analysis = args.root / "output/analysis"
+    json_path = args.json or analysis / DEFAULT_JSON_OUTPUT.name
+    markdown_path = args.markdown or analysis / DEFAULT_MARKDOWN_OUTPUT.name
+    write_publication_readiness(report, json_path, markdown_path)
     print(
         "publication_readiness: "
         f"verdict={report['verdict']} "
         f"blockers={len(report['blockers'])} "
         f"caveats={len(report['caveats'])} "
-        f"json={args.json}"
+        f"json={json_path}"
     )
-    if args.strict and report["verdict"] == "blocked":
+    if args.strict and report["verdict"] not in {"ready", "ready_with_caveats"}:
         return 1
     return 0
 
