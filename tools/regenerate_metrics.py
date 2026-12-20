@@ -660,14 +660,9 @@ def rust_ffi_available() -> bool:
 
 
 def count_shipped_fixtures() -> int:
-    """Count packaged benchmark fixtures exercised by the suite harness.
+    """Count shipped control-positive and real-world example directories.
 
-    The manuscript's fixture-corpus claim references "six packaged fixtures"
-    drawn from ``examples/control_positive/`` (``calculator``,
-    ``event_pipeline``, ``flask_mini``) and ``examples/real_world/``
-    (``flask_app``, ``requests_lib``, ``json_stdlib``). We derive the number
-    from the live filesystem rather than hard-coding ``6`` so this tracks if
-    fixtures are added/removed.
+    The live ablations use their own explicit list, including a zoo model.
     """
     ex_dir = COGANT_DIR / "examples"
     if not ex_dir.is_dir():
@@ -870,7 +865,7 @@ def main() -> None:
     edge_kinds = count_edge_kinds()
     active_inf_roles = count_active_inf_roles()
 
-    print("  [10/10] Ablation axes (live pipeline on 6 fixtures)...", file=sys.stderr)
+    print(f"  [10/10] Ablation axes (live pipeline on {len(PACKAGED_FIXTURES)} fixtures)...", file=sys.stderr)
     ablation = compute_ablation(PACKAGED_FIXTURES)
 
     metrics = {
@@ -942,10 +937,7 @@ def main() -> None:
             # the terminal summary). Manuscript §6.4 references this figure
             # via ``{{SUITE_RUNTIME_S}}``. 0.0 indicates parse failure.
             "suite_runtime_s": suite_runtime_s,
-            # Packaged end-to-end fixtures referenced as "six packaged
-            # fixtures" in §6 and the abstract. Discovered by walking
-            # ``cogant/examples/control_positive`` and
-            # ``cogant/examples/real_world``.
+            # Directory count in the two shipped example collections.
             "shipped_fixture_count": shipped_fixtures,
             # Header metadata from the canonical benchmark report referenced
             # by manuscript §6.4.
