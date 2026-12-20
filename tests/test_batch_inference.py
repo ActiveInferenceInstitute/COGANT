@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.run_all_runner import DEFAULT_CONFIG, _write_cross_target_summary
+from tools.run_all_runner import DEFAULT_CONFIG, _write_cross_target_summary  # noqa: E402
 
 
 def config(path: Path, output: Path, *, layout: bool = True) -> Path:
@@ -149,3 +149,25 @@ def test_batch_reads_only_the_selected_bundle_layout(tmp_path: Path, layout: boo
     (organized if layout else flat).unlink()
     with pytest.raises(BundleSummaryError, match="missing"):
         _read_bundle(tmp_path, layout)
+
+
+@pytest.mark.parametrize("layout", [True, False])
+def test_batch_layout_wins_over_environment_and_old_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, layout: bool
+) -> None:
+    root = tmp_path / "output"
+    settings = config(tmp_path / "config.json", root, layout=layout)
+    target = root / "calculator"
+    old, current = (target, target / "data") if layout else (target / "data", target)
+    old.mkdir(parents=True)
+    for artifact in ("bundle.json", "inference_trace.json"):
+        (old / artifact).write_bytes(b"old content")
+    monkeypatch.setenv("COGANT_PIPELINE__LAYOUT_OUTPUT", str(not layout).lower())
+    completed = run(settings)
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    for artifact in ("bundle.json", "inference_trace.json"):
+        assert (old / artifact).read_bytes() == b"old content"
+        assert (current / artifact).is_file()
+    row = json.loads((root / "summary.json").read_text())["rows"][0]
+    trace_hash = hashlib.sha256((current / "inference_trace.json").read_bytes()).hexdigest()
+    assert row["inference"]["trace_sha256"] == trace_hash

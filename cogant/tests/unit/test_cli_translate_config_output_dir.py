@@ -155,3 +155,19 @@ def test_unknown_preset_fails_before_pipeline(tmp_path, repo, captured) -> None:
     assert "Unknown preset" in result.output
     assert not captured
     assert not out.exists()
+
+
+@pytest.mark.parametrize("organized", [False, True])
+def test_cli_layout_overrides_the_opposite_environment_setting(
+    tmp_path: Path, repo: Path, captured: dict[str, Any], organized: bool
+) -> None:
+    out = tmp_path / "output"
+    flag = "--layout-output" if organized else "--no-layout-output"
+    result = CliRunner().invoke(
+        app,
+        ["translate", str(repo), "-o", str(out), flag],
+        env={"COGANT_PIPELINE__LAYOUT_OUTPUT": str(not organized).lower()},
+    )
+    assert result.exit_code == 0, result.output
+    assert captured["layout_output"] is organized
+    assert ((out / "data" if organized else out) / "bundle.json").is_file()

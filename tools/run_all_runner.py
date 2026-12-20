@@ -491,17 +491,17 @@ class InferenceEvidence(TypedDict):
     policy_horizon: int
 
 
-def _inference_evidence(run_dir: Path) -> InferenceEvidence:
-    from cogant.runtime.inference import load_inference_trace
+def _inference_evidence(run_dir: Path, layout: bool | None = None) -> InferenceEvidence:
+    from cogant.runtime.inference import inference_trace_path, load_inference_trace
 
-    trace = load_inference_trace(run_dir)
+    trace = load_inference_trace(run_dir, layout_output=layout)
     if len(trace.trace) != 8 or trace.mode != "model_rollout":
         raise ValueError("batch inference requires an eight-step model rollout")
-    data = run_dir / "data" if (run_dir / "data").is_dir() else run_dir
+    path = inference_trace_path(run_dir, layout_output=layout)
     return InferenceEvidence(
         source_sha256=trace.source_sha256,
         matrices_sha256=trace.matrices_sha256,
-        trace_sha256=hashlib.sha256((data / "inference_trace.json").read_bytes()).hexdigest(),
+        trace_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
         steps=len(trace.trace),
         mode=trace.mode,
         policy_horizon=trace.policy_horizon,
@@ -590,7 +590,7 @@ def _write_cross_target_summary(
                 try:
                     if not t.get("inference_completed"):
                         raise ValueError("inference did not complete in this batch attempt")
-                    row["inference"] = _inference_evidence(run_dir)
+                    row["inference"] = _inference_evidence(run_dir, t.get("layout_output"))
                     row["artifact_presence"]["inference_trace"] = True
                     t["inference"] = row["inference"]
                 except (OSError, UnicodeError, ValueError) as exc:
@@ -1015,8 +1015,7 @@ def run_batch(options: RunBatchOptions | argparse.Namespace) -> int:
                     "--output",
                     str(run_dir),
                 ]
-                if steps.get("layout_output"):
-                    tr.append("--layout-output")
+                tr.append("--layout-output" if layout else "--no-layout-output")
                 if steps.get("no_dynamic"):
                     tr.append("--no-dynamic")
                 result = run_cmd(
@@ -1113,11 +1112,7 @@ def run_batch(options: RunBatchOptions | argparse.Namespace) -> int:
 
             if steps.get("inference", True):
                 inference_source = run_dir / "gnn_package" / "model.gnn.md"
-                inference_data = run_dir / "data"
-                if not inference_data.is_dir() and not (
-                    options.dry_run and steps.get("layout_output")
-                ):
-                    inference_data = run_dir
+                inference_data = bundle_json.parent
                 inference_command = [
                     "uv",
                     "run",
@@ -1147,7 +1142,7 @@ def run_batch(options: RunBatchOptions | argparse.Namespace) -> int:
                     continue
                 if not options.dry_run:
                     try:
-                        entry["inference"] = _inference_evidence(run_dir)
+                        entry["inference"] = _inference_evidence(run_dir, entry["layout_output"])
                     except (OSError, UnicodeError, ValueError) as exc:
                         entry["status"] = "failed"
                         entry["failure_reason"] = str(exc)

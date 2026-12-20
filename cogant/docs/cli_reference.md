@@ -34,7 +34,7 @@ and resource-budget violations fail explicitly. See the
 Run the full pipeline: ingest → static → normalize → graph → dynamic → translate → statespace → process → export → validate (the `dynamic` enrichment stage runs by default and is skipped only with `--no-dynamic`).
 
 ```bash
-cogant translate <repo> [--output DIR] [--layout-output] [--no-dynamic]
+cogant translate <repo> [--output DIR] [--layout-output | --no-layout-output] [--no-dynamic]
                         [--coverage PATH] [--trace PATH]
                         [--config FILE] [--skip STAGES]
                         [--incremental REF] [--cache-dir DIR]
@@ -43,7 +43,7 @@ cogant translate <repo> [--output DIR] [--layout-output] [--no-dynamic]
 | Flag | Description |
 | --- | --- |
 | `--output`, `-o` | Output directory (default: `output`). |
-| `--layout-output` | After export, reorganize artifacts into `data/`, `diagrams/`, `site/`, `reports/`, `figures/`. The batch runner (`run_all.py`) adds `analysis/`, `exports/`, `gnn_package/`, `roundtrip/` alongside these. |
+| `--layout-output` / `--no-layout-output` | Override the configured layout in either direction. The organized layout groups artifacts into `data/`, `diagrams/`, `site/`, `reports/`, `figures/`. The batch runner (`run_all.py`) adds `analysis/`, `exports/`, `gnn_package/`, `roundtrip/` alongside these. |
 | `--no-dynamic` | Skip the dynamic-analysis enrichment stage (coverage + trace). |
 | `--coverage` | Path to a `.coverage` database or Cobertura `coverage.xml`. |
 | `--trace` | Path to a Chrome DevTools trace JSON file. |
