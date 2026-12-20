@@ -354,7 +354,7 @@ class TranslationEngine:
 
         # Resolve conflicts among overlapping mappings
         conflicts_before = len(self.mappings)
-        self._resolve_conflicts()
+        self._resolve_conflicts(graph)
         conflicts_removed = conflicts_before - len(self.mappings)
         if conflicts_removed > 0:
             logger.info(
@@ -526,11 +526,11 @@ class TranslationEngine:
         model.score_batch(mappings)
 
         # Re-resolve conflicts now that scores are updated
-        self._resolve_conflicts()
+        self._resolve_conflicts(graph)
 
         return list(self.mappings.values())
 
-    def _resolve_conflicts(self) -> None:
+    def _resolve_conflicts(self, graph: ProgramGraph | None = None) -> None:
         """Resolve conflicts when multiple mappings target overlapping node sets.
 
         Uses a node-to-mappings inverted index so conflict detection is
@@ -538,34 +538,51 @@ class TranslationEngine:
         colliding pair, the loser is chosen by comparing
         ``(rule_priority, confidence_score)`` tuples (higher wins), with
         the confidence score acting as a tiebreaker when priorities are
-        equal.
+        equal. Exact ties favor the earlier qualified fragment in a
+        stable ordering. The same ordering governs which pairs meet
+        first when a mapping conflicts with multiple other mappings.
         """
-        # Build inverted index: node_id -> list of mapping IDs touching it.
-        node_to_mappings: dict[str, list[str]] = {}
-        for mapping in self.mappings.values():
+
+        def fragment_key(mapping: SemanticMapping) -> tuple[str, tuple[str, ...], str, str]:
+            # IDs incorporate the source path. A checkout move must not
+            # change the selected subject, even for two equally named
+            # classes in different modules with a shared base.
+            if graph is None:
+                return mapping.id, (), "", ""
+            names = [
+                (node.qualified_name or node.name) if (node := graph.get_node(nid)) else ""
+                for nid in mapping.graph_fragment_node_ids
+            ]
+            # Rules put the subject first. Other nodes are supporting evidence.
+            fragment = (*names[:1], *sorted(names[1:]))
+            return (
+                str(mapping.metadata.get("rule_id", "")),
+                fragment,
+                mapping.kind.value,
+                mapping.semantic_label,
+            )
+
+        ranked = sorted(self.mappings.values(), key=fragment_key)
+        # The inverted index contains ranks in ascending order.
+        node_to_mappings: dict[str, list[int]] = {}
+        for rank, mapping in enumerate(ranked):
             for node_id in mapping.graph_fragment_node_ids:
-                node_to_mappings.setdefault(node_id, []).append(mapping.id)
+                node_to_mappings.setdefault(node_id, []).append(rank)
 
         # Collect unique colliding pairs via the inverted index.
-        conflict_pairs: set[tuple[str, str]] = set()
+        conflict_pairs: set[tuple[int, int]] = set()
         for mids in node_to_mappings.values():
             if len(mids) < 2:
                 continue
             for i in range(len(mids)):
                 for j in range(i + 1, len(mids)):
-                    a, b = mids[i], mids[j]
-                    conflict_pairs.add((a, b) if a < b else (b, a))
+                    conflict_pairs.add((mids[i], mids[j]))
 
         to_remove: set[str] = set()
-        # Sets have undefined iteration order; use sorted pair order so
-        # conflict resolution is deterministic for identical inputs (benchmarks
-        # vs generate_figures, CI vs local).
-        for a_id, b_id in sorted(conflict_pairs):
+        for a, b in sorted(conflict_pairs):
+            mapping_a, mapping_b = ranked[a], ranked[b]
+            a_id, b_id = mapping_a.id, mapping_b.id
             if a_id in to_remove or b_id in to_remove:
-                continue
-            mapping_a = self.mappings.get(a_id)
-            mapping_b = self.mappings.get(b_id)
-            if mapping_a is None or mapping_b is None:
                 continue
             pri_a = self._rule_priority.get(a_id, 0)
             pri_b = self._rule_priority.get(b_id, 0)
