@@ -1,10 +1,14 @@
 # CLI — Command-Line Interface
 
-Typer-based command-line interface for COGANT. Entry point is main.py with console script `cogant` from root pyproject.toml.
+The [package entry point](../../../pyproject.toml) exposes `cogant.cli.main:app`
+as `cogant`. See the [command index](../../../docs/cli/command_index.md) or
+run `cogant --help` for the available commands and groups.
 
 ## Commands
 
 cogant init: Initialize a COGANT project scaffold in specified directory, creating .cogant config directory and config.json with default pipeline stages.
+
+**`cogant doctor`** checks the runtime environment and dependencies.
 
 cogant scan: Quick repository summary showing target, file count, language distribution, and symbol counts. Supports table and JSON output formats.
 
@@ -16,6 +20,12 @@ cogant graph: Build program dependency graph from target, showing node and edge 
 
 cogant translate: Run full analysis pipeline (all stages) translating codebase to GNN. Shows the per-stage outcome table (success / partial / skipped / unavailable / failed), error summary, and saves bundle.json; exits 1 when any stage failed or errors were recorded. Supports --skip to exclude stages, --layout-output for organized exports and --no-layout-output to explicitly request flat exports.
 
+**`cogant infer`** executes the matrices in a GNN file and returns a
+[source-bound trace](../../../docs/api/inference.md).
+
+**`cogant finite compile`** and **`cogant finite verify`** compile and check
+[authored finite models](../../../docs/api/finite_models.md).
+
 cogant statespace: Compile state space model showing states, observations, actions, and policies. Runs prerequisites through translate stage.
 
 cogant process: Extract process/execution model showing stages and dependencies.
@@ -26,7 +36,11 @@ cogant render: Generate interactive HTML site from bundle.json, creating index.h
 
 cogant viz: Walk a run/output directory and rasterize Mermaid, SVG, dot, and related artifacts to PNG (see `cogant.viz.png`).
 
-cogant validate: Run validation checks on bundle.json, or on a directory containing `gnn_package/` (full GNN package validation when applicable). For a `gnn_package` directory, the optional Active Inference Institute upstream check (`gnn.validate_gnn_syntax` from the `upstream` extra, GNN v5.1.0 release) on `model.gnn.md` runs only when `COGANT_ENABLE_UPSTREAM_GNN` is truthy; `--no-upstream-gnn` forces it off while keeping COGANT structural validation. Add `--upstream-gnn-pipeline` to drive the upstream 25-step pass (default skip `1,2,11,12`).
+cogant validate: Run validation checks on bundle.json, or on a directory containing `gnn_package/` (full GNN package validation when applicable). For a `gnn_package` directory, the optional Active Inference Institute upstream check (`gnn.validate_gnn_syntax` from the optional `upstream` extra) on `model.gnn.md` runs only when `COGANT_ENABLE_UPSTREAM_GNN` is truthy; `--no-upstream-gnn` forces it off while keeping COGANT structural validation. Add `--upstream-gnn-pipeline` to drive the upstream 25-step pass (default skip `1,2,11,12`).
+
+**[`cogant inspect-run`](../../../docs/cli/inspect_run.md)** reads an existing
+bundle, reports stage and parser evidence and optionally compares a baseline.
+It reads the exported files only for explicitly supplied verification roots.
 
 cogant diff: Compare two bundle.json files (errors and stages) or two run directories (structural, semantic, and state-space drift plus metrics). Supports baseline vs current analysis.
 
@@ -42,7 +56,7 @@ cogant analyze-graph: Run the graph-construction stage on a pre-ingested source 
 
 cogant visualize: Render interactive SVG/HTML visualizations of the program graph and GNN matrices.
 
-cogant export: Export the GNN bundle to a specified format (json, jsonl, parquet, protobuf, graphml).
+**`cogant export`** writes the requested graph formats and an export manifest.
 
 cogant reverse: Synthesize a runnable Python package from a GNN markdown file.
 
@@ -56,7 +70,7 @@ cogant upstream-gnn: Re-run the Active Inference Institute 25-step upstream GNN 
 
 cogant plugin list / cogant plugin info: Enumerate discovered plugins and print details about a specific plugin.
 
-cogant migrate: Rewrite an old `GNN v2.0.0` header to `GNN v1` plus `cogant_schema: 2.0.0`; current files are unchanged.
+cogant migrate migrate: Rewrite an old `GNN v2.0.0` header to `GNN v1` plus `cogant_schema: 2.0.0`; current files are unchanged.
 
 ## Usage Examples
 
@@ -64,7 +78,8 @@ cogant migrate: Rewrite an old `GNN v2.0.0` header to `GNN v1` plus `cogant_sche
 cogant init ./my_project
 cogant scan ./my_repo
 cogant translate ./my_repo --output output/ --layout-output
-cogant render output/bundle.json --output site/
+cogant inspect-run output/ --check-exports output/ --format json
+cogant render output/data/bundle.json --output site/
 cogant viz output/
 cogant diff output/baseline/bundle.json output/current/bundle.json
 cogant benchmark ./my_repo --iterations 5
@@ -72,7 +87,11 @@ cogant benchmark ./my_repo --iterations 5
 
 ## Implementation
 
-main.py: Typer app instance that registers **26 top-level commands** via `@app.command` (17 plain `@app.command()` calls + 9 with an explicit name — 6 positional like `@app.command("analyze-static")`, plus `name="reverse"`, `name="roundtrip"`, and `name="version"`). It also attaches the `plugin` sub-typer (2 leaves: `list`, `info`) and the `migrate` sub-typer (1 leaf) via `app.add_typer`, for **29 leaf commands total**. Each command delegates to Session, PipelineRunner, or ReviewAPI from `cogant.api`. Rich Console for styled table and panel output. Typer.Argument and Typer.Option for parameter handling.
+[`main.py`](main.py) imports the [direct command registry](commands/__init__.py)
+and attaches the `finite`, `plugin` and `migrate` groups. The
+[command modules](commands/README.md) handle CLI arguments and delegate
+analysis to the package. For example, `inspect-run` calls
+`cogant.api.inspect_run` from `cogant.api.inspection`.
 
 _app.py: Shared console/app plus helpers used by the commands. `cli_path` resolves command-line paths containing `..` (for example `-o ../out`) to absolute paths, because `PipelineConfig` rejects traversal components from config files, the environment and server payloads; `report_invalid_options` turns rejected option values into one-line errors with exit code 1; `read_bundle_json` loads a bundle file for `validate` / `diff` / `export-gnn` / `render` and exits 2 with a message for missing, non-JSON or non-object input; `stage_status_label` / `pipeline_run_failed` drive the stage outcome tables and exit status of `translate` and `analyze`.
 

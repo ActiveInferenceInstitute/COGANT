@@ -39,6 +39,7 @@ Visualization is a **post-pipeline consumer** — it runs after the 10-stage for
 | DOT | flow.py | Graphviz processing | No | Optional | No |
 | HTML Dashboard | dashboard/ (generator.py, assets.py) | Interactive exploration | Yes (optional) | No | Yes |
 | Inspection dashboard | inspection_dashboard.py | Artifact-first run review + graphical abstract | PNG only | No | Yes |
+| Saved-run comparison | run_inspection.py | Verified exports, graph changes and evidence gaps | No | No | Yes |
 | Batch dashboard | batch_dashboard.py | Cross-target sweep summary (CSV + Markdown + Mermaid) | No | No | No |
 
 ### Single-target vs. batch dashboards
@@ -47,9 +48,9 @@ Visualization is a **post-pipeline consumer** — it runs after the 10-stage for
 - **`inspection_dashboard.py`** renders `site/inspection_dashboard.html` and `figures/graphical_abstract.*` from a completed run directory, so `cogant viz` and `run_all.py` outputs get a browsable review surface without rebuilding pipeline objects.
 - **`BatchDashboardGenerator`** (`batch_dashboard.py`) consolidates **many** targets from a staging-root `run_all` sweep into `output/dashboard/` (Markdown + CSV + JSON + four Mermaid charts). Pure-stdlib; used as the post-batch step by `run_all.py`. See [`docs/reference/batch_dashboard.md`](../../../docs/reference/batch_dashboard.md).
 
-### Visualization Modules (21 public files in `viz/` + `viz/dashboard/`)
+### Visualization Modules (public files in `viz/` + `viz/dashboard/`)
 
-The `viz/` package currently ships `ablation_view.py`, `batch_dashboard.py`, `boundary.py`, `bundle_site.py`, `cytoscape_view.py`, `diff_view.py`, `export_view.py`, `flow.py`, `gantt.py`, `graph_view.py`, `html_renderer.py`, `inspection_dashboard.py`, `matrix_view.py`, `mermaid.py`, `network_view.py`, `pdf_export.py`, `pipeline_view.py`, `plots.py`, `png/` (canonical PNG raster API), `semantic_view.py`, and `static_analysis_view.py`, plus the `dashboard/` subpackage (`generator.py`, `assets.py`). The headline modules are documented below; see each file's module docstring for the full API surface.
+The `viz/` package currently ships `ablation_view.py`, `batch_dashboard.py`, `boundary.py`, `bundle_site.py`, `cytoscape_view.py`, `diff_view.py`, `export_view.py`, `flow.py`, `gantt.py`, `graph_view.py`, `html_renderer.py`, `inspection_dashboard.py`, `matrix_view.py`, `mermaid.py`, `network_view.py`, `pdf_export.py`, `pipeline_view.py`, `plots.py`, `run_inspection.py`, `png/` (canonical PNG raster API), `semantic_view.py`, and `static_analysis_view.py`, plus the `dashboard/` subpackage (`generator.py`, `assets.py`). The headline modules are documented below; see each file's module docstring for the full API surface.
 
 ### Headline modules
 

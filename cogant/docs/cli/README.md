@@ -1,10 +1,12 @@
-# Cli Index
+# CLI index
 
 - [Overview](overview.md)
 - [Installation](installation.md)
 - [Quick Start](quick_start.md)
 - [Command index](command_index.md)
 - [Commands](commands.md)
+- [Inspect saved runs and compare a baseline](inspect_run.md)
+- [Run inference from a GNN model](../api/inference.md)
 - [Finite-model compilation and verification](../api/finite_models.md)
 - [Usage Examples](usage_examples.md)
 - [Output Files](output_files.md)
