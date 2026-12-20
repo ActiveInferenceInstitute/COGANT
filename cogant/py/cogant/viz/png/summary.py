@@ -10,9 +10,21 @@ from cogant.viz.png.config import (
     draw_footer,
     timestamp,
 )
-from cogant.viz.png.discovery import discover_state_space_json, read_json
+from cogant.viz.png.discovery import discover_layout_json, discover_state_space_json, read_json
 
 logger = logging.getLogger(__name__)
+
+
+def _read_summary_input(
+    run_dir: Path, name: str, layout_output: bool | None, *, package_fallback: bool = False
+) -> Any:
+    if layout_output is not None:
+        path = discover_layout_json(run_dir, name, layout_output=layout_output)
+        return read_json(path) if path is not None else None
+    value = read_json(run_dir / name)
+    if not value and package_fallback:
+        return read_json(run_dir / "gnn_package" / name)
+    return value
 
 
 def render_summary_cover_png(
@@ -20,6 +32,7 @@ def render_summary_cover_png(
     output_png: Path,
     *,
     cfg: RenderConfig | None = None,
+    layout_output: bool | None = None,
 ) -> bool:
     """Render a single-page cover PNG summarising key COGANT run metrics.
 
@@ -38,9 +51,9 @@ def render_summary_cover_png(
         return False
 
     try:
-        program = read_json(run_dir / "program_graph.json") or {}
-        mappings = read_json(run_dir / "semantic_mappings.json") or {}
-        validation = read_json(run_dir / "validation_report.json") or {}
+        program = _read_summary_input(run_dir, "program_graph.json", layout_output) or {}
+        mappings = _read_summary_input(run_dir, "semantic_mappings.json", layout_output) or {}
+        validation = _read_summary_input(run_dir, "validation_report.json", layout_output) or {}
         metrics = read_json(run_dir / "metrics_report.json") or {}
 
         n_nodes = 0
@@ -249,6 +262,7 @@ def render_interpretability_overview_png(
     output_png: Path,
     *,
     cfg: RenderConfig | None = None,
+    layout_output: bool | None = None,
 ) -> bool:
     """Render a human-oriented overview of code → GNN interpretability artifacts.
 
@@ -269,22 +283,21 @@ def render_interpretability_overview_png(
 
     try:
         program = (
-            read_json(run_dir / "program_graph.json")
-            or read_json(run_dir / "gnn_package" / "program_graph.json")
+            _read_summary_input(run_dir, "program_graph.json", layout_output, package_fallback=True)
             or {}
         )
         model_gnn_json = (
-            read_json(run_dir / "model.gnn.json")
-            or read_json(run_dir / "gnn_package" / "model.gnn.json")
+            _read_summary_input(run_dir, "model.gnn.json", layout_output, package_fallback=True)
             or {}
         )
         mappings = (
-            read_json(run_dir / "semantic_mappings.json")
-            or read_json(run_dir / "gnn_package" / "semantic_mappings.json")
+            _read_summary_input(
+                run_dir, "semantic_mappings.json", layout_output, package_fallback=True
+            )
             or (model_gnn_json.get("mappings") if isinstance(model_gnn_json, dict) else {})
             or {}
         )
-        ss_path = discover_state_space_json(run_dir)
+        ss_path = discover_state_space_json(run_dir, layout_output=layout_output)
         state_space_raw = read_json(ss_path) if ss_path else {}
         state_space: dict[str, Any] = state_space_raw if isinstance(state_space_raw, dict) else {}
         blanket = (

@@ -58,30 +58,41 @@ def load_process_model_from_json(p: Path) -> Any | None:
     )
 
 
-def discover_state_space_json(run_dir: Path) -> Path | None:
-    candidates = [
-        run_dir / "state_space.json",
-        run_dir / "gnn_package" / "state_space.json",
-        run_dir / "gnn_pipeline" / "state_space.json",
-        run_dir / "statespace" / "state_space_model.json",
-    ]
-    for c in candidates:
-        if c.is_file():
-            return c
-    return None
+def discover_layout_json(run_dir: Path, name: str, *, layout_output: bool) -> Path | None:
+    """Limit discovery to the selected export and its self-contained GNN package."""
+    selected = f"data/{name}" if layout_output else name
+    package = f"gnn_package/{name}"
+    # The package owns the compiled matrices used by the heatmap.
+    candidates = (package, selected) if name == "model.gnn.json" else (selected, package)
+    return first_existing(run_dir, candidates)
 
 
-def discover_process_model_json(run_dir: Path) -> Path | None:
-    candidates = [
-        run_dir / "process_model.json",
-        run_dir / "gnn_package" / "process_model.json",
-        run_dir / "gnn_pipeline" / "process_model.json",
-        run_dir / "process" / "process_model.json",
-    ]
-    for c in candidates:
-        if c.is_file():
-            return c
-    return None
+def discover_state_space_json(run_dir: Path, *, layout_output: bool | None = None) -> Path | None:
+    if layout_output is not None:
+        return discover_layout_json(run_dir, "state_space.json", layout_output=layout_output)
+    return first_existing(
+        run_dir,
+        (
+            "state_space.json",
+            "gnn_package/state_space.json",
+            "gnn_pipeline/state_space.json",
+            "statespace/state_space_model.json",
+        ),
+    )
+
+
+def discover_process_model_json(run_dir: Path, *, layout_output: bool | None = None) -> Path | None:
+    if layout_output is not None:
+        return discover_layout_json(run_dir, "process_model.json", layout_output=layout_output)
+    return first_existing(
+        run_dir,
+        (
+            "process_model.json",
+            "gnn_package/process_model.json",
+            "gnn_pipeline/process_model.json",
+            "process/process_model.json",
+        ),
+    )
 
 
 def first_existing(run_dir: Path, relative_candidates: Iterable[str]) -> Path | None:

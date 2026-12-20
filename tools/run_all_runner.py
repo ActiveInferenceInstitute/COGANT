@@ -1004,6 +1004,7 @@ def run_batch(options: RunBatchOptions | argparse.Namespace) -> int:
             layout = bool(steps.get("layout_output")) if steps.get("translate", True) else None
             bundle_json = _bundle_path(run_dir, layout)
             entry["layout_output"] = bundle_json.parent == run_dir / "data"
+            layout_flag = "--layout-output" if entry["layout_output"] else "--no-layout-output"
 
             if steps.get("translate", True):
                 tr = [
@@ -1015,7 +1016,7 @@ def run_batch(options: RunBatchOptions | argparse.Namespace) -> int:
                     "--output",
                     str(run_dir),
                 ]
-                tr.append("--layout-output" if layout else "--no-layout-output")
+                tr.append(layout_flag)
                 if steps.get("no_dynamic"):
                     tr.append("--no-dynamic")
                 result = run_cmd(
@@ -1170,7 +1171,7 @@ def run_batch(options: RunBatchOptions | argparse.Namespace) -> int:
                 check(result, f"render:{tid}")
 
             if steps.get("viz_png") and (options.dry_run or run_dir.is_dir()):
-                vz = ["uv", "run", "cogant", "viz", str(run_dir)]
+                vz = ["uv", "run", "cogant", "viz", str(run_dir), layout_flag]
                 result = run_cmd(
                     vz, cwd=package_root, dry_run=options.dry_run, log_fp=log_fp, step=f"viz:{tid}"
                 )
@@ -1359,6 +1360,7 @@ def run_batch(options: RunBatchOptions | argparse.Namespace) -> int:
                     "inspection-artifacts",
                     "--run-dir",
                     str(run_dir),
+                    layout_flag,
                 ]
                 result = run_cmd(
                     insp,

@@ -142,7 +142,7 @@ Defaults to 3 iterations. Each iteration runs the pipeline with `export` and `va
 | `cogant statespace <target>` | Compile the state-space model and print state / observation / action / policy counts. |
 | `cogant export-gnn <bundle>` | Export an existing bundle as Markdown / JSON / both (`--format all|markdown|json`). |
 | `cogant render <bundle>` | Render an interactive HTML site from a bundle. |
-| `cogant viz <run_dir>` | Rasterize every Mermaid / SVG / dot / networkX artifact in a run directory. |
+| `cogant viz <run_dir>` | Render diagrams and inspection figures. Use `--layout-output` for organized data or `--no-layout-output` for flat data when both are present. |
 | `cogant validate <target>` | Validate a bundle JSON, a run directory, or a `gnn_package/` (runs `GNNValidator`). |
 | `cogant diff <a> <b>` | Compare two bundles or two output directories (drift report in Markdown; `--output FILE`). |
 | `cogant reverse <gnn_file>` | Synthesize a Python package from a GNN markdown file (`--output DIR`, `--json`). |

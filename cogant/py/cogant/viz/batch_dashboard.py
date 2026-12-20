@@ -59,6 +59,15 @@ __all__ = [
 
 logger = logging.getLogger(__name__)
 
+_SOURCE_FAILURES = {
+    "git_clone",
+    "target_missing",
+    "target_source_missing",
+    "translate",
+    "bundle_missing",
+    "export_gnn",
+}
+
 
 # ---------------------------------------------------------------------------
 # Data
@@ -113,14 +122,22 @@ def _load_json(path: Path) -> Any:
         return None
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         logger.debug("batch_dashboard: failed to read %s (%s)", path, exc)
         return None
 
 
-def _read_bundle(run_dir: Path) -> dict[str, Any] | None:
-    for candidate in (run_dir / "data" / "bundle.json", run_dir / "bundle.json"):
-        data = _load_json(candidate)
+def _layout_paths(filename: str, layout: bool | None) -> tuple[str, ...]:
+    """Only legacy manifests may search both locations."""
+    organized = f"data/{filename}"
+    if layout is None:
+        return organized, filename
+    return (organized,) if layout else (filename,)
+
+
+def _read_bundle(run_dir: Path, layout: bool | None = None) -> dict[str, Any] | None:
+    for candidate in _layout_paths("bundle.json", layout):
+        data = _load_json(run_dir / candidate)
         if isinstance(data, dict):
             return data
     return None
@@ -148,12 +165,13 @@ def _int_distribution(value: Any) -> dict[str, int]:
     return dict(sorted(out.items()))
 
 
-def _model_distributions(run_dir: Path) -> tuple[dict[str, int], dict[str, int]]:
+def _model_distributions(
+    run_dir: Path, layout: bool | None = None
+) -> tuple[dict[str, int], dict[str, int]]:
     model = _read_run_json(
         run_dir,
         "gnn_package/model.gnn.json",
-        "data/model.gnn.json",
-        "model.gnn.json",
+        *_layout_paths("model.gnn.json", layout),
     )
     mappings = model.get("mappings") if isinstance(model, dict) else {}
     summary = mappings.get("summary") if isinstance(mappings, dict) else {}
@@ -326,7 +344,12 @@ def _coerce_int(value: Any) -> int:
 
 
 def _parser_status(
-    run_dir: Path, *, node_count: int, edge_count: int, failed_steps: tuple[str, ...]
+    run_dir: Path,
+    *,
+    node_count: int,
+    edge_count: int,
+    failed_steps: tuple[str, ...],
+    layout: bool | None = None,
 ) -> str:
     """Return a compact parser status bucket for dashboards.
 
@@ -338,10 +361,9 @@ def _parser_status(
 
     report = _read_run_json(
         run_dir,
-        "data/parser_report.json",
+        *_layout_paths("parser_report.json", layout),
         "analysis/parser_report.json",
-        "parser_report.json",
-        "data/static_analysis.json",
+        *_layout_paths("static_analysis.json", layout),
         "analysis/static_analysis.json",
     )
     raw_status = report.get("parser_status") or report.get("status")
@@ -488,9 +510,32 @@ class BatchDashboardGenerator:
         rows: list[TargetMetrics] = []
         for entry in entries:
             tid = str(entry.get("id") or "unknown")
-            run_dir_str = entry.get("run_dir") or str(self.output_root / tid)
-            run_dir = Path(run_dir_str)
-            bundle = _read_bundle(run_dir)
+            kind, source = _bundle_kind_source(entry)
+            failed_steps = _entry_failed_steps(entry)
+            layout = entry.get("layout_output")
+            # An earlier attempt may have left a complete output tree. Preserve
+            # failure and timing information without attributing its evidence
+            # to this attempt. Older manifests only recorded failure labels.
+            admitted = entry.get("source_admitted", True) is True and not any(
+                step.partition(":")[0] in _SOURCE_FAILURES for step in failed_steps
+            )
+            run_dir = Path(entry.get("run_dir") or self.output_root / tid)
+            bundle = _read_bundle(run_dir, layout) if admitted else None
+            if not admitted or (layout is not None and bundle is None):
+                reason = "bundle_missing" if admitted else "source_not_admitted"
+                failures = failed_steps or (reason,)
+                rows.append(
+                    TargetMetrics(
+                        target_id=tid,
+                        kind=kind,
+                        source=source,
+                        score=None,
+                        wall_time_s=_entry_wall_time(entry),
+                        failure_reasons=failures,
+                        failed_steps=failures,
+                    )
+                )
+                continue
             stages = _bundle_stages(bundle)
             graph_stage = stages.get("graph")
             translate_stage = stages.get("translate")
@@ -501,14 +546,13 @@ class BatchDashboardGenerator:
                 prefer="mapping_count",
                 fallback=("mappings", "mapping_ids", "semantic_mappings"),
             )
-            kind, source = _bundle_kind_source(entry)
-            roles, confidence = _model_distributions(run_dir)
+            roles, confidence = _model_distributions(run_dir, layout)
             roundtrip_status, generated_code_status, graph_edit_normalized = _roundtrip_statuses(
                 run_dir
             )
-            failed_steps = _entry_failed_steps(entry)
             parser_status = _parser_status(
                 run_dir,
+                layout=layout,
                 node_count=node_count,
                 edge_count=edge_count,
                 failed_steps=failed_steps,
