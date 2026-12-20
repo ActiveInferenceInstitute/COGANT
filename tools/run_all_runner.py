@@ -583,7 +583,8 @@ def _write_cross_target_summary(
                 "bundle": _bundle_path(run_dir, t.get("layout_output")).is_file(),
                 "gnn_package": package_dir.is_dir(),
                 "validation": bool(package_validation.get("valid")),
-                "dashboard": (run_dir / "site" / "inspection_dashboard.html").is_file(),
+                "dashboard": (run_dir / "review/site/inspection_dashboard.html").is_file()
+                or (run_dir / "site/inspection_dashboard.html").is_file(),
                 "inference_trace": False,
             }
             if t.get("inference_requested"):
@@ -800,6 +801,7 @@ def _write_cross_target_summary(
             ("bundle", _bundle_path(run_dir, r.get("layout_output"))),
             ("gnn package manifest", run_dir / "gnn_package" / "manifest.json"),
             ("static site", run_dir / "site" / "index.html"),
+            ("updated inspection dashboard", run_dir / "review/site/inspection_dashboard.html"),
             ("forward gnn", run_dir / "roundtrip" / "forward" / "model.gnn.md"),
             ("graph metrics", run_dir / "analysis" / "graph_metrics.json"),
         ]
@@ -1388,6 +1390,7 @@ def run_batch(options: RunBatchOptions | argparse.Namespace) -> int:
                 "inference_trace": bool(entry["inference_completed"]),
                 "validation": (run_dir / "validate.txt").is_file(),
                 "dashboard": (run_dir / "dashboard").is_dir()
+                or (run_dir / "review/site/inspection_dashboard.html").is_file()
                 or (run_dir / "site" / "inspection_dashboard.html").is_file(),
             }
             if entry["status"] == "failed":

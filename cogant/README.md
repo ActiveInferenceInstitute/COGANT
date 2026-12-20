@@ -152,6 +152,8 @@ from this package root or `./run_all.sh` from the COGANT project root.
 Run `cogant --help` for the commands available in your installation.
 The [command index](docs/cli/command_index.md) links to the full reference.
 To review an existing translation, use [`cogant inspect-run`](docs/cli/inspect_run.md).
+After a batch run, open `output/calculator/review/site/inspection_dashboard.html`
+for the updated diagnostics. Use the original run root for export verification.
 
 ```bash
 cogant inspect-run output/calculator

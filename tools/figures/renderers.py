@@ -622,7 +622,7 @@ def _prepare_source_figures(
     if "inference_trace" in keys and (
         strict
         or (inference_root / "data" / "inference_trace.json").exists()
-        or (inference_root / "figures" / "inference_trace.png").exists()
+        or (inference_root / "review/figures/inference_trace.png").exists()
     ):
         run_dir = root / "cogant" / "output" / "calculator"
         try:
@@ -673,21 +673,23 @@ def _prepare_source_figures(
     if "gnn_markdown_render" in keys:
         run_dir = root / "cogant" / "output" / "calculator"
         gnn_md = run_dir / "gnn_package" / "model.gnn.md"
-        output = run_dir / "figures" / "model_gnn_mosaic.png"
         if gnn_md.is_file():
             try:
+                from cogant.viz._review import review_root
                 from cogant.viz.png.gnn_markdown import render_gnn_markdown_mosaic_png
 
+                output = review_root(run_dir) / "figures" / "model_gnn_mosaic.png"
                 if render_gnn_markdown_mosaic_png(gnn_md, output) is None and strict:
                     raise RuntimeError("GNN markdown rendering is unavailable")
             except ModuleNotFoundError:
                 if (root / "cogant" / "pyproject.toml").is_file():
                     script = (
                         "from pathlib import Path\n"
+                        "from cogant.viz._review import review_root\n"
                         "from cogant.viz.png.gnn_markdown import render_gnn_markdown_mosaic_png\n"
                         "raise SystemExit(0 if render_gnn_markdown_mosaic_png("
                         "Path('output/calculator/gnn_package/model.gnn.md'), "
-                        "Path('output/calculator/figures/model_gnn_mosaic.png')) else 1)\n"
+                        "review_root(Path('output/calculator')) / 'figures/model_gnn_mosaic.png') else 1)\n"
                     )
                     subprocess.run(
                         ["uv", "run", "python", "-c", script],
@@ -700,6 +702,8 @@ def _prepare_source_figures(
         if figure.key != "forward_abcd_matrices":
             continue
         run_dir = root / Path(figure.source).parent
+        if run_dir.name == "review":
+            run_dir = run_dir.parent
         if not run_dir.is_dir():
             continue
         rendered = False
@@ -716,7 +720,7 @@ def _prepare_source_figures(
         if not (root / "cogant" / "pyproject.toml").is_file():
             continue
         try:
-            rel_run_dir = Path(figure.source).parent.relative_to("cogant")
+            rel_run_dir = run_dir.relative_to(root / "cogant")
         except ValueError:
             continue
         script = (

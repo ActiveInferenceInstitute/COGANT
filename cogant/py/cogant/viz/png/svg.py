@@ -6,6 +6,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from cogant.viz._review import diagram_outputs
 from cogant.viz.png.config import (
     DEFAULT_CONFIG,
     RenderConfig,
@@ -87,16 +88,15 @@ def render_svg_file_to_png(svg_file: Path, output_png: Path, *, timeout: int = 6
     return False
 
 
-def render_all_svg_in_run(run_dir: Path) -> list[Path]:
-    """Convert every ``.svg`` under ``run_dir`` to a sibling ``.png``.
+def render_all_svg_in_run(run_dir: Path, *, output_dir: Path | None = None) -> list[Path]:
+    """Convert every ``.svg`` under ``run_dir`` to a PNG sibling or mirrored output.
 
     If no native SVG backend is available, uses a matplotlib-based degraded
     companion image carrying the same banner/metadata shell so the run still
     yields one PNG per SVG.
     """
     written: list[Path] = []
-    for svg in sorted(run_dir.rglob("*.svg")):
-        png = svg.with_suffix(".png")
+    for svg, png in diagram_outputs(run_dir, "*.svg", output_dir):
         try:
             if render_svg_file_to_png(svg, png):
                 written.append(png)

@@ -10,6 +10,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from cogant import _graphviz
 from cogant.schemas.core import NodeKind
 from cogant.schemas.graph import ProgramGraph
 
@@ -97,17 +98,18 @@ class TypedExporter:
         """
         lines = ["digraph program_graph {", "    rankdir=LR;", "    node [shape=box];"]
 
+        names = _graphviz.identifiers(node.id for node in graph.nodes.values())
         # Add nodes with labels
         for node in graph.nodes.values():
-            safe_id = node.id.replace("-", "_").replace(".", "_")
-            label = node.name
+            safe_id = names[node.id]
+            label = _graphviz.quote(node.name)
             color = self._get_node_color(node.kind)
-            lines.append(f'    {safe_id} [label="{label}", shape=box, color="{color}"];')
+            lines.append(f'    {safe_id} [label={label}, shape=box, color="{color}"];')
 
         # Add edges
         for edge in graph.edges.values():
-            source_safe = edge.source_id.replace("-", "_").replace(".", "_")
-            target_safe = edge.target_id.replace("-", "_").replace(".", "_")
+            source_safe = names[edge.source_id]
+            target_safe = names[edge.target_id]
             label = edge.kind.value
             width = max(0.5, min(3.0, edge.weight))
             lines.append(f'    {source_safe} -> {target_safe} [label="{label}", penwidth={width}];')

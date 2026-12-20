@@ -63,6 +63,8 @@ def test_bridge_ignores_a_retired_src_gnn_provider(tmp_path: Path) -> None:
 
 
 def test_installed_upstream_matches_locked_release_identity() -> None:
+    from cogant.gnn.upstream_bridge.qualification import invoke
+
     # Given: the explicitly optional upstream distribution and committed lock.
     if os.environ.get("COGANT_GNN_ORIGIN", "installed") != "installed":
         pytest.skip("explicit source-mode evidence is not installed-origin qualification")
@@ -85,7 +87,21 @@ def test_installed_upstream_matches_locked_release_identity() -> None:
     assert version is not None
     assert int(version.split(".")[0]) >= MIN_UPSTREAM_MAJOR
     assert version == distribution.version == locked["version"]
-    assert direct_url["vcs_info"]["commit_id"] == locked["source"]["git"].rsplit("#", 1)[1]
+    commit = locked["source"]["git"].rsplit("#", 1)[1]
+    assert direct_url["vcs_info"]["commit_id"] == commit
+
+    # The fresh worker must have verified this installation at the same commit.
+    result = invoke("version")
+    receipt = result["qualification"]
+    origin = receipt["origin"]
+    assert receipt["imports_verified"] is True
+    assert origin["kind"] == "installed-vcs"
+    assert origin["vcs_verified"] is True
+    assert origin["commit"] == receipt["commit"] == commit
+    assert origin["version"] == result["value"] == version
+    assert origin["direct_url_sha256"] == hashlib.sha256(direct_url_text.encode()).hexdigest()
+    installed_root = Path(distribution.locate_file("gnn/__init__.py")).resolve().parent
+    assert Path(origin["package_root"]) == Path(receipt["package_root"]) == installed_root
 
 
 @pytest.fixture

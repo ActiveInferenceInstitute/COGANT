@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import shutil
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -16,6 +15,7 @@ _needs_matplotlib = pytest.mark.skipif(
     reason="matplotlib not installed — install cogant[viz] to enable PNG rendering tests",
 )
 
+from cogant import _graphviz
 from cogant.viz.png import (
     RenderConfig,
     _downsample_graph,
@@ -88,13 +88,16 @@ def test_render_program_graph_png_writes_file(tmp_path: Path) -> None:
     assert out.stat().st_size > 100
 
 
-@pytest.mark.skipif(not shutil.which("dot"), reason="Graphviz dot not installed")
+@pytest.mark.skipif(not _graphviz.available(), reason="Graphviz dot and PyGraphviz 2+ unavailable")
 def test_render_graphviz_dot_to_png(tmp_path: Path) -> None:
     dot = tmp_path / "g.dot"
     dot.write_text('digraph G { a -> b [label="x"]; }\n', encoding="utf-8")
     png = tmp_path / "g.png"
     assert render_graphviz_dot_to_png(dot, png) is True
-    assert png.is_file()
+    data = png.read_bytes()
+    assert data.startswith(b"\x89PNG\r\n\x1a\n")
+    assert b"IDAT" in data and data[-8:-4] == b"IEND"
+    assert all(int.from_bytes(data[i : i + 4], "big") > 0 for i in (16, 20))
 
 
 # --------------------------------------------------------------------------- #

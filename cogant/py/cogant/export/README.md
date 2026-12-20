@@ -30,3 +30,15 @@ output_path = exporter.export(["json", "graphml", "html"])
 
 print(f"Exported to: {output_path}")
 ```
+
+## DOT and SVG
+
+`SVGExporter` prefers the Graphviz `dot` executable. If unavailable, it
+can render with a discoverable PyGraphviz 2 or newer distribution through
+native Graphviz. Without either backend the exporter writes a DOT file and
+returns its path. A failed render raises `RuntimeError` and preserves any
+previous SVG.
+
+Both SVG and typed DOT exports quote node identifiers, including numeric
+prefixes that DOT would otherwise parse as separate tokens. The exporters
+keep the original spelling of identifiers that would collide when normalized.

@@ -15,6 +15,8 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+from cogant.viz._review import review_root
+
 __all__ = [
     "build_inspection_model",
     "render_graphical_abstract_png",
@@ -330,7 +332,9 @@ def render_graphical_abstract_svg(
 ) -> Path:
     run = _path(run_dir)
     output = (
-        Path(output_svg) if output_svg is not None else run / "figures" / "graphical_abstract.svg"
+        Path(output_svg)
+        if output_svg is not None
+        else review_root(run) / "figures" / "graphical_abstract.svg"
     )
     model = build_inspection_model(run, layout_output=layout_output)
     coverage = model["coverage"]["percentage"]
@@ -357,10 +361,16 @@ def render_graphical_abstract_png(
 ) -> Path | None:
     run = _path(run_dir)
     model = build_inspection_model(run, layout_output=layout_output)
-    svg = Path(output_svg) if output_svg is not None else run / "figures" / "graphical_abstract.svg"
+    svg = (
+        Path(output_svg)
+        if output_svg is not None
+        else review_root(run) / "figures" / "graphical_abstract.svg"
+    )
     render_graphical_abstract_svg(run, svg, layout_output=layout_output)
     output = (
-        Path(output_png) if output_png is not None else run / "figures" / "graphical_abstract.png"
+        Path(output_png)
+        if output_png is not None
+        else review_root(run) / "figures" / "graphical_abstract.png"
     )
     return _native_png(
         output,
@@ -379,11 +389,14 @@ def render_graphical_abstract_png(
 
 
 def render_interpretability_detail_pngs(
-    run_dir: Path | str, *, layout_output: bool | None = None
+    run_dir: Path | str,
+    *,
+    layout_output: bool | None = None,
+    for_export: bool = False,
 ) -> dict[str, Path]:
     run = _path(run_dir)
     model = build_inspection_model(run, layout_output=layout_output)
-    figures = run / "figures"
+    figures = (run if for_export else review_root(run)) / "figures"
     trace = model["evidence"]
     panels = {
         "confidence_calibration": (
@@ -433,7 +446,7 @@ def render_interpretability_detail_pngs(
     from cogant.runtime.inference import inference_trace_path
     from cogant.viz.inference_view import render_inference_trace_png
 
-    if inference_trace_path(run, layout_output=layout_output).is_file():
+    if not for_export and inference_trace_path(run, layout_output=layout_output).is_file():
         inference = render_inference_trace_png(run, layout_output=layout_output)
         if inference is not None:
             written["inference_trace"] = inference
@@ -454,7 +467,9 @@ def render_inspection_dashboard_html(
     run = _path(run_dir)
     model = build_inspection_model(run, layout_output=layout_output)
     output = (
-        Path(output_html) if output_html is not None else run / "site" / "inspection_dashboard.html"
+        Path(output_html)
+        if output_html is not None
+        else review_root(run) / "site" / "inspection_dashboard.html"
     )
     output.parent.mkdir(parents=True, exist_ok=True)
     if model["no_run_data"]:
@@ -487,11 +502,20 @@ def render_inspection_dashboard_html(
 <p>Mappings: {mapping_labels or "none recorded"}.</p></body></html>\n"""
     output.write_text(html_text, encoding="utf-8")
     index = run / "site" / "index.html"
-    if output != index:
+    if output != index and output.parent in (run / "site", run / "review/site"):
+        if (
+            index.parent.is_symlink()
+            or index.is_symlink()
+            or (index.exists() and (not index.is_file() or index.stat().st_nlink > 1))
+        ):
+            raise ValueError(f"Unsafe dashboard index: {index}")
         index.parent.mkdir(parents=True, exist_ok=True)
         existing = index.read_text(encoding="utf-8") if index.is_file() else ""
-        link = '<a href="inspection_dashboard.html">Inspection dashboard</a>'
-        if "inspection_dashboard.html" not in existing:
+        latest = output == run / "review/site/inspection_dashboard.html"
+        href = "../review/site/inspection_dashboard.html" if latest else "inspection_dashboard.html"
+        label = "Updated inspection dashboard" if latest else "Inspection dashboard"
+        link = f'<a href="{href}">{label}</a>'
+        if f'href="{href}"' not in existing:
             index.write_text(existing + "\n" + link + "\n", encoding="utf-8")
     return output
 
@@ -504,8 +528,13 @@ def write_inspection_artifacts(
     graphical_abstract_png: Path | str | None = None,
     embed_assets: bool = True,
     layout_output: bool | None = None,
+    for_export: bool = False,
 ) -> dict[str, Path]:
     run = _path(run_dir)
+    if for_export:
+        dashboard_html = dashboard_html or run / "site/inspection_dashboard.html"
+        graphical_abstract_svg = graphical_abstract_svg or run / "figures/graphical_abstract.svg"
+        graphical_abstract_png = graphical_abstract_png or run / "figures/graphical_abstract.png"
     dashboard = render_inspection_dashboard_html(
         run, dashboard_html, embed_assets=embed_assets, layout_output=layout_output
     )
@@ -513,7 +542,9 @@ def write_inspection_artifacts(
     png = render_graphical_abstract_png(
         run, graphical_abstract_png, output_svg=svg, layout_output=layout_output
     )
-    details = render_interpretability_detail_pngs(run, layout_output=layout_output)
+    details = render_interpretability_detail_pngs(
+        run, layout_output=layout_output, for_export=for_export
+    )
     written: dict[str, Path] = {
         "inspection_dashboard_html": dashboard,
         "graphical_abstract_svg": svg,

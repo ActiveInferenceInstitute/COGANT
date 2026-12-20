@@ -19,3 +19,12 @@ These are an implementation detail of the manuscript pipeline, not a public API.
 Run the figure pipeline from the project root with
 `uv run python tools/manuscript_figures.py --strict` (fails on any missing or
 under-documented publication figure).
+
+## Saved translation inputs
+
+For a completed run, regenerate publication views under the run's
+`review/` directory. Keep the translation's declared files, model pages
+and entire `gnn_package/` intact. The figure registry distinguishes the
+review PNG from the original data source used to render it. Use
+`cogant inspect-run` with `--strict --check-exports` on the run root
+before and after publication to check that boundary.

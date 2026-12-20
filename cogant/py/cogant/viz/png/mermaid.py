@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from cogant.viz._review import diagram_outputs
 from cogant.viz.png.config import (
     DEFAULT_CONFIG,
     RenderConfig,
@@ -91,23 +92,18 @@ def render_all_mermaid_in_run(
     run_dir: Path,
     figures_dir: Path | None = None,
     *,
+    output_dir: Path | None = None,
     cfg: RenderConfig | None = None,
 ) -> list[Path]:
     """Render every ``.mermaid``/``.mmd`` file under ``run_dir`` to PNG.
 
-    PNGs are written next to the source files (same directory, same stem) so
-    that every Mermaid artifact has a visible sibling image. Returns the list
-    of successfully written PNG paths.
+    Mirror source paths under output_dir when specified. Otherwise write PNG
+    siblings. Return the list of successfully written paths.
     """
     cfg = cfg or DEFAULT_CONFIG
     written: list[Path] = []
-    seen: set[Path] = set()
     for pattern in ("*.mermaid", "*.mmd"):
-        for mmd in sorted(run_dir.rglob(pattern)):
-            if mmd in seen:
-                continue
-            seen.add(mmd)
-            png = mmd.with_suffix(".png")
+        for mmd, png in diagram_outputs(run_dir, pattern, output_dir):
             try:
                 if render_mermaid_file_to_png(mmd, png, cfg=cfg):
                     written.append(png)

@@ -6,6 +6,7 @@ import logging
 from pathlib import Path
 
 from cogant.runtime.inference import inference_trace_path, load_inference_trace
+from cogant.viz._review import review_root
 
 logger = logging.getLogger(__name__)
 
@@ -99,7 +100,7 @@ def render_inference_trace_png(
         f"{trace.model_name}: exported GNN inference\n{scope} | source {trace.source_sha256[:12]}",
         fontsize=15,
     )
-    output = root / "figures" / "inference_trace.png"
+    output = review_root(root) / "figures" / "inference_trace.png"
     output.parent.mkdir(parents=True, exist_ok=True)
     try:
         figure.savefig(output)

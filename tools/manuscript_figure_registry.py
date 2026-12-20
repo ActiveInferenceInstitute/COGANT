@@ -53,7 +53,7 @@ MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
     ),
     ManuscriptFigure(
         key="forward_program_graph",
-        source="cogant/output/calculator/data/program_graph.png",
+        source="cogant/output/calculator/review/data/program_graph.png",
         destination="cogant_forward_program_graph.png",
         role="forward-code-to-graph",
         caption=(
@@ -97,7 +97,7 @@ MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
     ),
     ManuscriptFigure(
         key="forward_abcd_matrices",
-        source="cogant/output/flask_app/connections_matrix.png",
+        source="cogant/output/flask_app/review/connections_matrix.png",
         destination="cogant_forward_abcd_matrices.png",
         role="forward-state-space-to-matrices",
         caption=(
@@ -161,7 +161,7 @@ MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
     ),
     ManuscriptFigure(
         key="gnn_markdown_render",
-        source="cogant/output/calculator/figures/model_gnn_mosaic.png",
+        source="cogant/output/calculator/review/figures/model_gnn_mosaic.png",
         destination="cogant_gnn_markdown_render.png",
         role="forward-gnn-markdown-render",
         caption=(
@@ -254,7 +254,7 @@ MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
     ),
     ManuscriptFigure(
         key="roundtrip_visual_diff",
-        source="cogant/output/calculator/figures/roundtrip_diff.png",
+        source="cogant/output/calculator/review/figures/roundtrip_diff.png",
         destination="cogant_roundtrip_visual_diff.png",
         role="roundtrip-graph-gnn-matrix-diff",
         caption=(
@@ -276,7 +276,7 @@ MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
     ),
     ManuscriptFigure(
         key="rule_evidence_trace",
-        source="cogant/output/calculator/figures/rule_trace.png",
+        source="cogant/output/calculator/review/figures/rule_trace.png",
         destination="cogant_rule_evidence_trace.png",
         role="rule-evidence-human-review-trace",
         caption=(
@@ -301,7 +301,7 @@ MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
     ),
     ManuscriptFigure(
         key="confidence_calibration",
-        source="cogant/output/calculator/figures/confidence_calibration.png",
+        source="cogant/output/calculator/review/figures/confidence_calibration.png",
         destination="cogant_confidence_calibration.png",
         role="evidence-coverage-review-readiness",
         caption=(
@@ -332,7 +332,7 @@ MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
     ),
     ManuscriptFigure(
         key="inference_trace",
-        source="cogant/output/calculator/figures/inference_trace.png",
+        source="cogant/output/calculator/review/figures/inference_trace.png",
         destination="cogant_inference_trace.png",
         role="runtime-belief-policy-free-energy-trace",
         caption=(
