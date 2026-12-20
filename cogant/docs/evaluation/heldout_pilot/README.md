@@ -1,21 +1,15 @@
 # Held-out roundtrip pilot (out-of-sample)
 
-> Exploratory evidence, generated 2026-06-09. **Not** a manuscript claim and not
-> injected into any `{{TOKEN}}`: manuscript numbers must come from a registered
-> generator (see the project Claim Policy). This directory records a pilot run
-> on repositories the translation rules were **not** authored against, to begin
-> answering the external-validity caveat in `@sec:08-05-threats-to-validity`.
+The June 9, 2026 pilot recorded a forward, reverse and second forward pass
+on three external package directories. These exploratory results are
+separate from the [native Python ledger](../ROUNDTRIP_EVAL.md). They do
+not enter manuscript metrics.
 
-## What this is
+The pilot selected packages outside the shipped fixture set. Establishing
+an independent test split also requires recording source digests, fixture
+selection and when rule tuning stopped.
 
-The shipped benchmark fixtures are in-sample: the 22 translation rules and
-keyword vocabularies were written with them visible, so their scores *upper-bound*
-out-of-sample performance. This pilot runs the same `cogant roundtrip`
-(forward → reverse → forward) on three never-tuned external packages and records
-the native metrics, to see whether the measures behave out-of-sample as the
-manuscript predicts.
-
-## Targets (never-tuned)
+## Pilot targets
 
 | Repo | Ref | Target package |
 |------|-----|----------------|
@@ -34,31 +28,22 @@ shipped fixture, so it is not held out.
 | dateutil | 1.0 | yes | **no** | 0.658 | 0.583 | yes |
 | pyyaml | 1.0 | yes | **no** | 0.600 | 0.642 | yes |
 
-Raw per-target summaries: `rt_tqdm.json`, `rt_dateutil.json`, `rt_pyyaml.json`.
+The table preserves the reported pilot measurements. The checkout does
+not include the raw per-target JSON reports. A fresh run must record the
+resolved commits, configuration, generator revision and raw output before
+these results can be independently verified.
 
-## Honest reading (what this does and does NOT show)
+## Interpretation
 
-- **It does show robustness:** the pipeline runs end-to-end on three never-tuned
-  external repositories, emits a structurally valid bundle, and the reverse
-  synthesizer produces code that compiles (`generated_code_ok = yes`) every time.
-- **It does NOT show "COGANT generalizes" in any strong sense.** The
-  `role_preservation_score` saturates at **1.0** out-of-sample exactly as it does
-  in-sample — because role preservation is a coarse symmetric multiset-overlap
-  measure that the rule-derived reverse→forward cycle largely preserves by
-  construction. A saturating 1.0 is therefore weak evidence, consistent with the
-  manuscript's own framing that the score upper-bounds rather than estimates.
-- **The harder bar fails out-of-sample too.** `structurally_isomorphic = no` for
-  all three (matrix/structural scores ≈ 0.6), mirroring the in-sample
-  result that strict isomorphism is confined to the deliberately minimal
-  `roundtrip_strict_minimal` fixture. The
-  out-of-sample behavior is consistent with the in-sample story, which is the
-  most this pilot can honestly support.
+Each pilot package reached a role-preservation score of 1.0. None met the
+strict structural checks. The in-sample [native ledger](../ROUNDTRIP_EVAL.md)
+also reports no strict matches, but individual native scores vary and
+some fall below 1.0.
 
-**Net:** this is a robustness probe, not an accuracy result. A real
-external-validity study still needs human-labeled role ground truth on these
-repos (to measure false negatives, false positives, and semantic-role accuracy
-against truth rather than roundtrip self-consistency) before any generalization
-claim enters the manuscript.
+Role counts measure the consistency of the translation and synthesis
+cycle. Assessing semantic-role accuracy requires independent labels for
+the original packages and an explicit evaluation of false positives and
+false negatives. The pilot cannot establish generalization.
 
 ## Reproduce
 

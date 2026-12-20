@@ -21,7 +21,10 @@ review and can be made stricter with its release-only flags.
 | [`audit_robustness_table.py`](audit_robustness_table.py) | Bind `@tbl:robustness-transforms` rows to `cogant/evaluation/robustness/robustness_results.json` so hand-written transform verdicts cannot drift. |
 | [`audit_roadmap_truth.py`](audit_roadmap_truth.py) | Reject out-of-sync current-version labels, unsupported benchmark fixture/stage claims, and TODO/task drift for the active refactor tranche. |
 | [`citation_claim_ledger.py`](citation_claim_ledger.py) | Spot-check high-risk citation claims by key and emit JSONL claim/source pairs for review-ledger audits. |
-| [`check_metrics_fresh.py`](check_metrics_fresh.py) | Fast pre-commit / CI gate — confirm `METRICS.yaml` was regenerated against `HEAD`, agrees with `coverage.json`, matches the current roundtrip ledger, and optionally fails on a dirty worktree via `--fail-on-dirty`. |
+| [`audit_docs_constants.py`](audit_docs_constants.py) | Compare the native target table with each ledger entry, check status totals against the metrics and flag unsupported claims. |
+| [`check_notebook_exports.py`](check_notebook_exports.py) | Check numbered notebook pairs, Python blocks, saved execution and text results without starting Jupyter. |
+| [`check_render_receipt.py`](check_render_receipt.py) | Check the declared manuscript sources. Use `--require-generated --require-pdf` to verify the local release artifacts. |
+| [`check_metrics_fresh.py`](check_metrics_fresh.py) | Verify unchanged measurement sources since the recorded commit and compare coverage and roundtrip results. With `--fail-on-dirty`, require a clean checkout, coverage evidence and an exact match for every ledger target. |
 | [`claim_ledger.py`](claim_ledger.py) | Generate the manuscript claim inventory across rendered body files; optional `--fail-on-literal-numbers` turns un-tokenized numeric prose into a release-gate failure. |
 | [`manuscript_evidence_audit.py`](manuscript_evidence_audit.py) | Summarize section-level evidence lanes across source manuscript fragments, rank the thinnest sections, emit non-fatal reviewer actions, write JSON / Markdown / PNG artifacts, and fail strict runs when a section lacks support lanes. |
 | [`manuscript_review_dashboard.py`](manuscript_review_dashboard.py) | Combine figure QA, evidence lanes, claim ledger, figure-manifest status, and the current review queue into one JSON / Markdown / PNG dashboard. |
@@ -102,17 +105,26 @@ uv run python tools/gnn_upstream_audit_surface.py \
     --audit-dir /tmp/cogant_gnn_upstream_audit --strict-version --strict-upstream
 ```
 
-Run the aggregate release gate from the project root. Use `--skip-tests` only
-for faster artifact iteration; it never substitutes for the full suite.
+Run the aggregate release gate from the project root after committing the
+reviewed source and the full [render receipt](../docs/manuscript-render.json).
+Keep the generated files and PDF from that render. The release check writes
+its fresh publication report under `output/reports/` to preserve the
+generation manifest. A skipped external audit or an audit of another
+checkout cannot establish publication readiness.
 
 ```bash
-uv run python tools/release_gate.py
-uv run python tools/release_gate.py --skip-tests
-uv run python tools/release_gate.py --dry-run
+uv run --project cogant python tools/release_gate.py
+uv run --project cogant python tools/release_gate.py --skip-tests
+uv run --project cogant python tools/release_gate.py --dry-run
 ```
 
-`--skip-tests` records an incomplete gate and exits nonzero; the full suite is
-required for a passing release verdict.
+A pass requires the full suite and the same clean commit and tree at both
+ends of the run. The package step collects fresh JUnit and coverage reports
+in a private directory. On success it publishes `output/reports/package_tests.xml`
+and `output/reports/package_coverage.json` and records both SHA-256 digests
+in `release_gate.json`. A missing or invalid new report fails the gate.
+Use `--skip-tests` for iteration only. It exits nonzero even if all the
+executed steps succeed.
 
 Refresh manuscript figure assets and metadata sidecars after `run_all.py` has
 produced package outputs and `cogant/evaluation/figures/generate_figures.py`

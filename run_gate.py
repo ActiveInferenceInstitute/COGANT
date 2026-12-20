@@ -30,6 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 INNER = ROOT / "cogant"
+PACKAGE_COVERAGE_MIN = 89
 GITHUB_FORMAT = os.environ.get("GITHUB_ACTIONS") == "true"
 GNN_CACHE_DIR = os.environ.get("COGANT_GNN_UV_CACHE", "/tmp/cogant-upstream-uv-cache")
 
@@ -144,9 +145,10 @@ ARMS: dict[str, Arm] = {
     ),
     "docs": Arm(
         "docs",
-        "MkDocs strict build and relative-link verification",
+        "notebook exports, strict MkDocs build and relative-link verification",
         ("dev",),
         (
+            _audit("check_notebook_exports.py"),
             Step(
                 "mkdocs build --strict",
                 ("uv", "run", "mkdocs", "build", "--strict"),
@@ -217,10 +219,13 @@ ARMS: dict[str, Arm] = {
                     "-q",
                     "-m",
                     "",
+                    "-k",
+                    "",
                     "--cov=cogant",
-                    "--cov-fail-under=89",
+                    f"--cov-fail-under={PACKAGE_COVERAGE_MIN}",
                     f"--cov-report=json:{ROOT / 'output' / 'reports' / 'package_coverage.json'}",
                 ),
+                env={"PYTEST_ADDOPTS": ""},
                 timeout=5400,
             ),
         ),
@@ -422,6 +427,8 @@ STEPS.update(
             name: _audit(script, *args)
             for name, script, args in (
                 ("roadmap-truth", "audit_roadmap_truth.py", ()),
+                ("pyi-exports", "audit_pyi_exports.py", ()),
+                ("render-receipt", "check_render_receipt.py", ("--require-pdf", "--require-generated")),
                 ("manuscript-crossrefs", "audit_manuscript_crossrefs.py", ()),
                 ("manuscript-citations", "audit_manuscript_citations.py", ()),
                 (
@@ -434,7 +441,11 @@ STEPS.update(
                 (
                     "publication-readiness",
                     "audit_publication_readiness.py",
-                    ("--strict",),
+                    (
+                        "--strict",
+                        "--json", str(ROOT / "output/reports/publication_readiness.json"),
+                        "--markdown", str(ROOT / "output/reports/publication_readiness.md"),
+                    ),
                 ),
                 ("metrics-freshness", "check_metrics_fresh.py", ("--fail-on-dirty",)),
             )
@@ -455,6 +466,7 @@ RELEASE_PLAN = (
     ("server-security", "server-security"),
     ("provenance-contract", "provenance-contract"),
     ("parser-graph-contract", "parser-graph-contract"),
+    ("notebook-exports", "docs/check_notebook_exports.py"),
     ("folder-docs", "content/audit_folder_docs.py"),
     ("stage-list", "content/audit_stage_list.py"),
     ("roadmap-truth", "roadmap-truth"),
@@ -472,6 +484,8 @@ RELEASE_PLAN = (
     ("synthetic-surfaces", "synthetic-surfaces-strict"),
     ("figure-renderers", "content/audit_figure_renderers.py"),
     ("publication-readiness", "publication-readiness"),
+    ("pyi-exports", "pyi-exports"),
+    ("render-receipt", "render-receipt"),
     ("metrics-freshness", "metrics-freshness"),
 )
 

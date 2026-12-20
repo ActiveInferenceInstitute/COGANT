@@ -21,9 +21,9 @@
 
 | Page | Description | Status |
 |------|-------------|--------|
-| [Version 0.6.x (planned)](version_060_planned.md) | Language breadth (Java, Rust) + streaming scale + type inference | Planned |
+| [Version 0.6.x plan](version_060_planned.md) | Earlier proposals for language support, streaming and type inference | Earlier plan |
 | [Version 1.0.0 (planned)](version_100_planned.md) | Stability, hardening, public API freeze, ecosystem | Planned |
-| [Known limitations](known_limitations_010.md) | What the current hardening snapshot cannot do and planned fixes | Current |
+| [Known limitations](known_limitations_010.md) | Current implementation limits and open work | Current |
 
 ### Targets and measurements
 
@@ -52,7 +52,7 @@
 
 1. [Overview](overview.md) — start here for the one-page summary and current capability status table.
 2. [Version strategy](version_strategy.md) — semver intent.
-3. [Version 0.6.x (planned)](version_060_planned.md) and [Version 1.0.0 (planned)](version_100_planned.md) — forward-looking plans.
+3. [Version 0.6.x plan](version_060_planned.md) and [Version 1.0.0 (planned)](version_100_planned.md) — earlier proposals and future goals.
 4. [Known limitations](known_limitations_010.md) and [Deprecation policy](deprecation_policy.md) — what is not yet supported and what will break.
 5. [Performance targets](performance_targets.md) and [Test coverage goals](test_coverage_goals.md) — quality bar.
 6. [Feature backlog](feature_backlog.md) and [Contingencies](contingencies.md) — unscheduled work and risk.

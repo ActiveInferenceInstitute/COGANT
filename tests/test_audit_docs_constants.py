@@ -81,3 +81,37 @@ def test_current_doc_audit_rejects_unsupported_project_paths(tmp_path: Path) -> 
     pattern = next(p for p in audit.BANNED_PATTERNS if p.name == "unsupported-project-path")
 
     assert pattern.regex.search(doc.read_text())
+
+
+def test_native_totals_and_hyphenated_counts_follow_the_ledger(tmp_path: Path) -> None:
+    audit = _load_audit_module()
+    counts = audit._roundtrip_counts_from_metrics()
+    total = counts["TOTAL"]
+    doc = tmp_path / "summary.md"
+    doc.write_text(
+        f"Native {total + 1}-target ledger. {total}/{total + 1} role-preserved rows. "
+        f"{counts['STRICT_ISOMORPHISM'] + 1} strict rows. A 25-step pipeline."
+    )
+    findings: list[str] = []
+    audit.audit_roundtrip_current_counts({doc}, findings)
+    assert len(findings) == 3
+    assert all("out-of-sync-roundtrip-current-count" in finding for finding in findings)
+
+
+def test_native_table_rejects_substitutions_even_when_aggregates_match(tmp_path: Path) -> None:
+    audit = _load_audit_module()
+    source = ROOT / "cogant/docs/evaluation/ROUNDTRIP_EVAL.md"
+    ledger = ROOT / "cogant/evaluation/dataset/roundtrip_results.jsonl"
+    report = tmp_path / source.name
+    text = source.read_text()
+    findings: list[str] = []
+    audit.audit_native_table(source, ledger, findings)
+    assert not findings
+    first = next(line for line in text.splitlines() if line.startswith("| 1 |"))
+    report.write_text(text.replace(first, first.replace("| 1 |", "| 2 |")))
+    audit.audit_native_table(report, ledger, findings)
+    assert len(findings) == 1 and "native row 1 differs" in findings[0]
+    findings.clear()
+    report.write_text(text.replace(first, ""))
+    audit.audit_native_table(report, ledger, findings)
+    assert "native target rows" in findings[0]

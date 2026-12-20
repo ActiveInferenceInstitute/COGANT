@@ -33,7 +33,7 @@ project root. Per-target roundtrip details come from
 | `CALIBRATION.md` | Confidence and rule-calibration backlog | When calibration defaults or review corpus status changes |
 | `CONSTRAINT_FIX.md` | Constraint-role recovery mechanism and current effect | When reverse synthesis behavior changes |
 | `FIRST_INFERENCE.md` | Executable Active Inference loop notes | When runtime inference behavior changes |
-| `ROUNDTRIP_EVAL.md` | Native v0.6 roundtrip evaluation results | When roundtrip results are re-measured |
+| `ROUNDTRIP_EVAL.md` | Native Python roundtrip evaluation results | When roundtrip results are re-measured |
 | `ROUNDTRIP_VALIDATION.md` | Validation contract for roundtrip claims | When validation methodology changes |
 | `ROUNDTRIP_IMPROVEMENT.md` | Current reverse-synthesis status | When role-preservation behavior changes |
 | `CROSS_LANG_ROUNDTRIP.md` | Cross-language roundtrip study | When language-pair evidence changes |
@@ -68,5 +68,5 @@ uv run --directory cogant python docs/verify_doc_links.py
 uv run python tools/audit_manuscript_numbers.py
 uv run python tools/audit_manuscript_crossrefs.py
 uv run python tools/audit_manuscript_citations.py
-uv run python tools/claim_ledger.py --manuscript-dir manuscript --output-dir /tmp/cogant_claim_ledger --fail-on-literal-numbers
+uv run python tools/claim_ledger.py --manuscript-dir docs/manuscript --output-dir /tmp/cogant_claim_ledger --fail-on-literal-numbers
 ```

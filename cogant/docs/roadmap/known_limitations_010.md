@@ -1,7 +1,7 @@
-# Known Limitations (v0.6 Snapshot)
+# Known limitations
 
-Last updated: 2026-08-02. Limitations are ordered by impact.
-See `feature_backlog.md` for the planned fix target for each item.
+See the [overview](overview.md) and the repository's `TODO.md` for current
+priorities. Proposed improvements have no guaranteed release date.
 
 ---
 
@@ -14,8 +14,17 @@ Registered parsers cover Python (CPython `ast`), JavaScript / TypeScript
 parsers for Rust and Go. Java, C/C++, Ruby, PHP, and other languages have no
 parser, though file enumeration recognizes their extensions.
 
-**Workaround:** Manually annotate cross-language boundary nodes using the YAML rule DSL.
-**Target fix:** Java parser planned (see `feature_backlog.md`).
+File discovery can also send Cython files to Python's AST parser. For
+example, PyYAML's `yaml/_yaml.pyx` contains Cython syntax and fails to
+parse even when the rest of the repository yields a graph. Check each
+file's parse errors before treating the graph as complete.
+
+The repository roundtrip verifier uses the Python-oriented
+`Session.extract_static()` path. Use the language plugin directly for the
+[JavaScript and Python comparison](../notebooks/12_cross_language.md).
+
+Manual annotations do not establish parser coverage. The [feature
+backlog](feature_backlog.md) describes proposed extensions.
 
 ---
 
@@ -23,16 +32,15 @@ parser, though file enumeration recognizes their extensions.
 
 COGANT does not execute the analyzed code. The `dynamic` stage can enrich the
 graph with runtime evidence (coverage databases, execution traces) when such data
-is supplied, and `ConfidenceTier.RUNTIME_ONLY` / `STATIC_PLUS_RUNTIME` tiers
-reflect that evidence, but no runtime data is produced by the pipeline itself.
+is supplied. Set `coverage_path` or `trace_path` on `PipelineConfig` or use a
+target with a `.coverage` file. The stage reports a skip when no data is
+available.
 
 **Impact:** Dynamic dispatch, monkey-patching, and probabilistic runtime branching are not modeled.
 OBSERVATION false negatives occur when a value is conditionally observed only at runtime.
 
-**Workaround:** Use `PipelineConfig.incremental_since` with coverage data to indirectly capture
-execution paths (changed lines = hot paths).
-
-**Target fix:** Dynamic analysis integration planned for v0.7.x.
+Supply coverage or traces collected separately. A change since a Git revision
+provides no evidence that the changed lines executed.
 
 ---
 
@@ -41,9 +49,8 @@ execution paths (changed lines = hot paths).
 `ProgramGraph` models one repo at a time. Cross-service relationships (microservices, monorepos
 with multiple packages) are invisible to the Markov blanket partition.
 
-**Workaround:** Run `cogant translate` separately per repo; merge Parquet exports for joint analysis.
-
-**Target fix:** Multi-root `ProgramGraph` + `INTER_REPO` edge kind planned for v0.7.x.
+Analyze each repository separately and retain its identity. Cross-repository
+analysis still needs explicit package boundaries and collision checks.
 
 ---
 
@@ -56,16 +63,15 @@ Flask scripts, data science notebooks) has lower rule confidence due to missing 
 
 **Workaround:** Add `from __future__ import annotations` + minimal type hints to critical paths.
 
-**Target fix:** Intra-procedural type inference engine planned for v0.6.x.
+Intra-procedural type inference remains a proposal.
 
 ---
 
 ### 5. Dulwich Edge-Density Regression Risk
 
-Recorded Dulwich-derived graphs at ~1.80 edges/node hit a performance cliff
-(~380s, 8.5 GB RAM). Wave-15 fixes reduced the documented run to ~65s and a
-206 MB generated package, so this is now a regression watch item rather than a
-current v1.0 blocker.
+Dense graphs can increase time and memory costs. Compare runs on the same
+Dulwich revision and record graph size, machine details, elapsed time and
+peak memory before drawing conclusions about a regression.
 
 **Workaround:** Use `cogant analyze --incremental <git-ref>` for unchanged-snapshot cache reuse.
 Split large monorepos by module: `cogant translate --include src/core/`.
@@ -77,7 +83,7 @@ paths for larger held-out repositories.
 
 ### 6. No IDE Integration
 
-No VSCode, JetBrains, or other IDE plugin. COGANT is CLI + Python API only.
+No bundled VS Code or JetBrains plugin is available.
 
 **Workaround:** Use `cogant visualize` to generate PNG/PDF/HTML reports for manual review.
 
@@ -90,40 +96,28 @@ No VSCode, JetBrains, or other IDE plugin. COGANT is CLI + Python API only.
 Assignment aliasing (`x = y`) creates spurious WRITES edges. This inflates node degree
 and can cause `MutatingSubsystemRule` false positives.
 
-**Target fix:** Alias analysis planned for v0.6.x.
+Alias analysis remains a proposal.
 
 ---
 
 ### 8. Sandbox Environment Constraints
 
-In restricted environments (sandboxed containers), the following may not work:
-- `uv` Python download blocked by GitHub CDN timeouts → use `python3 -m py_compile` for syntax checking
-- `.git/index.lock` immutable → use `GIT_INDEX_FILE=/tmp/alt_index` plumbing workaround
-- GitHub network access blocked → push via authenticated git credential or SSH outside sandbox
-
-These are environment constraints, not COGANT bugs.
+Restricted environments may prevent dependency downloads, Git writes or
+network access. Use a prepared offline environment for core tests. Document
+which optional checks require additional resources and which checks ran.
 
 ---
 
-### 9. `METRICS.yaml` Regeneration Pitfall
+### 9. Metrics provenance
 
-If `regenerate_metrics.py` is run from the wrong directory or without optional deps,
-`test_count_passing` can land at 0. Always verify the value is non-zero before trusting
-the generated file. Confirm live with `uv run pytest tests/ -q --cov=py/cogant` from the package root and compare the result to `evaluation/METRICS.yaml` before using manuscript-facing counts.
+Run `uv run python ../tools/regenerate_metrics.py` from `cogant/` when
+refreshing measurements. Verify the recorded source revision and run the
+metrics freshness gate before using `evaluation/METRICS.yaml` in manuscript
+claims.
 
----
+## Resolved limitations
 
-## Recently Resolved Limitations
-
-| Limitation | Fixed in | How |
-|-----------|---------|-----|
-| Single-language (Python only) | v0.4.0 | JS/TS tree-sitter parser added |
-| No round-trip | current | `cogant.reverse` + `cogant roundtrip` added |
-| Roundtrip role preservation below 1.0 | Current native ledger | Resolved for the current in-sample ledger: metrics record 25/25 role-preserved targets and 0 drift targets; strict structural isomorphism is tracked separately at 1/25, confined to `roundtrip_strict_minimal`. |
-| No incremental analysis | current | `--incremental <git-ref>` + `incremental_since` |
-| No static analysis | April 2026 hardening | `cogant.static` module: complexity, coupling, dead code, Halstead |
-| No visualization beyond HTML | April 2026 hardening | `cogant.viz`: PDF, PNG, Mermaid, SVG, 8-page report |
-| Basic export only (JSON, GraphML) | April 2026 hardening | 9 formats: JSON, GraphML, Parquet, SVG, PNG, PDF, Mermaid, DOT, JSONLINES |
-| No type system for protocols | April 2026 hardening | 14 `@runtime_checkable` Protocols, 231 .pyi stubs |
-| No network/graph analysis | April 2026 hardening | `GraphAnalyzer`: centrality, community, SCC |
-| No streaming / WebSocket API | April 2026 hardening | `WS /ws/translate` + `translate_batch()` |
+See the [changelog](../changelog.md) for shipped fixes. For roundtrip results,
+consult the native ledger and `evaluation/METRICS.yaml` at the relevant
+revision. Report role preservation separately from strict structural
+isomorphism.

@@ -2,12 +2,16 @@
 
 > **Translate software repositories into Active Inference generative models.**
 
-COGANT converts Python, JavaScript, TypeScript, Rust, and Go codebases into
-[Active Inference Institute](https://activeinference.org/) **Generalized Notation Notation (GNN)**
-state-space models — complete with A/B/C/D probabilistic matrices, Markov blanket
-partitions, and principled free-energy derivations.
+COGANT translates source repositories into [Generalized Notation
+Notation (GNN)](https://activeinference.org/) models. The native roundtrip
+evaluation covers Python fixtures. JavaScript and TypeScript have separate
+parser and integration checks. Rust and Go parsers are experimental.
 
-Current release: **v0.8.0** (2026-10-27). **Tests:** run `uv run pytest tests/ -q` from this package root for the live count (skips/xfails vary by environment). **Coverage:** the line gate lives in `pyproject.toml` (`--cov-fail-under=89`, `branch = false`, omit rules for optional/static paths); run the suite with coverage for the current percentage instead of copying a number into docs. **`evaluation/METRICS.yaml`** (regenerated from the COGANT project root via `uv run --directory cogant python ../tools/regenerate_metrics.py`) holds manuscript-facing numbers and may lag the live suite — see `mypy_strict_errors`, `ruff_violations`, and `python_source_files` there for current counts; run `MYPYPATH=py uv run mypy --package cogant` and `uv run ruff check py/cogant/` for a live read. **Round-trip reporting now separates role preservation from strict structural isomorphism** via `roundtrip_status`.
+The package declares its version and coverage policy in
+[`pyproject.toml`](pyproject.toml). See [`evaluation/METRICS.yaml`](evaluation/METRICS.yaml)
+for the measured revision, test counts, coverage, lint, type checks and codebase
+size. From this package root, run `uv run pytest tests/ -q` for live results.
+The optional dependencies installed for a run affect which tests execute.
 
 ---
 
@@ -26,11 +30,10 @@ repo/ ──[ingest]──► ProgramGraph ──[translate]──► SemanticMa
   and observation tables into A/B/C/D matrices; `cogant finite verify` checks every
   coefficient and its source identity. These models use declared complete states
   and can run through `AgentRuntime`. See [the finite-model guide](docs/api/finite_models.md).
-- **Reverse path**: `py/cogant/reverse/` synthesizes a runnable Python package from any GNN
-  bundle and is exposed through the top-level `cogant reverse` and `cogant roundtrip` CLI
-  subcommands. The v0.8.0 contract reports `STRUCTURALLY_ISOMORPHIC`, `ROLE_PRESERVED`,
-  `DRIFT`, or `FAILED`; the current native ledger is role-preserved for 24 of 24 targets at the configured threshold, with
-  no strict structural-isomorphism matches.
+- **Reverse path**: `py/cogant/reverse/` synthesizes a Python package from a supported GNN
+  bundle. The `cogant roundtrip` command distinguishes role preservation
+  from strict structural isomorphism. See the [validation contract](docs/evaluation/ROUNDTRIP_VALIDATION.md)
+  for the status rules.
 - **Incremental mode**: `cogant analyze --incremental <git-ref>` (or
   `PipelineConfig.incremental_since`) reuses the cached run when nothing changed and its outputs
   exist. The retained timing artifacts do not establish a current matched cold/warm speedup. Any source change
@@ -44,12 +47,12 @@ repo/ ──[ingest]──► ProgramGraph ──[translate]──► SemanticMa
 ## Optional third-party GNN reference implementation
 
 COGANT can validate against the Active Inference Institute
-**generalized-notation-notation** package ([GNN v5.1.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.1.0); Python import
-`gnn`) through an explicit optional integration: `uv sync --extra upstream`.
-It is not part of normal installation, routine tests, or the `all` extra because
-the upstream install is large and network/disk-intensive. The `upstream` extra
-pins the exact released commit (`cogant/pyproject.toml`, mirrored in `uv.lock`), and
-the bridge reports an unavailable upstream separately from validation failure.
+**generalized-notation-notation** package through the optional `upstream`
+extra. Run `uv sync --extra upstream` to install the revision selected by
+[the upstream pin](../.github/gnn-pin.json). The dependency declaration and
+lock record the same commit. Core installation, routine tests and the `all`
+extra omit this package. The bridge distinguishes an unavailable validator
+from a failed validation.
 That package is licensed **Apache-2.0** (from GNN 5.4.0); see [`LICENSES.md`](LICENSES.md).
 COGANT itself remains MIT. `## GNNVersionAndFlags` carries the upstream value
 `GNN v1`; COGANT's own schema identifier travels separately as
@@ -74,7 +77,7 @@ suite is not shipped in the wheel, and render/execute are framework-specific
 [`py/cogant/gnn/upstream_bridge/AGENTS.md`](py/cogant/gnn/upstream_bridge/AGENTS.md)
 for the full step catalogue and `UpstreamPipelineConfig` surface, and
 [`docs/evaluation/GNN_UPSTREAM_AUDIT_SURFACE.md`](docs/evaluation/GNN_UPSTREAM_AUDIT_SURFACE.md)
-for the recorded per-step results against the pinned release.
+for the current conformance scope and dated per-step results.
 
 ## Quick start
 
@@ -86,8 +89,8 @@ uv run cogant translate examples/control_positive/calculator \
 uv run cogant validate output/calculator/gnn_package
 ```
 
-Expected: a populated `output/calculator/` tree with `bundle.json`, `gnn_package/model.gnn.md`,
-and a validator report scoring **100.0 / 100** on the calculator fixture.
+Inspect `output/calculator/` for the bundle and generated GNN package.
+Use the validator report to check the result for that run.
 
 **Batch / all formats:** from the COGANT project root,
 [`run_all.sh`](../run_all.sh) runs `translate`, `scan`, `graph`, `export-gnn`, `render`, `viz`, and
@@ -112,10 +115,10 @@ from this package root or `./run_all.sh` from the COGANT project root.
   `ERROR_HANDLING`, `ORCHESTRATION`, and `CIRCUIT_BREAKER`. `ParameterRule` currently maps
   tunable constants to `CONTEXT`; `PARAMETER` is a program-graph node kind, not a
   `MappingKind`.
-- **GNN A/B/C/D matrices** derived from program graph edges (READS → A matrix, WRITES/MUTATES/CALLS → B matrix, CONSTRAINT → C matrix, CONFIGURATION → D matrix). AII
-  validator at **100 / 100** on all six shipped fixtures.
-- **Principled state-space semantics** — Markov blanket partition, variational free energy
-  computation, expected free energy optimization — not keyword heuristics.
+- **GNN A/B/C/D matrices** represent likelihoods, transitions,
+  preferences and initial beliefs. The [validation report](docs/evaluation/GNN_VALIDATION_REPORT.md)
+  describes structural checks. Assess the model against observed behavior
+  separately.
 - **Incremental analysis mode** — `cogant analyze --incremental <git-ref>` or
   `PipelineConfig.incremental_since` — caches unchanged complete runs; a source change
   re-analyses the full snapshot. Complements `cogant changed` git-diff helper for CI.
@@ -126,17 +129,19 @@ from this package root or `./run_all.sh` from the COGANT project root.
   non-loopback binds, timeouts, cancellation, concurrency controls, structured
   errors, and integration tests. The default bind remains loopback; this is not
   a sandbox or arbitrary-code execution boundary.
-- **Forward-reverse-forward round-trip**: invariant-ledger reporting for 12 zoo fixtures,
-  10 control-positive fixtures, and 3 real-world example fixtures (25 targets total), with
-  `role_preservation_score`, strict structural-isomorphism status, matrix preservation,
-  GNN-section preservation, generated-code compile status, and full JSON diagnostics.
-- **Cross-language roundtrip**: `examples/zoo/13_js_observer` demonstrates a JavaScript
-  observer round-trip with `role_preservation_score = 1.0`.
+- **Forward-reverse-forward round-trip** checks the Python zoo,
+  control-positive and real-world example fixtures. The
+  [native ledger](docs/evaluation/ROUNDTRIP_EVAL.md) reports per-target role
+  counts, scores and statuses. Strict structural checks also cover the graph,
+  matrices, emitted GNN sections and generated code.
+- **Cross-language roundtrip** uses a JavaScript Observer fixture to exercise
+  Python synthesis and a second forward pass. The [separate diagnostic](docs/evaluation/CROSS_LANG_ROUNDTRIP.md)
+  explains how its one-sided test differs from the symmetric native score.
 - **Rust acceleration** (optional, feature-gated: `COGANT_USE_RUST=1`): PyO3
   graph, rule, matrix-shape, GNN-format, artifact-store, and trace helpers; pure-Python
   fallback remains canonical unless the extension is installed and selected.
 - Reverse synthesis: `cogant reverse` and `cogant roundtrip` subcommands synthesize a
-  runnable Python package from any GNN bundle and verify forward-reverse-forward
+  Python package from a supported GNN bundle and verify forward-reverse-forward
   invariants.
 - **Large test suite** (unit, integration, property, golden, fuzz); run `uv run pytest tests/ -q` for counts. Coverage policy is in **`pyproject.toml`** (line gate; optional paths omitted from measurement). Type stubs (`.pyi`) and `py.typed` ship with the package.
 - `cogant doctor` — environment diagnostics with tree-sitter grammar

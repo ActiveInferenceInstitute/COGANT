@@ -17,21 +17,11 @@ arbitrary programs, or calibrated behavioral modeling.
 
 ## Current Headline Metrics
 
-| Metric | Current value |
-| --- | ---: |
-| Package version | 0.8.0 |
-| Test count | `testing.test_count_*` in the linked METRICS.yaml |
-| Coverage | `testing.coverage_percent` in METRICS.yaml |
-| mypy strict errors | 0 |
-| ruff violations | 0 |
-| Runner stages | 10 |
-| Translation rules | 22 |
-| Roundtrip targets | 24 |
-| ROLE_PRESERVED | 24 |
-| DRIFT | 0 |
-| FAILED | 0 |
-| Strict structural isomorphism | 0 |
-| Mean role-preservation score | 0.9819 |
+Use the source revision recorded in `METRICS.yaml` when quoting results.
+The `testing` section covers collection, pass and skip counts, coverage,
+typing and lint. The `pipeline` section lists the runner stages and rule
+count. The [roundtrip evaluation](ROUNDTRIP_EVAL.md) gives the native
+score distribution and per-fixture results.
 
 ## Evidence Chain
 
@@ -49,7 +39,7 @@ source repository
 
 The native ledger records per-target role counts, graph size, generated-code
 status, `role_preservation_score`, and `roundtrip_status`. `METRICS.yaml`
-aggregates that ledger into the headline numbers above.
+aggregates those measurements under `evaluation.roundtrip`.
 
 ## What The Result Means
 
@@ -66,15 +56,14 @@ It does not imply:
 - executable semantic equivalence between source and synthesized package; or
 - probability calibration against runtime behavior.
 
-Those stronger properties are tracked separately. The current strict
-structural-isomorphism count is 0/24. The current ledger does not demonstrate
-strict structural preservation.
+The [validation contract](ROUNDTRIP_VALIDATION.md) lists the additional
+checks required for strict structural preservation.
 
 ## Current Failure Modes
 
 | Failure mode | Current status | Required improvement |
 | --- | --- | --- |
-| Scaffold-introduced roles on degenerate inputs | Current ledger has 0 DRIFT rows | Keep zero-origin controls rejected by freshness checks and promote the held-out pilot into metrics/claim gates |
+| Scaffold-introduced roles on degenerate inputs | All measured fixtures meet the threshold | Keep zero-origin controls rejected by freshness checks and promote the held-out pilot into metrics/claim gates |
 | Strict graph/matrix/section deltas | No strict successes in the current native ledger | Preserve node/edge counts, edge-kind distributions, GNN sections, and matrix values on ordinary fixtures |
 | Dynamic enrichment workflow | Implemented but operator-dependent | Add a complete trace-collection tutorial and fixture |
 | Held-out generalization | Not established | Freeze an unseen repository corpus and rerun the ledger |
@@ -85,8 +74,8 @@ strict structural preservation.
 Use this wording:
 
 > COGANT maps supported Python repositories into GNN-style Active Inference
-> artifacts and meets the configured role-preservation threshold on 24 of 24 native
-> roundtrip fixtures in the current native ledger. No current fixture meets the
+> artifacts and meets the configured role-preservation threshold on each
+> fixture in the native Python ledger. No current fixture meets the
 > strict structural-isomorphism contract.
 
 Avoid wording that says or implies:
@@ -102,10 +91,10 @@ Avoid wording that says or implies:
 ```bash
 uv run --directory cogant pytest tests/ -q
 uv run --directory cogant ruff check py/cogant tests
-uv run --directory cogant mypy py/cogant
+python run_gate.py types
 uv run python tools/check_metrics_fresh.py
 uv run python tools/audit_docs_constants.py
-uv run python tools/claim_ledger.py --manuscript-dir manuscript --output-dir output/reports/claim_ledger --fail-on-literal-numbers
+uv run python tools/claim_ledger.py --manuscript-dir docs/manuscript --output-dir output/reports/claim_ledger --fail-on-literal-numbers
 uv run --directory cogant python docs/verify_doc_links.py
 uv run --directory cogant python docs/verify_manuscript_links.py
 ```
