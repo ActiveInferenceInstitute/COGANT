@@ -1,141 +1,194 @@
 from __future__ import annotations
 
-import importlib.util
 import shutil
 import sys
 from pathlib import Path
-from types import ModuleType
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
-def _write_obsolete_tree(tmp_path: Path) -> ModuleType:
+import audit_roadmap_truth as audit
+
+
+@pytest.fixture
+def tree(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Use a small, consistent board so closing a live task doesn't break these tests."""
     roadmap = tmp_path / "cogant" / "docs" / "roadmap"
     roadmap.mkdir(parents=True)
+    for page in (
+        "version_010_current.md",
+        "cogant_benchmarks.md",
+        "feature_backlog.md",
+        "overview.md",
+    ):
+        shutil.copyfile(audit.ROADMAP_DIR / page, roadmap / page)
     todo = tmp_path / "TODO.md"
-    tasks = tmp_path / "tasks.yaml"
-    (roadmap / "current_version.md").write_text(
-        "## Current validated baseline\nCurrent page only.\n",
-        encoding="utf-8",
+    board = tmp_path / "tasks.yaml"
+    monkeypatch.setattr(audit, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(audit, "ROADMAP_DIR", roadmap)
+    monkeypatch.setattr(audit, "TODO_PATH", todo)
+    monkeypatch.setattr(audit, "TASKS_PATH", board)
+    deps = sorted(audit.RELEASE_DEPS)
+    tasks = [
+        {"id": name, "status": "done", "progress": 100, "deps": []}
+        for name in deps
+        if name != "cog-p4-01"
+    ]
+    tasks.extend(
+        [
+            {
+                "id": "cog-p4-01",
+                "status": "in_progress",
+                "progress": 25,
+                "deps": ["cog-p5-03"],
+            },
+            {"id": "cog-p5-03", "status": "todo", "progress": 0, "deps": []},
+            {
+                "id": "cog-m1",
+                "status": "in_progress",
+                "progress": 20,
+                "deps": deps,
+                "milestone": True,
+            },
+        ]
     )
-    (roadmap / "cogant_benchmarks.md").write_text(
-        "## COGANT Benchmarks\nCurrent numbers come from run_manifest.json and METRICS.yaml.\n",
-        encoding="utf-8",
-    )
-    (roadmap / "feature_backlog.md").write_text(
-        "### R2. Keep roadmap version docs aligned with release history and evidence\n",
-        encoding="utf-8",
-    )
+    board.write_text(yaml.safe_dump({"tasks": tasks}), encoding="utf-8")
     todo.write_text(
-        "\n".join(
-            [
-                "## Current Sequence",
-                "1. Refactor-first maintainability tranche",
-                "2. roadmap truth audit",
-                "3. tools/manuscript_figures.py",
-                "4. viz/inspection_dashboard.py",
-            ]
-        ),
+        "- [~] **cog-p4-01 — Upstream.**\n  - Depends on: cog-p5-03.\n"
+        "- [ ] **cog-p5-03 — Supply chain.**\n  - Depends on: none.\n"
+        "- [~] **cog-m1 / cog-p5-01 — Release.**\n"
+        f"  - Depends on: {', '.join(deps)}.\n",
         encoding="utf-8",
     )
-    tasks.write_text(
-        "\n".join(
-            [
-                "- id: cog-8",
-                "  title: Roadmap truth audit + current benchmark cleanup",
-                "- id: cog-9",
-                "  title: Refactor manuscript figure and inspection dashboard modules",
-                "- id: cog-m1",
-                "  deps:",
-                "  - cog-6",
-                "  - cog-7",
-                "  - cog-8",
-                "  - cog-9",
-            ]
-        ),
-        encoding="utf-8",
+    return tmp_path
+
+
+def test_live_coordination_passes() -> None:
+    assert audit.audit() == []
+
+
+def test_completed_tasks_can_leave_the_backlog(tree: Path) -> None:
+    assert audit.audit() == []
+    _update_task("cog-p4-01", status="done", progress=100)
+    assert any("remove completed task cog-p4-01" in item for item in audit.audit())
+    _replace(
+        "TODO.md", "- [~] **cog-p4-01 — Upstream.**\n  - Depends on: cog-p5-03.\n", ""
     )
-    tools = tmp_path / "tools"
-    tools.mkdir()
-    script = tools / "audit_roadmap_truth.py"
-    shutil.copyfile(TOOLS / script.name, script)
-    spec = importlib.util.spec_from_file_location("isolated_roadmap_audit", script)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
+    assert audit.audit() == []
 
 
-def test_audit_roadmap_truth_rejects_obsolete_tranche(tmp_path: Path) -> None:
-    art = _write_obsolete_tree(tmp_path)
-
-    findings = art.audit()
-    assert any("current sequence missing 'cog-p5-01'" in item for item in findings)
-    assert any("dependency missing cog-p4-01" in item for item in findings)
-
-
-def _write_current_tree(tmp_path: Path) -> ModuleType:
-    art = _write_obsolete_tree(tmp_path)
-    for name in ("TODO.md", "tasks.yaml"):
-        shutil.copyfile(ROOT / name, tmp_path / name)
-    return art
+def _update_task(name: str, **changes: object) -> None:
+    board = yaml.safe_load(audit.TASKS_PATH.read_text(encoding="utf-8"))
+    task = next(task for task in board["tasks"] if task["id"] == name)
+    task.update(changes)
+    audit.TASKS_PATH.write_text(yaml.safe_dump(board), encoding="utf-8")
 
 
-def test_current_coordination_passes(tmp_path: Path) -> None:
-    assert _write_current_tree(tmp_path).audit() == []
+def _replace(filename: str, old: str, new: str) -> None:
+    path = audit.REPO_ROOT / filename
+    text = path.read_text(encoding="utf-8")
+    assert old in text
+    path.write_text(text.replace(old, new), encoding="utf-8")
 
 
-@pytest.mark.parametrize("marker", ["cog-p0-01", "cog-p1-01", "cog-p2-01", "cog-p3-01", "cog-p5-01"])
-def test_missing_current_marker_fails(tmp_path: Path, marker: str) -> None:
-    art = _write_current_tree(tmp_path)
-    art.TODO_PATH.write_text(art.TODO_PATH.read_text().replace(marker, "removed-task"))
-    assert f"TODO.md: current sequence missing {marker!r}" in art.audit()
+@pytest.mark.parametrize(
+    ("before", "after", "failure"),
+    [
+        ("- [~] **cog-p4-01", "See cog-p4-01", "missing active task cog-p4-01"),
+        ("[ ] **cog-p5-03", "[~] **cog-p5-03", "marker [~] disagrees with todo"),
+        (" / cog-p5-01", "", "expected alias 'cog-p5-01'"),
+        ("Depends on: none.", "Depends on: cog-p4-01.", "dependencies disagree"),
+        ("Depends on: none.", "No prerequisites.", "needs one dependency declaration"),
+        ("cog-p5-03 —", "cog-p8-99 —", "unknown task cog-p8-99"),
+        ("cog-p5-03 —", "cog-p4-01 —", "duplicate task cog-p4-01"),
+        ("[ ] **cog-p5-03", "[x] **cog-p5-03", "marker [x] disagrees with todo"),
+    ],
+)
+def test_backlog_drift(tree: Path, before: str, after: str, failure: str) -> None:
+    _replace("TODO.md", before, after)
+    assert any(failure in item for item in audit.audit())
 
 
-@pytest.mark.parametrize("blocker", ["cog-p0", "cog-p1-03", "cog-p2-03", "cog-p3-04", "cog-p4-01"])
-def test_missing_current_release_dependency_fails(tmp_path: Path, blocker: str) -> None:
-    art = _write_current_tree(tmp_path)
-    art.TASKS_PATH.write_text(
-        art.TASKS_PATH.read_text().replace(f"  - {blocker}\n", "  - removed-task\n")
-    )
-    assert f"tasks.yaml: release milestone dependency missing {blocker}" in art.audit()
+@pytest.mark.parametrize(
+    ("changes", "failure"),
+    [
+        ({"id": "cog-p4-01"}, "duplicate task cog-p4-01"),
+        ({"deps": ["cog-p4-01"]}, "dependency cycle"),
+        ({"deps": ["unknown"]}, "unknown dependency unknown"),
+        ({"deps": "cog-p4-01"}, "unique dependency ids"),
+        ({"status": "complete"}, "invalid status"),
+        ({"status": "done"}, "invalid progress"),
+        ({"progress": 100}, "invalid progress"),
+        ({"progress": False}, "invalid progress"),
+    ],
+)
+def test_board_drift(tree: Path, changes: dict[str, object], failure: str) -> None:
+    _update_task("cog-p5-03", **changes)
+    assert any(failure in item for item in audit.audit())
 
 
-def test_audit_roadmap_truth_rejects_removed_current_and_benchmark_claims(
-    tmp_path: Path,
+@pytest.mark.parametrize("text", ["", "tasks: [", "- id: cog-m1", "tasks: [null]"])
+def test_invalid_board_fails_closed(tree: Path, text: str) -> None:
+    audit.TASKS_PATH.write_text(text, encoding="utf-8")
+    assert any(item.startswith("tasks.yaml:") for item in audit.audit())
+
+
+@pytest.mark.parametrize(
+    "blocker", ["cog-p0", "cog-p1-03", "cog-p2-03", "cog-p3-04", "cog-p4-01"]
+)
+def test_release_dependencies_required_even_if_completed(
+    tree: Path, blocker: str
 ) -> None:
-    art = _write_current_tree(tmp_path)
-    (art.ROADMAP_DIR / "version_010_current.md").write_text(
+    _update_task("cog-m1", deps=sorted(audit.RELEASE_DEPS - {blocker}))
+    assert (
+        f"tasks.yaml: release milestone dependency missing {blocker}" in audit.audit()
+    )
+
+
+def test_release_cannot_close_with_open_dependencies(tree: Path) -> None:
+    _update_task("cog-m1", status="done", progress=100)
+    assert (
+        "tasks.yaml: completed release has unresolved dependency cog-p4-01"
+        in audit.audit()
+    )
+
+
+def test_empty_backlog_fails_closed(tree: Path) -> None:
+    audit.TODO_PATH.write_text("", encoding="utf-8")
+    assert "TODO.md: missing or empty execution backlog" in audit.audit()
+
+
+def test_missing_overview_fails_closed(tree: Path) -> None:
+    (audit.ROADMAP_DIR / "overview.md").unlink()
+    assert any("overview.md: missing" in item for item in audit.audit())
+
+
+def test_unsupported_claims(tree: Path) -> None:
+    (audit.ROADMAP_DIR / "version_010_current.md").write_text(
         "## Version 0" + ".1.0 (current)\n",
         encoding="utf-8",
     )
-    (art.ROADMAP_DIR / "cogant_benchmarks.md").write_text(
-        "Stage latency for the nine pipeline stages. All three achieve **100% GNN validation score** and emit **111 files**.\n",
+    (audit.ROADMAP_DIR / "cogant_benchmarks.md").write_text(
+        "Stage latency for the nine pipeline stages. All three achieve "
+        "**100% GNN validation score** and emit **111 files**.\n",
         encoding="utf-8",
     )
-
-    findings = art.audit()
-
-    assert any("current version" in finding for finding in findings)
-    assert any("nine-stage" in finding for finding in findings)
-    assert any("perfect validation" in finding for finding in findings)
-    assert any("artifact counts" in finding for finding in findings)
-
-
-def test_audit_roadmap_truth_rejects_todo_task_drift(tmp_path: Path) -> None:
-    art = _write_current_tree(tmp_path)
-    art.TODO_PATH.write_text("## Current Sequence\n1. Feature-first expansion\n", encoding="utf-8")
-    art.TASKS_PATH.write_text(
-        "- id: cog-m1\n  deps:\n  - cog-5\n",
+    (audit.ROADMAP_DIR / "overview.md").write_text(
+        "**Current release:** v0.6 hardening snapshot. 100/100 (all fixtures).\n",
         encoding="utf-8",
     )
-
-    findings = art.audit()
-
-    assert any("TODO.md" in finding for finding in findings)
-    assert any("tasks.yaml" in finding for finding in findings)
+    findings = audit.audit()
+    for phrase in (
+        "current version",
+        "nine-stage",
+        "perfect validation",
+        "artifact counts",
+        "earlier 0.6",
+        "measured validation",
+    ):
+        assert any(phrase in item for item in findings)

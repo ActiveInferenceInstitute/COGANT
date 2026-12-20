@@ -1,13 +1,14 @@
 # Feature Backlog
 
-Last updated: 2026-06-13 (refactor-first tranche). Items are grouped by status and priority.
-The authoritative source for what is **shipped** is `CHANGELOG.md` and `evaluation/METRICS.yaml`.
+This page collects proposals from the June 2026 review. See the
+[overview](overview.md) for current capabilities, the [changelog](../changelog.md)
+for shipped changes and the repository's `TODO.md` for active priorities.
 
 ---
 
 ## Implemented Capabilities
 
-These items are implemented and tested in the current tree.
+The table records capabilities from earlier reviews. For test results at a specific revision, consult `evaluation/METRICS.yaml` and the corresponding run manifests.
 
 | Item | Shipped in | Notes |
 |------|-----------|-------|
@@ -15,8 +16,8 @@ These items are implemented and tested in the current tree.
 | Rust PyO3 `connected_components` FFI; `COGANT_USE_RUST=1` gate | v0.4.0 | Pure-Python fallback default |
 | Incremental analysis: `--incremental <git-ref>` / `PipelineConfig.incremental_since` | current | Unchanged complete-run reuse; source changes re-analyse the full snapshot (per-file patching is future work) |
 | Multi-episode Bayesian learning: `run_multi_episode`, `update_D_from_posterior`, `update_A_from_counts` | current | |
-| Production FastAPI server with `/health` + `/translate`; Dockerfile + docker-compose | current | EXPOSE 8080 |
-| Roundtrip role-preservation benchmark | v0.7.0 | Current native ledger records 24/24 ROLE_PRESERVED, 0/24 DRIFT, 0 non-native rows, and 0/24 strict structural-isomorphism rows |
+| Packaged FastAPI demo server with `/health` + `/translate`; Dockerfile + docker-compose | current | Loopback by default. Process isolation is still open. |
+| Roundtrip role-preservation benchmark | v0.7.0 | See the native ledger for role preservation and strict structural isomorphism at the measured revision. |
 | Parquet export (`cogant.export.parquet`) | wave-21 | PyArrow optional dep |
 | Static analysis module: `ComplexityAnalyzer`, `CouplingAnalyzer`, `DeadCodeDetector`, `MetricsAnalyzer` | wave-21 | Halstead, Martin metrics |
 | Network/graph analysis: `GraphAnalyzer` with centrality, community detection, Tarjan SCC | wave-21 | Louvain + component fallback |
@@ -37,7 +38,7 @@ These items are implemented and tested in the current tree.
 
 ---
 
-## Backlog — High Priority (next minor: v0.6.x)
+## Backlog — High Priority
 
 ### 1. Java parser (tree-sitter)
 **Effort:** L | **Complexity:** medium | **Value:** high
@@ -48,7 +49,7 @@ Full tree-sitter Java parser with type-inference integration. Priority because J
 
 ### 2. Rust parser (tree-sitter)
 **Effort:** M | **Complexity:** medium | **Value:** high
-Given the existing Rust workspace, a Rust parser is natural. Ownership/borrowing semantics map cleanly onto Active Inference precision weighting.
+An experimental structural parser already handles some Rust syntax. These proposals would extend its coverage and require fixtures for each mapping.
 - [ ] `parsers/rust_parser.py` (tree-sitter-rust grammar)
 - [ ] Ownership annotations → CONSTRAINT mappings
 - [ ] Trait implementations → OBSERVATION/ACTION role heuristics
@@ -63,12 +64,11 @@ Current Parquet/JSONLINES/GraphML exporters build full in-memory structures. Str
 
 ### 4. Dynamic analysis integration {#4}
 **Effort:** XL | **Complexity:** high | **Value:** very high
-Static analysis alone misses runtime dispatch, monkey-patching, and probabilistic branching. Combining static + runtime traces dramatically improves confidence scores.
-- [ ] Coverage-trace ingestion (`cogant.dynamic.trace_loader`)
+The dynamic stage accepts coverage and trace files through `PipelineConfig.coverage_path` and `PipelineConfig.trace_path`. Measure any improvement in confidence against labeled runtime behavior.
 - [ ] Call-sequence-based rule refinement (observed transitions update A matrix)
 - [ ] `ConfidenceTier.STATIC_PLUS_RUNTIME` promotion path from runtime traces
-- [ ] `PipelineConfig.trace_paths: list[Path]` for trace injection
-- [ ] Integration with Python coverage (`coverage.py`) and profiling (`cProfile`)
+- [ ] Evaluate support for multiple trace files
+- [ ] Evaluate profiling input from `cProfile`
 
 ### 5. Type inference engine (intra-procedural)
 **Effort:** L | **Complexity:** medium | **Value:** high
@@ -95,7 +95,7 @@ Assignment aliasing (`x = y`) creates false WRITES edges. Alias tracking would r
 
 ---
 
-## Backlog — Medium Priority (v0.7.x–v0.8.x)
+## Backlog — Medium Priority
 
 ### 8. VSCode extension
 **Effort:** L | **Complexity:** medium | **Value:** high (developer experience)
@@ -154,7 +154,7 @@ API, server models, generated bundles, and manuscript-facing examples.
 
 ---
 
-## Backlog — Lower Priority (v0.9.x / post-1.0)
+## Backlog — Lower Priority
 
 ### 15. Distributed / parallel file processing
 **Effort:** XL | **Complexity:** very high | **Value:** medium
