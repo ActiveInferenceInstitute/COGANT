@@ -5,6 +5,8 @@
 
 The primary export targets are the **Generalized Notation Notation (GNN)** canonical Markdown (`model.gnn.md`) and the equivalent companion JSON files described in `../cogant/docs/export/README.md`. Optional interop targets (GraphML, Parquet) support analysis in Gephi/yEd and DuckDB, and optional tensor views for PyTorch Geometric [@fey2019pyg], DGL [@wang2019dgl], or HDF5 [@hdfgroup2026hdf5spec] can be selected when downstream graph neural network training pipelines need to consume the program graph as a relational tensor. Ensure the Python environment includes optional dependencies for these tensor exports when those code paths are used.
 
+For a graph export, inspect `exports_manifest.json` to identify the files produced by that run. The CLI returns a nonzero exit status if a requested format fails or is unsupported. On systems without Graphviz, the visualization extra can render SVG and PNG from the program graph. Request DOT separately to inspect the graph description. A failed render preserves the previous image, so its presence alone does not establish success.
+
 ## Python AST parser capabilities
 
 The v{{VERSION}} front end relies on `cogant.static.parser.PythonASTParser`, which processes Python source through the standard-library `ast` module at the CPython version available in the runtime (3.12+ required, consistent with the `requires-python = ">=3.12"` declared in `../cogant/pyproject.toml`). The parser extracts the following construct categories:
@@ -38,11 +40,11 @@ Processing advances through six intermediate representations, each adding semant
 
 Stages 4 and 5 are **partial** for many repositories: the state-space compiler requires either execution traces or sufficient static structure (for example annotated state machines) to produce meaningful output. Where dynamic evidence is available, COGANT's ingestion pipeline follows the established pattern of attaching runtime observations (coverage, call frequencies, traces) to static program elements --- dynamic instrumentation frameworks such as Pin [@luk2005pin] and invariant detectors such as Daikon [@ernst2007daikon] established this general approach of augmenting static program structure with execution-time evidence. The pipeline tolerates missing stages gracefully; the Validation IR records which stages completed and which were skipped.
 
-The parser/export claims in this subsection are covered by package tests rather
-than by the stage table alone:
+Run these checks from the repository root to verify parsing and exports.
 
 ```bash
 uv run --directory cogant pytest --no-cov \
+  tests/unit/test_analysis_graph_exports.py \
   tests/unit/test_export_formats.py tests/unit/test_export_bundle_contract.py \
   tests/unit/test_static_types_calls_gnn_json_export_type_targeted.py \
   tests/integration/test_export_pipeline.py -q

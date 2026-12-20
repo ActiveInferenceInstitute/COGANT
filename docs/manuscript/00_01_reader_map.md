@@ -156,10 +156,17 @@
 \end{center}
 \vfill
 {\Large\bfseries Why both comparisons matter\par}\vspace{4mm}
-{\large Across {{TOTAL_TARGETS}} native targets, the mean role preservation score is {{MEAN_ROLE_PRESERVATION_SCORE}}. A preserved role can still belong to a different graph. To assess behavior, run the original and reconstructed programs on matched inputs and compare their outputs. Test coverage alone cannot establish equivalence.\par}
+{\large Across {{TOTAL_TARGETS}} native targets, the mean role preservation score is {{MEAN_ROLE_PRESERVATION_SCORE}}. A preserved role can still belong to a different graph. To assess behavior, run the original and reconstructed programs on matched inputs and compare their outputs. Test coverage does not establish behavioral equivalence.\par}
 \vfill
 \hrule\vspace{4mm}
-\textbf{Evidence}\quad Native roundtrip records and the measured Python suite
+\small
+```
+
+**Records** `cogant/evaluation/dataset/roundtrip_results.jsonl`
+
+**Check** From `cogant/`, run `uv run python ../tools/check_metrics_fresh.py`.
+
+```{=latex}
 \par
 \endgroup
 \clearpage
