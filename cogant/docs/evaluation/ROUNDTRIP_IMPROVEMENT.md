@@ -9,6 +9,26 @@ shipped Python fixture. Read the strict column alongside the
 [validation contract](ROUNDTRIP_VALIDATION.md). A role count alone cannot
 show which method updates a state or which function calls another.
 
+## Why the earlier runtime missed every strict target
+
+In a replay of `7e2ff012`, all 24 runtime graphs changed node or edge
+totals and the distribution of edge types. On `calculator` the runtime
+expanded 12 nodes and 27 edges to 65 and 173. The minimal
+`01_simple_state` kept five nodes but lost two of nine edges. The matrix
+check also failed on 23 targets. Satisfying the role threshold could
+never compensate for these graph changes.
+
+The paired ledgers use one version of the forward extractor. Older
+checkouts could break semantic conflicts by path-dependent identifiers.
+The revised ordering uses the rule and qualified symbols while keeping
+the priority and confidence comparison. In the recorded replay, the
+selected inheritance mapping in `flask_app` changed from `NotFoundError`
+to `AuthorizationError`. In `requests_lib`, the `MockAdapter` mapping
+dropped out and the hidden-state count fell from eight to seven. These
+changes affect the input to the comparison. A strict result tests
+agreement between the two current passes. It cannot establish that
+historic mapping choices or historical numerical values were preserved.
+
 ## Current Reverse-Synthesis Mechanism
 
 A runtime package and a structural projection answer different questions.

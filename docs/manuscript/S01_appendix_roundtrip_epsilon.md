@@ -71,9 +71,8 @@ no function bodies, role decisions or scores.
 Both modes synthesize a Python projection and extract its graph and model
 afresh. The verifier compares raw roles without a semantic-target filter.
 The separately generated runtime package must also compile. Unsupported
-inputs retain the runtime synthesis path. The
-[per-target results](../../cogant/docs/evaluation/ROUNDTRIP_EVAL.md)
-distinguish the modes. In each, an action-only fixture preserves its
+inputs retain the runtime synthesis path. The per-target results in
+`ROUNDTRIP_EVAL.md` distinguish the modes. In each, an action-only fixture preserves its
 roles but lacks observed matrices and therefore misses the strict tier.
 
 **Paired comparison.** With `--runtime-only` the verifier skips the
