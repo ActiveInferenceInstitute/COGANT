@@ -17,6 +17,7 @@ recorded as skipped and is never reported as a pass.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shlex
@@ -24,8 +25,9 @@ import subprocess
 import sys
 import tempfile
 import time
+import xml.etree.ElementTree as ET
 from collections.abc import Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -37,7 +39,7 @@ REPORT_PATH = ROOT / "output" / "reports" / "release_gate.json"
 # Direct script execution must import the same anchored command owner, not the
 # compatibility shell's environment or a caller's unrelated run_gate module.
 sys.path.insert(0, str(ROOT))
-from run_gate import Step, build_release_steps
+from run_gate import PACKAGE_COVERAGE_MIN, Step, build_release_steps
 
 
 @dataclass
@@ -48,6 +50,7 @@ class GateResult:
     duration_seconds: float
     command: list[str]
     output_tail: str
+    evidence: dict | None = None
 
 
 def _run_step(name: str, step: Step) -> GateResult:
@@ -94,6 +97,63 @@ def _run_step(name: str, step: Step) -> GateResult:
         )
 
 
+def _package_evidence(coverage: Path, junit: Path) -> dict:
+    """Read only files produced by this invocation, even after an earlier pass."""
+    data = coverage.read_bytes()
+    report = json.loads(data)
+    totals = report["totals"]
+    percent = totals["percent_covered"]
+    if (
+        type(percent) not in (int, float)
+        or not PACKAGE_COVERAGE_MIN <= percent <= 100
+        or type(totals["num_statements"]) is not int
+        or totals["num_statements"] <= 0
+        or not isinstance(report["files"], dict)
+        or not report["files"]
+    ):
+        raise ValueError("missing or insufficient package coverage")
+    receipt = junit.read_bytes()
+    cases = ET.fromstring(receipt).findall(".//testcase")
+    skipped = sum(case.find("skipped") is not None for case in cases)
+    if len(cases) <= skipped or any(
+        case.find("failure") is not None or case.find("error") is not None
+        for case in cases
+    ):
+        raise ValueError("package test receipt contains failures or no passing tests")
+    return {
+        "coverage_sha256": hashlib.sha256(data).hexdigest(),
+        "junit_sha256": hashlib.sha256(receipt).hexdigest(),
+        "percent_covered": percent,
+        "passed": len(cases) - skipped,
+        "skipped": skipped,
+    }
+
+
+def _run_package_tests(step: Step) -> GateResult:
+    # A prior coverage report must never stand in for a missing new one.
+    prefix = "--cov-report=json:"
+    (option,) = (arg for arg in step.argv if arg.startswith(prefix))
+    destination = Path(option.removeprefix(prefix))
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as workspace:
+        coverage = Path(workspace) / "coverage.json"
+        junit = Path(workspace) / "tests.xml"
+        argv = tuple(
+            f"{prefix}{coverage}" if arg == option else arg for arg in step.argv
+        ) + (f"--junitxml={junit}",)
+        result = _run_step("package-tests", replace(step, argv=argv))
+        if result.status != "passed":
+            return result
+        try:
+            result.evidence = _package_evidence(coverage, junit)
+            junit.replace(destination.with_name("package_tests.xml"))
+            coverage.replace(destination)
+        except (OSError, ValueError, TypeError, KeyError, ET.ParseError) as exc:
+            result.status = "failed"
+            result.output_tail += f"\nInvalid package test evidence: {exc}"
+        return result
+
+
 def run_gate(
     *, include_tests: bool = True, dry_run: bool = False
 ) -> tuple[list[GateResult], bool]:
@@ -110,7 +170,11 @@ def run_gate(
                 GateResult(name, "skipped", None, 0.0, list(step.argv), "dry-run")
             )
             continue
-        result = _run_step(name, step)
+        result = (
+            _run_package_tests(step)
+            if name == "package-tests"
+            else _run_step(name, step)
+        )
         results.append(result)
         print(f"[gate] {name}: {result.status} ({result.duration_seconds:.1f}s)")
         if result.status != "passed":

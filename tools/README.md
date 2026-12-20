@@ -119,8 +119,12 @@ uv run --project cogant python tools/release_gate.py --dry-run
 ```
 
 A pass requires the full suite and the same clean commit and tree at both
-ends of the run. Use `--skip-tests` for iteration only. It exits nonzero
-even if all the executed steps succeed.
+ends of the run. The package step collects fresh JUnit and coverage reports
+in a private directory. On success it publishes `output/reports/package_tests.xml`
+and `output/reports/package_coverage.json` and records both SHA-256 digests
+in `release_gate.json`. A missing or invalid new report fails the gate.
+Use `--skip-tests` for iteration only. It exits nonzero even if all the
+executed steps succeed.
 
 Refresh manuscript figure assets and metadata sidecars after `run_all.py` has
 produced package outputs and `cogant/evaluation/figures/generate_figures.py`

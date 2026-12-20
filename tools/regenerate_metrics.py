@@ -12,8 +12,8 @@ or equivalently::
     uv run python projects/working/cogant/tools/regenerate_metrics.py  # parent template root
 
 The script probes the live repository at call time: it runs pytest,
-mypy, and ruff against ``cogant/py/cogant/``; reads ``coverage.json``
-(if present); walks the AST of every source file; and parses the
+mypy, and ruff against ``cogant/py/cogant/``; verifies fresh coverage
+and JUnit reports; walks the AST of every source file; and parses the
 roundtrip-evaluation JSONL. All of that is then written to
 ``cogant/evaluation/METRICS.yaml`` with an auto-generated header.
 
@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -75,6 +76,7 @@ def _run(cmd: str, cwd: Path | None = None, timeout: int = 180) -> tuple[int, st
             shell=True,
             check=False,
             cwd=cwd or REPO_ROOT,
+            env={**os.environ, "PYTEST_ADDOPTS": ""},
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -94,20 +96,21 @@ def _count_files(directory: Path, pattern: str) -> int:
     return len(list(directory.rglob(pattern)))
 
 
-def _ensure_trailing_newline(path: Path) -> None:
-    """Normalize a generated text artifact to end with a newline.
-
-    ``pytest-cov`` writes ``coverage.json`` without a trailing newline, which
-    the repository's ``end-of-file-fixer`` pre-commit hook rejects — committing
-    the raw report is what turns CI red right after a regeneration. Keep the
-    probe's own output hook-clean instead of relying on a manual fix-up.
-    """
+def _publish_coverage(path: Path, contents: bytes) -> None:
+    """Atomically publish the validated bytes with exactly one final newline."""
+    temporary = None
     try:
-        text = path.read_text(encoding="utf-8")
-    except OSError:
-        return
-    if text and not text.endswith("\n"):
-        path.write_text(text + "\n", encoding="utf-8")
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".coverage-", delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(contents.rstrip(b"\r\n") + b"\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    except OSError as exc:
+        raise MetricsProbeError(f"Cannot publish coverage report: {path}: {exc}") from exc
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 # ---------------------------------------------------------------------------
@@ -203,7 +206,7 @@ def get_test_count_total() -> int:
     """Run pytest --collect-only and parse 'N selected'."""
     try:
         _, out = _run(
-            "uv run pytest tests/ --collect-only -q --no-cov 2>&1",
+            "uv run pytest tests/ -k '' -m '' --collect-only -q --no-cov 2>&1",
             cwd=COGANT_DIR,
             timeout=120,
         )
@@ -233,9 +236,15 @@ def _test_total_from_report(path: Path, counts: dict[str, int]) -> int:
         report = ET.parse(path).getroot()
     except (OSError, ET.ParseError) as exc:
         raise MetricsProbeError(f"Invalid pytest receipt: {path}: {exc}") from exc
-    total = len(list(report.iter("testcase")))
+    cases = list(report.iter("testcase"))
+    total = len(cases)
     if total <= 0 or total != sum(counts.values()):
         raise MetricsProbeError(f"JUnit total {total} disagrees with pytest summary {counts}")
+    if any(case.find("failure") is not None or case.find("error") is not None for case in cases):
+        raise MetricsProbeError(f"JUnit contains failed tests or errors: {path}")
+    skipped = sum(case.find("skipped") is not None for case in cases)
+    if skipped != counts.get("skipped", 0) + counts.get("xfailed", 0):
+        raise MetricsProbeError(f"JUnit skipped count {skipped} disagrees with pytest summary {counts}")
     return total
 
 
@@ -254,15 +263,17 @@ def get_test_results_and_coverage() -> tuple[dict[str, int], float, float, int]:
         ``coverage.json``, and ``suite_runtime_s`` is the wall-clock seconds
         parsed from pytest's terminal summary line (0.0 on parse failure).
     """
-    coverage_json = COGANT_DIR / "coverage.json"
-    report_path = Path(tempfile.mkdtemp(prefix="cogant-metrics-")) / "tests.xml"
+    receipt_dir = Path(tempfile.mkdtemp(prefix="cogant-metrics-"))
+    coverage_json = receipt_dir / "coverage.json"
+    report_path = receipt_dir / "tests.xml"
 
     test_result = {"passing": 0, "failing": 0, "skipped": 0, "xfailed": 0, "xpassed": 0}
     suite_runtime_s: float = 0.0
     try:
         _, out = _run(
-            "uv run pytest tests/ -q --tb=short -p no:warnings --no-header "
-            "--cov=py/cogant --cov-report=json:coverage.json "
+            # Caller selections, --last-failed and --no-cov must not narrow this measurement.
+            "uv run pytest tests/ -k '' -m '' -q --tb=short -p no:warnings --no-header "
+            f"--cov=py/cogant --cov-report=json:{shlex.quote(str(coverage_json))} "
             f"--junitxml={shlex.quote(str(report_path))} 2>&1",
             cwd=COGANT_DIR,
             # The full ~9.7k-test suite takes ~57 min single-process (no
@@ -309,16 +320,21 @@ def get_test_results_and_coverage() -> tuple[dict[str, int], float, float, int]:
 
     if test_result["passing"] <= 0 or suite_runtime_s <= 0:
         raise MetricsProbeError(f"Could not parse successful pytest summary:\n{out}")
-    _ensure_trailing_newline(coverage_json)
+    if re.search(r"\b[1-9]\d* deselected\b", out):
+        raise MetricsProbeError("pytest deselected tests during a full metrics run")
+    total = _test_total_from_report(report_path, test_result)
     try:
-        data = json.loads(coverage_json.read_text())
-        coverage_pct = round(float(data["totals"]["percent_covered"]), 2)
+        contents = coverage_json.read_bytes()
+        data = json.loads(contents.decode("utf-8"))
+        percentage = data["totals"]["percent_covered"]
+        if type(percentage) not in (int, float) or not 0 < percentage <= 100:
+            raise ValueError("expected a finite coverage percentage in (0, 100]")
+        if not isinstance(data.get("files"), dict) or not data["files"]:
+            raise ValueError("missing coverage measurements for package files")
+        coverage_pct = round(percentage, 2)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise MetricsProbeError(f"Invalid coverage report: {coverage_json}: {exc}") from exc
-    if not 0 < coverage_pct <= 100:
-        raise MetricsProbeError(f"Invalid coverage percentage: {coverage_pct}")
-
-    total = _test_total_from_report(report_path, test_result)
+    _publish_coverage(COGANT_DIR / "coverage.json", contents)
     print(f"  pytest receipt: {report_path}", file=sys.stderr)
     print(f"  tests: {test_result}; total={total}; coverage={coverage_pct}%", file=sys.stderr)
     return test_result, coverage_pct, suite_runtime_s, total
