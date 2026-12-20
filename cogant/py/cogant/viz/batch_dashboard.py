@@ -408,10 +408,18 @@ def _count_gnn_package_files(run_dir: Path) -> int:
 
 
 def _presence_flags(run_dir: Path) -> dict[str, bool]:
+    updated = (run_dir / "review/site/inspection_dashboard.html").is_file()
+    abstract = any(
+        (run_dir / "review/figures" / f"graphical_abstract.{ext}").is_file()
+        for ext in ("png", "svg")
+    )
     return {
         "data": (run_dir / "data").is_dir(),
         "site": (run_dir / "site").is_dir(),
-        "inspection_dashboard": (run_dir / "site" / "inspection_dashboard.html").is_file(),
+        "review_dashboard": updated,
+        "review_abstract": abstract,
+        "inspection_dashboard": updated
+        or (run_dir / "site" / "inspection_dashboard.html").is_file(),
         "gnn_package": (run_dir / "gnn_package").is_dir(),
         "roundtrip": (run_dir / "roundtrip").is_dir(),
         "roundtrip_metrics": (run_dir / "roundtrip" / "metrics.json").is_file(),
@@ -419,7 +427,8 @@ def _presence_flags(run_dir: Path) -> dict[str, bool]:
         "exports": (run_dir / "exports").is_dir(),
         "diagrams": (run_dir / "diagrams").is_dir(),
         "figures": (run_dir / "figures").is_dir(),
-        "graphical_abstract": (
+        "graphical_abstract": abstract
+        or (
             (run_dir / "figures" / "graphical_abstract.png").is_file()
             or (run_dir / "figures" / "graphical_abstract.svg").is_file()
         ),
@@ -1024,9 +1033,13 @@ class BatchDashboardGenerator:
                 sub.append("`gnn_package/`")
             if m.presence.get("site"):
                 sub.append("`site/`")
-            if m.presence.get("inspection_dashboard"):
+            if m.presence.get("review_dashboard"):
+                sub.append("`review/site/inspection_dashboard.html`")
+            elif m.presence.get("inspection_dashboard"):
                 sub.append("`site/inspection_dashboard.html`")
-            if m.presence.get("graphical_abstract"):
+            if m.presence.get("review_abstract"):
+                sub.append("`review/figures/graphical_abstract.*`")
+            elif m.presence.get("graphical_abstract"):
                 sub.append("`figures/graphical_abstract.*`")
             if m.presence.get("roundtrip"):
                 sub.append("`roundtrip/`")

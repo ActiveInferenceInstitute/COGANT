@@ -33,12 +33,13 @@ from __future__ import annotations
 
 import ast
 import json
+import keyword
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 from textwrap import dedent
 
-from cogant.reverse.matrices import render_matrices_module
+from cogant.reverse.matrices import _validate_matrix_semantics, render_matrices_module
 from cogant.reverse.parser import ReverseGNNModel
 from cogant.reverse.planner import NodePlan, PackagePlan
 
@@ -65,7 +66,7 @@ def supports_stable_minimal_profile(plan: PackagePlan, model: ReverseGNNModel) -
         and target.get("ACTION") == 2
         and len(plan.state_vars) == 1
         and len(plan.obs_functions) == 1
-        and len(plan.action_methods) >= 1
+        and len(plan.action_methods) == 2
         and not plan.policy_functions
         and not plan.constraint_checks
         and not plan.scaffold_policy_functions
@@ -76,7 +77,7 @@ def supports_stable_minimal_profile(plan: PackagePlan, model: ReverseGNNModel) -
         and model.n_actions == 2
         and bool(model.A)
         and bool(model.B)
-        and bool(model.C)
+        and model.C == [0.0]  # a getter cannot encode a preference
         and bool(model.D)
     )
 
@@ -99,7 +100,69 @@ def synthesize_stable_minimal_package(
     if not supports_stable_minimal_profile(plan, model):
         raise ValueError("stable minimal profile requested for a non-minimal plan")
 
-    return synthesize_package(plan, model, output_dir)
+    # The full runtime's helpers introduce graph nodes even if their roles
+    # are excluded by the semantic manifest. Emit just the planned definitions
+    # here and let the second forward pass classify every one independently.
+    _validate_matrix_semantics(model)
+    targets = _semantic_role_targets(plan)
+    carrier = targets["HIDDEN_STATE"][0]
+    observe = targets["OBSERVATION"][0]
+    update = targets["ACTION"][0]  # construction supplies the other action
+    factor = plan.state_vars[0]
+    if not observe.isidentifier() or not update.isidentifier():
+        raise ValueError("minimal profile requires valid function names")
+    if factor.python_type not in {"int", "bool", "float"}:
+        raise ValueError("minimal profile requires a scalar state")
+    initial = ast.literal_eval(factor.initial_value)
+    source = dedent(
+        f"""
+        class {carrier}:
+            def __init__(self) -> None:
+                self.value = {initial!r}
+
+
+        def {observe}(state: {carrier}) -> {factor.python_type}:
+            return state.value
+
+
+        def {update}(state: {carrier}, value: {factor.python_type}) -> {carrier}:
+            state.value = value
+            return state
+        """
+    ).lstrip()
+    return _write_minimal_module(output_dir, plan.package_name, source)
+
+
+def _write_minimal_module(output_dir: str | Path, name: str, source: str) -> Path:
+    """Keep the second forward pass isolated from stale code and role filters."""
+    if not name.isidentifier() or keyword.iskeyword(name):
+        raise ValueError("invalid minimal package name")
+    root = Path(output_dir).expanduser()
+    package = root / name
+    if root.is_symlink() or package.is_symlink():
+        raise ValueError("minimal output cannot use a directory link")
+    package = package.resolve()
+    package.mkdir(parents=True, exist_ok=True)
+    module = package / "model.py"
+    data = source.encode("utf-8")
+    for entry in package.iterdir():
+        if entry.is_symlink():
+            raise ValueError(f"minimal output cannot use a link: {entry.name}")
+        if entry.name == SEMANTIC_TARGETS_MANIFEST:
+            raise ValueError("minimal profile cannot reuse a package with a semantic manifest")
+        if entry.name == "__pycache__" and entry.is_dir():
+            if all(
+                not p.is_symlink() and p.is_file() and p.match("model.*.pyc")
+                for p in entry.iterdir()
+            ):
+                continue
+        if entry == module and entry.is_file() and entry.read_bytes() == data:
+            continue
+        raise ValueError(f"minimal output conflicts with existing entry: {entry.name}")
+    if not module.exists():
+        with module.open("xb") as stream:
+            stream.write(data)
+    return package
 
 
 # ---------------------------------------------------------------------------

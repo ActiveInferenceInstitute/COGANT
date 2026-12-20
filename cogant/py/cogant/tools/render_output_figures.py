@@ -7,6 +7,7 @@ import logging
 import sys
 from pathlib import Path
 
+from cogant.viz._review import review_root
 from cogant.viz.png import (
     find_graph_dot,
     render_all_mermaid_in_run,
@@ -50,7 +51,7 @@ def _process_run_dir(run_dir: Path) -> int:
     pg = run_dir / "data" / "program_graph.json"
     if not pg.exists():
         pg = run_dir / "program_graph.json"
-    figures = run_dir / "figures"
+    figures = review_root(run_dir) / "figures"
     figures.mkdir(parents=True, exist_ok=True)
     n = 0
     if pg.exists():

@@ -4,6 +4,7 @@ import logging
 from pathlib import Path
 from typing import Any, TypedDict
 
+from cogant.viz._review import review_root
 from cogant.viz.png.config import DEFAULT_CONFIG, RenderConfig
 from cogant.viz.png.discovery import (
     discover_layout_json,
@@ -65,6 +66,7 @@ def render_all_pngs(
     cfg: RenderConfig | None = None,
     failures: list[str] | None = None,
     strict_real_matrices: bool = True,
+    for_export: bool = False,
 ) -> dict[str, list[Path]]:
     """Render review artifacts for every visualization artifact under ``run_dir``.
 
@@ -81,6 +83,10 @@ def render_all_pngs(
     ``gnn_package/``, ``gnn_pipeline/``, ``statespace/``, ``process/``
     subdirectories).
 
+    A saved bundle reserves the original output tree. Later renders write to
+    ``review/`` and read from the original inputs. Only the translation export
+    stage sets ``for_export=True`` to produce a new receipt, including on reruns.
+
     Set ``layout_output=True`` for organized exports under ``data/``, or
     ``False`` for flat exports. Explicit selection excludes the opposite layout
     when discovering inputs. Supplied graph paths and model objects take
@@ -95,6 +101,21 @@ def render_all_pngs(
     exported ``model.gnn.json`` matrix block, not shape proxies.
     """
     run_dir = Path(run_dir)
+    destination = run_dir if for_export else review_root(run_dir)
+    mirror = {"output_dir": destination} if for_export or destination != run_dir else {}
+
+    def sibling(source: Path) -> Path:
+        if destination == run_dir:
+            return source.with_suffix(".png")
+        relative = (
+            source.relative_to(run_dir) if source.is_relative_to(run_dir) else Path(source.name)
+        )
+        if ".." in relative.parts:
+            raise ValueError("Graph render paths cannot traverse parent directories")
+        output = (destination / relative).with_suffix(".png")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        return output
+
     cfg = cfg or DEFAULT_CONFIG
     # Capture renderer warnings so a partially-failed run is reported loudly
     # rather than as a silent success. Attach to the ``cogant.viz.png`` PACKAGE
@@ -161,14 +182,14 @@ def render_all_pngs(
                 ),
             )
     if pg_json is not None and pg_json.is_file():
-        pg_png = pg_json.with_suffix(".png")
+        pg_png = sibling(pg_json)
         try:
             if render_program_graph_png(pg_json, pg_png, cfg=cfg):
                 out["program_graph"].append(pg_png)
-            root_png = run_dir / "program_graph.png"
+            root_png = destination / "program_graph.png"
             if (
                 pg_png != root_png
-                and (layout_output is not None or not root_png.exists())
+                and (destination != run_dir or layout_output is not None or not root_png.exists())
                 and render_program_graph_png(pg_json, root_png, cfg=cfg)
             ):
                 out["program_graph"].append(root_png)
@@ -176,23 +197,23 @@ def render_all_pngs(
             logger.warning("program_graph PNG failed: %s", e)
 
     try:
-        out["mermaid"] = render_all_mermaid_in_run(run_dir, cfg=cfg)
+        out["mermaid"] = render_all_mermaid_in_run(run_dir, cfg=cfg, **mirror)
     except Exception as e:  # noqa: BLE001
         logger.warning("render_all_mermaid_in_run failed: %s", e)
 
     try:
-        out["svg"] = render_all_svg_in_run(run_dir)
+        out["svg"] = render_all_svg_in_run(run_dir, **mirror)
     except Exception as e:  # noqa: BLE001
         logger.warning("render_all_svg_in_run failed: %s", e)
 
     try:
-        out["dot"] = render_all_dot_in_run(run_dir)
+        out["dot"] = render_all_dot_in_run(run_dir, **mirror)
     except Exception as e:  # noqa: BLE001
         logger.warning("render_all_dot_in_run failed: %s", e)
 
     if state_space is not None:
         try:
-            png = run_dir / "state_space_factor.png"
+            png = destination / "state_space_factor.png"
             ss_label = str(ss_json.relative_to(run_dir)) if ss_json else "state_space"
             if render_state_space_factor_png(state_space, png, cfg=cfg, source_label=ss_label):
                 out["state_space"].append(png)
@@ -200,7 +221,7 @@ def render_all_pngs(
             logger.warning("state-space factor PNG failed: %s", e)
 
         try:
-            cx_png = run_dir / "connections_matrix.png"
+            cx_png = destination / "connections_matrix.png"
             matrix_json = (
                 discover_layout_json(run_dir, "model.gnn.json", layout_output=layout_output)
                 if layout_output is not None
@@ -223,7 +244,7 @@ def render_all_pngs(
 
     if process_model is not None:
         try:
-            png = run_dir / "process_gantt.png"
+            png = destination / "process_gantt.png"
             if render_process_gantt_png(process_model, png, cfg=cfg):
                 out["process"].append(png)
         except Exception as e:  # noqa: BLE001
@@ -237,11 +258,15 @@ def render_all_pngs(
     for mb_json in mb_candidates:
         if mb_json.is_file():
             try:
-                mb_png = mb_json.with_suffix(".png")
+                mb_png = sibling(mb_json)
                 if render_markov_blanket_png(mb_json, mb_png, cfg=cfg):
                     out["markov_blanket"].append(mb_png)
-                root_png = run_dir / "markov_blanket.png"
-                if not root_png.exists() and render_markov_blanket_png(mb_json, root_png, cfg=cfg):
+                root_png = destination / "markov_blanket.png"
+                if (
+                    mb_png != root_png
+                    and (destination != run_dir or not root_png.exists())
+                    and render_markov_blanket_png(mb_json, root_png, cfg=cfg)
+                ):
                     out["markov_blanket"].append(root_png)
             except Exception as e:  # noqa: BLE001
                 logger.warning("markov blanket PNG failed for %s: %s", mb_json, e)
@@ -255,26 +280,26 @@ def render_all_pngs(
     for gnn_md in gnn_md_candidates:
         if gnn_md.is_file():
             try:
-                gnn_png = gnn_md.parent / "model_gnn.png"
+                gnn_png = sibling(gnn_md).with_name("model_gnn.png")
                 pages = render_gnn_markdown_png(gnn_md, gnn_png, cfg=cfg)
                 if pages:
                     out["gnn_markdown"].extend(pages)
                     mosaic = render_gnn_markdown_mosaic_png(
                         gnn_md,
-                        gnn_md.parent / "model_gnn_mosaic.png",
+                        gnn_png.parent / "model_gnn_mosaic.png",
                         cfg=cfg,
                         page_pngs=pages,
                     )
                     if mosaic is not None:
                         out["gnn_markdown"].append(mosaic)
-                root_png = run_dir / "model_gnn.png"
-                if not root_png.exists():
+                root_png = destination / "model_gnn.png"
+                if gnn_png != root_png and (destination != run_dir or not root_png.exists()):
                     root_pages = render_gnn_markdown_png(gnn_md, root_png, cfg=cfg)
                     if root_pages:
                         out["gnn_markdown"].extend(root_pages)
                         root_mosaic = render_gnn_markdown_mosaic_png(
                             gnn_md,
-                            run_dir / "model_gnn_mosaic.png",
+                            destination / "model_gnn_mosaic.png",
                             cfg=cfg,
                             page_pngs=root_pages,
                         )
@@ -285,14 +310,14 @@ def render_all_pngs(
             break
 
     try:
-        cover_png = run_dir / "summary_cover.png"
+        cover_png = destination / "summary_cover.png"
         if render_summary_cover_png(run_dir, cover_png, cfg=cfg, **layout):
             out["summary_cover"].append(cover_png)
     except Exception as e:  # noqa: BLE001
         logger.warning("summary cover PNG failed: %s", e)
 
     try:
-        overview_png = run_dir / "interpretability_overview.png"
+        overview_png = destination / "interpretability_overview.png"
         if render_interpretability_overview_png(run_dir, overview_png, cfg=cfg, **layout):
             out["interpretability_overview"].append(overview_png)
     except Exception as e:  # noqa: BLE001
@@ -301,7 +326,11 @@ def render_all_pngs(
     try:
         from cogant.viz.inspection_dashboard import write_inspection_artifacts
 
-        inspection = write_inspection_artifacts(run_dir, **layout)
+        inspection = (
+            write_inspection_artifacts(run_dir, for_export=True, **layout)
+            if for_export
+            else write_inspection_artifacts(run_dir, **layout)
+        )
         for key in ("graphical_abstract_svg", "graphical_abstract_png"):
             path = inspection.get(key)
             if path is not None:

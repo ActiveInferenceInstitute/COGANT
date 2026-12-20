@@ -10,23 +10,27 @@ differ, and no row satisfies all the strict structural checks.
 
 ## Current Reverse-Synthesis Mechanism
 
-The reverse path is:
+The `reverse` command and a `roundtrip` run on a standalone GNN file
+use the full Python package generator. It supplies the runtime, matrices,
+generated tests and a manifest of semantic targets. Policy, context and
+constraint scaffolds fill gaps in the declared role counts.
 
-```text
-parse_gnn -> plan_package -> synthesize_package -> forward COGANT bundle
+For a **repository roundtrip**, the first forward pass supplies the source
+role counts. When the model has one state, one observation, two actions and
+neutral preferences, the verifier can emit a single Python module. Its
+constructor and update function supply the two actions. The second forward
+pass classifies this code directly, without a role filter. The same
+[strict structural checks](ROUNDTRIP_VALIDATION.md) still decide the result.
+Use a fresh output directory when changing inputs. The minimal writer
+accepts an identical rerun and rejects leftover code or a role manifest.
+
+The original and renamed `tests/integration/roundtrip_strict_minimal` cases
+exercise this behavior separately from the [native ledger](ROUNDTRIP_EVAL.md).
+Run them from the package root with
+
+```bash
+uv run pytest tests/integration/test_reverse_roundtrip_fixtures.py -k strict_minimal -q --no-cov
 ```
-
-The synthesizer emits:
-
-- state, observation, action, policy, constraint, matrix, context, and main
-  modules for the generated package;
-- a stable-minimal profile for the reversible subset with one hidden-state
-  class, one observation reader, and action mutators, avoiding scaffold growth
-  when the source model already has that shape;
-- POLICY / CONTEXT / CONSTRAINT scaffolds proportional to the origin role counts;
-- generated-code metadata consumed by the roundtrip ledger; and
-- enough package structure for the second forward pass to recover semantic-role
-  populations when the source GNN carries usable role evidence.
 
 ## Current Failure Modes
 

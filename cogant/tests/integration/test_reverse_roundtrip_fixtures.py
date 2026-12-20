@@ -2,7 +2,7 @@
 
 Unlike :mod:`tests.integration.test_roundtrip`, which uses a single
 inlined minimal GNN, this suite drives ``cogant.reverse`` from the
-sample control-positive repositories under ``examples/control_positive``.
+strict integration control and selected ``examples/control_positive`` repositories.
 Each test exercises the complete forward → reverse → forward cycle and
 asserts that the reconstructed GNN yields a populated diagnostic ledger.
 The calculator fixture is additionally pinned as the default-threshold
@@ -11,6 +11,8 @@ still report diagnostic drift.
 
 Fixtures
 --------
+* ``roundtrip_strict_minimal`` — a single state carrier, getter and update,
+  exercised under both the original and a different directory name.
 * ``calculator`` — toy class-based calculator (1 hidden state factor,
   single pipeline role).
 * ``event_pipeline`` — event-driven dispatcher (1 hidden state factor,
@@ -27,24 +29,13 @@ from pathlib import Path
 
 import pytest
 
-try:
-    from cogant.reverse.idempotency import (
-        ROUNDTRIP_STATUS_ROLE_PRESERVED,
-        ROUNDTRIP_STATUS_STRUCTURALLY_ISOMORPHIC,
-        RoundtripResult,
-        verify_repo_roundtrip,
-        verify_roundtrip,
-    )
-
-    HAS_REVERSE = True
-except ImportError:  # pragma: no cover - availability sentinel
-    HAS_REVERSE = False
-    ROUNDTRIP_STATUS_ROLE_PRESERVED = "ROLE_PRESERVED"
-    ROUNDTRIP_STATUS_STRUCTURALLY_ISOMORPHIC = "STRUCTURALLY_ISOMORPHIC"
-    RoundtripResult = None  # type: ignore[assignment,misc]
-    verify_roundtrip = None  # type: ignore[assignment]
-    verify_repo_roundtrip = None  # type: ignore[assignment]
-
+from cogant.reverse.idempotency import (
+    ROUNDTRIP_STATUS_ROLE_PRESERVED,
+    ROUNDTRIP_STATUS_STRUCTURALLY_ISOMORPHIC,
+    RoundtripResult,
+    verify_repo_roundtrip,
+    verify_roundtrip,
+)
 
 # Diagnostic floor: a completed round-trip with non-empty source roles should
 # preserve at least one semantic role. The actual score remains visible in the
@@ -62,9 +53,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 CONTROL_POSITIVE = REPO_ROOT / "examples" / "control_positive"
-"""Directory containing the calculator / event_pipeline / flask_mini repos."""
+"""Directory containing the tracked control-positive repositories."""
 
-STRICT_MINIMAL = CONTROL_POSITIVE / "roundtrip_strict_minimal"
+STRICT_MINIMAL = Path(__file__).with_name("roundtrip_strict_minimal")
 """Hand-authored reversible-subset fixture for strict structural isomorphism."""
 
 
@@ -173,6 +164,8 @@ def _assert_diagnostic_roundtrip(result: RoundtripResult) -> None:
 def _assert_strict_roundtrip(result: RoundtripResult) -> None:
     """Assert every strict structural-isomorphism invariant explicitly."""
     assert result.roundtrip_status == ROUNDTRIP_STATUS_STRUCTURALLY_ISOMORPHIC
+    assert result.original_roles == {"HIDDEN_STATE": 1, "ACTION": 2, "OBSERVATION": 1}
+    assert result.synthesized_roles == result.original_roles
     assert result.structurally_isomorphic is True
     assert result.role_preserved is True
     assert result.role_preservation_score == 1.0
@@ -196,34 +189,34 @@ def _assert_strict_roundtrip(result: RoundtripResult) -> None:
 # ---------------------------------------------------------------------------
 
 
+@pytest.fixture
+def strict_minimal() -> Path:
+    """A missing tracked input must break the regression test."""
+    source = STRICT_MINIMAL / "signal.py"
+    assert source.is_file(), f"Missing required strict roundtrip source: {source}"
+    return STRICT_MINIMAL
+
+
 @pytest.mark.slow
-@pytest.mark.skipif(not HAS_REVERSE, reason="cogant.reverse not available")
-@pytest.mark.skipif(
-    not STRICT_MINIMAL.is_dir(),
-    reason="roundtrip_strict_minimal fixture repo missing",
-)
-def test_roundtrip_strict_minimal_is_structurally_isomorphic(tmp_path: Path) -> None:
+def test_roundtrip_strict_minimal_is_structurally_isomorphic(
+    tmp_path: Path, strict_minimal: Path
+) -> None:
     """The hand-authored reversible subset clears the strict roundtrip tier."""
     result = verify_repo_roundtrip(
-        STRICT_MINIMAL,
+        strict_minimal,
         output_dir=tmp_path / "strict-minimal-rt",
         role_threshold=0.5,
     )
     _assert_strict_roundtrip(result)
-    assert result.original_roles == {"HIDDEN_STATE": 1, "ACTION": 2, "OBSERVATION": 1}
-    assert result.synthesized_roles == result.original_roles
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not HAS_REVERSE, reason="cogant.reverse not available")
-@pytest.mark.skipif(
-    not STRICT_MINIMAL.is_dir(),
-    reason="roundtrip_strict_minimal fixture repo missing",
-)
-def test_roundtrip_strict_minimal_not_target_name_special_cased(tmp_path: Path) -> None:
+def test_roundtrip_strict_minimal_not_target_name_special_cased(
+    tmp_path: Path, strict_minimal: Path
+) -> None:
     """A renamed copy must pass by invariants, not by fixture-name branching."""
     renamed = tmp_path / "renamed_reversible_subset"
-    shutil.copytree(STRICT_MINIMAL, renamed)
+    shutil.copytree(strict_minimal, renamed)
     result = verify_repo_roundtrip(
         renamed,
         output_dir=tmp_path / "renamed-strict-minimal-rt",
@@ -233,7 +226,6 @@ def test_roundtrip_strict_minimal_not_target_name_special_cased(tmp_path: Path) 
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not HAS_REVERSE, reason="cogant.reverse not available")
 @pytest.mark.skipif(
     not (CONTROL_POSITIVE / "calculator").is_dir(),
     reason="calculator fixture repo missing",
@@ -262,7 +254,6 @@ def test_calculator_roundtrip(tmp_path: Path) -> None:
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not HAS_REVERSE, reason="cogant.reverse not available")
 @pytest.mark.skipif(
     not (CONTROL_POSITIVE / "event_pipeline").is_dir(),
     reason="event_pipeline fixture repo missing",
@@ -284,7 +275,6 @@ def test_event_pipeline_roundtrip(tmp_path: Path) -> None:
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not HAS_REVERSE, reason="cogant.reverse not available")
 def test_hand_written_gnn_roundtrip(tmp_path: Path) -> None:
     """Round-trip a hand-crafted multi-factor POMDP written inline.
 
@@ -312,7 +302,6 @@ def test_hand_written_gnn_roundtrip(tmp_path: Path) -> None:
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not HAS_REVERSE, reason="cogant.reverse not available")
 def test_roundtrip_result_has_expected_fields(tmp_path: Path) -> None:
     """``RoundtripResult`` exposes the documented attribute surface.
 

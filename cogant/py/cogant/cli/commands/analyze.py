@@ -520,8 +520,8 @@ def viz(
     Walks ``run_dir`` recursively and emits a PNG sibling for every
     ``.mermaid``, ``.mmd``, ``.svg``, and ``.dot`` file plus ``program_graph.png``
     when ``program_graph.json`` is present. Also writes the artifact-first
-    inspection dashboard and graphical abstract. Safe to re-run; existing
-    generated visual artifacts are overwritten.
+    inspection dashboard and graphical abstract. For saved runs, refreshed
+    artifacts go under review/ so the original export hashes remain verifiable.
     """
     from cogant.viz.png import render_all_pngs
 
@@ -540,6 +540,8 @@ def viz(
         else render_all_pngs(target, layout_output=layout_output)
     )
     total = sum(len(v) for v in result.values())
+    for dashboard in result.get("inspection_dashboard", []):
+        console.print(f"Inspection dashboard: {dashboard}", markup=False)
     table = Table(title="Visualization output summary")
     table.add_column("Category", style="cyan")
     table.add_column("Count", justify="right", style="green")

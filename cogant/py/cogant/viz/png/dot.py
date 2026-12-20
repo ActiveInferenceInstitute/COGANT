@@ -1,38 +1,32 @@
 from __future__ import annotations
 
 import logging
-import shutil
-import subprocess
 from pathlib import Path
+
+from cogant import _graphviz
+from cogant.viz._review import diagram_outputs
 
 logger = logging.getLogger(__name__)
 
 
 def render_graphviz_dot_to_png(dot_file: Path, output_png: Path, *, timeout: int = 120) -> bool:
-    """Render a Graphviz ``.dot`` file to PNG using the ``dot`` binary if available."""
-    dot_bin = shutil.which("dot")
-    if not dot_bin:
-        logger.warning("Graphviz ``dot`` not on PATH; skip %s", dot_file.name)
-        return False
+    """Render a DOT file with the Graphviz executable or native bindings."""
     if not dot_file.is_file():
         return False
-    output_png.parent.mkdir(parents=True, exist_ok=True)
-    cmd = [dot_bin, "-Tpng", str(dot_file), "-o", str(output_png)]
     try:
-        subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=timeout)
-        return output_png.is_file()
-    except (subprocess.CalledProcessError, OSError, subprocess.TimeoutExpired) as e:
-        logger.warning("Graphviz render failed for %s: %s", dot_file.name, e)
+        _graphviz.render(dot_file.read_bytes(), output_png, "png", timeout=timeout)
+        return True
+    except (OSError, RuntimeError) as exc:
+        logger.warning("Graphviz render failed for %s: %s", dot_file.name, exc)
         return False
 
 
-def render_all_dot_in_run(run_dir: Path) -> list[Path]:
-    """Render every ``.dot`` under ``run_dir`` to a sibling ``.png`` via dot/Graphviz."""
+def render_all_dot_in_run(run_dir: Path, *, output_dir: Path | None = None) -> list[Path]:
+    """Render DOT diagrams beside their source or mirror them below ``output_dir``."""
     written: list[Path] = []
-    if not shutil.which("dot"):
+    if not _graphviz.available():
         return written
-    for dot in sorted(run_dir.rglob("*.dot")):
-        png = dot.with_suffix(".png")
+    for dot, png in diagram_outputs(run_dir, "*.dot", output_dir):
         try:
             if render_graphviz_dot_to_png(dot, png):
                 written.append(png)

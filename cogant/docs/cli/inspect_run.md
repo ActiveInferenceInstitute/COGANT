@@ -80,6 +80,37 @@ capability report if the cache statistics record zero changed and reparsed
 files and the remaining capability records and digest agree. Runtime traces
 may add calls or increase their weights. They cannot rename a static node.
 
+### Verify after visualization and publication
+
+A translation records the files it wrote, including the complete
+`gnn_package/` tree. Later steps have more evidence. For example, a batch
+dashboard can show a roundtrip score that did not exist during translation.
+The updated dashboard and figures go under `review/`. Keep the original
+files in place.
+
+```bash
+cogant viz runs/current --layout-output
+cogant inspect-run runs/current --check-exports runs/current --strict
+```
+
+Open `runs/current/review/site/inspection_dashboard.html` to see the newer
+diagnostics. The dashboard at `runs/current/site/inspection_dashboard.html`
+still describes the translation. The same separation applies to flat runs.
+Select `--no-layout-output` for their input files.
+
+| Question | Evidence to check |
+| --- | --- |
+| Did an original file change? | Run the strict command above against the run root. |
+| Did the batch complete? | Check the target commands and failures in the batch's `run_manifest.json`. |
+| Which figure went into the manuscript? | Read its source, digest and sidecar in the publication `output/figures/manifest.json`. |
+
+The translation receipt covers only its declared exports. Editing a separate
+review file cannot repair a broken receipt. Adding a file inside a declared
+directory still invalidates the directory digest. For an older run whose
+original files have already changed, recover the matching files from a known
+copy or translate into a new directory. Running `viz` leaves the old
+discrepancy visible.
+
 ## 3. Compare a baseline
 
 Put the candidate first. Changes run **from the baseline to the candidate**.

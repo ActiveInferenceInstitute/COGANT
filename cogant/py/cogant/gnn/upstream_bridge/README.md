@@ -1,10 +1,18 @@
 # `upstream_bridge`
 
-Lazy facade over the Active Inference Institute
-**`generalized-notation-notation`** package (GNN v5.1.0 release; import
-package `gnn`). It is an **optional** dependency, installed only through the
-`upstream` extra (`uv sync --extra upstream`), and heavy upstream dependencies
-are imported only on first use, so `import cogant` stays fast.
+The bridge loads the optional **`generalized-notation-notation`** package
+(import name `gnn`) on first use. The `upstream` extra selects the revision in
+[the consumer pin](../../../../../.github/gnn-pin.json).
+Follow the [GNN setup guide](../../../../../.github/GNN.md) to supply the
+reviewed bootstrap and package manifest.
+
+The default `COGANT_GNN_ORIGIN=installed` mode requires a PEP 610
+`direct_url.json` recording the pinned Git repository and commit. The worker
+checks that the loaded package belongs to that distribution and verifies its
+files against the manifest. The installed identity test checks the finalized
+`installed-vcs` receipt against the lock and the installation metadata.
+Explicit `source` mode validates a selected source tree separately and leaves
+the installed identity test skipped.
 
 Callers should use this facade instead of a raw `import gnn`: the bridge
 refuses an upstream older than 4.0 or a `gnn` package owned by another

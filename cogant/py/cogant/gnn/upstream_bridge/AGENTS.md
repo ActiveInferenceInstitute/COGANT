@@ -16,9 +16,9 @@ keeping heavy dependencies (JAX, PyTorch) out of the eager import path.
   the reviewed producer bootstrap. `tools/audit_release_integrity.py` checks
   agreement between the extra and the lock. `cogant/scripts/gnn_conformance_probe.py`
   rejects an installed PEP 610 commit that differs from the pin.
-* Admission: `_require_upstream_gnn()` raises `ImportError` when independently
-  bound bootstrap/manifest inputs or exact source identity cannot qualify.
-  Version metadata alone is not source admission. See the required inputs below.
+* In installed mode, `_require_upstream_gnn()` checks distribution metadata
+  and the minimum major version. Each fresh worker verifies package contents
+  and origin against the independent inputs below before importing GNN.
 * Upstream license: **Apache-2.0** (from GNN 5.4.0) — see `cogant/LICENSES.md`.
 * Upstream calls are **opt-in**. `GNNValidator.validate_package` runs
   upstream validation only for `upstream_gnn=True`, or for
@@ -63,7 +63,7 @@ directly anywhere else in the package.
 | Symbol | Returns | Use |
 | --- | --- | --- |
 | `is_upstream_gnn_available()` | `bool` | Checks the selected upstream source and returns a Boolean. |
-| `upstream_version()` | `str \| None` | Upstream `gnn.__version__` (`"5.4.0"` for the current pin), when available. |
+| `upstream_version()` | `str \| None` | Upstream `gnn.__version__` from a qualified worker, when available. |
 | `UPSTREAM_DISTRIBUTION`, `UPSTREAM_IMPORT_NAME`, `MIN_UPSTREAM_MAJOR`, `DEFAULT_VALIDATION_LEVEL` | constants | `"generalized-notation-notation"`, `"gnn"`, `4`, `"standard"`. |
 | `UpstreamGNNValidation` | dataclass | Outcome of a validation call (`available`, `ok`, `errors`, `version`, `skipped_reason`). |
 | `run_upstream_validate_gnn(markdown, *, validation_level="standard")` | `UpstreamGNNValidation` | Stage the markdown to a temporary `.gnn.md` file and run upstream `validate_gnn_syntax` at the given `ValidationLevel` (`basic` / `standard` / `strict` / `research` / `round_trip`). |

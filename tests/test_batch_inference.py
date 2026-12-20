@@ -175,6 +175,24 @@ def test_batch_layout_wins_over_environment_and_old_files(
     trace_hash = hashlib.sha256((current / "inference_trace.json").read_bytes()).hexdigest()
     assert row["inference"]["trace_sha256"] == trace_hash
     assert (target / "site" / "inspection_dashboard.html").is_file()
-    sidecar = target / "figures" / "inference_trace.figure.json"
+    assert (target / "review/site/inspection_dashboard.html").is_file()
+    sidecar = target / "review/figures/inference_trace.figure.json"
     if sidecar.is_file():  # The PNG backend is optional.
         assert json.loads(sidecar.read_text())["trace_sha256"] == trace_hash
+
+    # The old bundle stays in place, so select the current one explicitly.
+    inspect = [
+        "uv", "run", "cogant", "inspect-run", str(current / "bundle.json"),
+        "--check-exports", str(target), "--strict", "--format", "json",
+    ]
+    verified = subprocess.run(
+        inspect, cwd=ROOT / "cogant", capture_output=True, text=True, timeout=60
+    )
+    assert verified.returncode == 0, verified.stderr + verified.stdout
+    assert json.loads(verified.stdout)["strict_ready"]
+    (target / "gnn_package" / "unexpected.txt").write_text("added after translation")
+    changed = subprocess.run(
+        inspect, cwd=ROOT / "cogant", capture_output=True, text=True, timeout=60
+    )
+    assert changed.returncode == 1
+    assert json.loads(changed.stdout)["status"] == "invalid"

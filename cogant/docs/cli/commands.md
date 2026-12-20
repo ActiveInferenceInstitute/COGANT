@@ -298,7 +298,7 @@ to read those files at the run root. The batch runner passes the producing
 layout to visualization and inspection. Without either flag, the CLI uses
 automatic discovery for existing runs.
 
-Uses [`cogant.viz.png.render_all_pngs`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/py/cogant/viz/png/orchestrator.py). Safe to re-run; overwrites existing PNGs.
+Uses [`cogant.viz.png.render_all_pngs`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/py/cogant/viz/png/orchestrator.py). On a saved run it writes refreshed images and the dashboard to `review/`, leaving the translation exports intact. In a directory without a saved bundle it writes beside the original inputs. See [verification after visualization](inspect_run.md#verify-after-visualization-and-publication).
 
 ### validate
 

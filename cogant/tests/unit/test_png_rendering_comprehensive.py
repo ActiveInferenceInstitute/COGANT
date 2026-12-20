@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import shutil
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -27,6 +26,7 @@ _needs_matplotlib = pytest.mark.skipif(
     reason="matplotlib not installed — install cogant[viz] to enable PNG rendering tests",
 )
 
+from cogant import _graphviz
 from cogant.viz.png import (
     RenderConfig,
     _detect_mermaid_kind,
@@ -496,7 +496,7 @@ class TestRenderAllPngs:
 # --------------------------------------------------------------------------- #
 
 
-@pytest.mark.skipif(not shutil.which("dot"), reason="Graphviz dot not installed")
+@pytest.mark.skipif(not _graphviz.available(), reason="Graphviz dot and PyGraphviz 2+ unavailable")
 class TestRenderAllDotInRun:
     def test_renders_every_dot(self, tmp_path: Path) -> None:
         (tmp_path / "a.dot").write_text("digraph G { a -> b; }\n")
@@ -504,8 +504,21 @@ class TestRenderAllDotInRun:
         sub.mkdir()
         (sub / "b.dot").write_text("digraph H { c -> d; }\n")
         written = render_all_dot_in_run(tmp_path)
-        stems = {p.stem for p in written}
-        assert {"a", "b"}.issubset(stems)
+        assert written == [tmp_path / "a.png", sub / "b.png"]
+        for path in written:
+            data = path.read_bytes()
+            assert data.startswith(b"\x89PNG\r\n\x1a\n")
+            assert b"IDAT" in data and data[-8:-4] == b"IEND"
+
+        originals = {path: path.read_bytes() for path in written}
+        review = tmp_path / "review"
+        review.mkdir()
+        (review / "previous.dot").write_text("digraph { stale }", encoding="utf-8")
+        mirrored = render_all_dot_in_run(tmp_path, output_dir=review)
+        assert mirrored == [review / "a.png", review / "sub" / "b.png"]
+        assert all(path.is_file() for path in mirrored)
+        assert not (review / "review").exists()
+        assert all(path.read_bytes() == content for path, content in originals.items())
 
 
 # --------------------------------------------------------------------------- #

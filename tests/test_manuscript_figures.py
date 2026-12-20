@@ -72,7 +72,7 @@ def test_manuscript_figure_registry_covers_forward_and_roundtrip() -> None:
 def test_forward_abcd_matrix_figure_uses_flask_real_matrix_artifact() -> None:
     figure = next(item for item in MANUSCRIPT_FIGURES if item.key == "forward_abcd_matrices")
 
-    assert figure.source == "cogant/output/flask_app/connections_matrix.png"
+    assert figure.source == "cogant/output/flask_app/review/connections_matrix.png"
     assert figure.source_artifact == "cogant/output/flask_app/gnn_package/model.gnn.json"
     assert figure.destination == "cogant_forward_abcd_matrices.png"
     assert "Flask" in figure.caption
@@ -82,7 +82,7 @@ def test_forward_abcd_matrix_figure_uses_flask_real_matrix_artifact() -> None:
 def test_gnn_markdown_figure_promotes_all_page_mosaic() -> None:
     figure = next(item for item in MANUSCRIPT_FIGURES if item.key == "gnn_markdown_render")
 
-    assert figure.source == "cogant/output/calculator/figures/model_gnn_mosaic.png"
+    assert figure.source == "cogant/output/calculator/review/figures/model_gnn_mosaic.png"
     single_panel_phrase = "first" + " page"
     assert single_panel_phrase not in figure.caption.lower()
     assert "all-page mosaic" in figure.caption
@@ -1023,3 +1023,28 @@ def test_module_name_collector_sees_conditionally_defined_symbols() -> None:
     assert "render_y_png" in names  # if-guarded assignment
     assert "C" in names
     assert "method_not_a_module_attr" not in names  # class methods are not module attrs
+
+
+def test_publication_mosaic_leaves_sealed_translation_unchanged(tmp_path: Path) -> None:
+    """A publication refresh has its own pages, mosaic and source sidecar."""
+    from figures.renderers import _prepare_source_figures
+
+    run = tmp_path / "cogant/output/calculator"
+    (run / "data").mkdir(parents=True)
+    (run / "data/bundle.json").write_text("{}")
+    (run / "gnn_package").mkdir()
+    (run / "gnn_package/model.gnn.md").write_text("## Model\nA = [1]\n")
+    original = run / "figures"
+    original.mkdir()
+    for name in ["model_gnn.png", "model_gnn_mosaic.png"]:
+        _write_test_png(original / name)
+    before = {p.name: p.read_bytes() for p in original.iterdir()}
+    figure = next(f for f in MANUSCRIPT_FIGURES if f.key == "gnn_markdown_render")
+    _prepare_source_figures(tmp_path, [figure], strict=True)
+    mosaic = tmp_path / figure.source
+    assert mosaic.is_relative_to(run / "review")
+    assert mosaic.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    assert mosaic.with_name("model_gnn.png").is_file()
+    receipt = json.loads(mosaic.with_suffix(".figure.json").read_text())
+    assert receipt["displayed_counts"]["pages"] == 1
+    assert {p.name: p.read_bytes() for p in original.iterdir()} == before

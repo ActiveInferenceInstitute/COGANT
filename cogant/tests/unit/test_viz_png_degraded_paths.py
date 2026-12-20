@@ -630,6 +630,7 @@ def test_load_process_model_from_json_valid(tmp_path: Path) -> None:
 
 
 def test_render_graphviz_dot_to_png_no_dot_binary(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setattr("cogant._graphviz._pygraphviz_package", lambda: None)
     monkeypatch.setattr(png.shutil, "which", lambda b: None)
     dot = tmp_path / "x.dot"
     dot.write_text("digraph G { a -> b; }")
@@ -662,6 +663,7 @@ def test_render_graphviz_dot_to_png_subprocess_fails(monkeypatch, tmp_path: Path
 
 
 def test_render_all_dot_in_run_no_dot_binary(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setattr("cogant._graphviz._pygraphviz_package", lambda: None)
     monkeypatch.setattr(png.shutil, "which", lambda b: None)
     (tmp_path / "x.dot").write_text("digraph G {}")
     result = png.render_all_dot_in_run(tmp_path)

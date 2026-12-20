@@ -170,12 +170,13 @@ def test_svg_exporter_safe_id_and_node_color() -> None:
 
 
 def test_svg_exporter_render_failure_path(tmp_path: Path) -> None:
-    """_render_dot_to_svg raises RuntimeError when graphviz returns non-zero."""
+    """An actual Graphviz parser must reject malformed DOT."""
     exp = SVGExporter()
     if not exp._graphviz_available:
-        pytest.skip("graphviz not installed")
+        pytest.skip("Graphviz dot and PyGraphviz 2+ unavailable")
 
     bad_dot = "this is not valid dot {"
     out_svg = str(tmp_path / "bad.svg")
     with pytest.raises(RuntimeError, match="graphviz"):
         exp._render_dot_to_svg(bad_dot, out_svg)
+    assert not Path(out_svg).exists()

@@ -22,7 +22,10 @@ def render_graphical_abstract_png(
     layout_output: bool | None = ...,
 ) -> Path | None: ...
 def render_interpretability_detail_pngs(
-    run_dir: Path | str, *, layout_output: bool | None = ...
+    run_dir: Path | str,
+    *,
+    layout_output: bool | None = ...,
+    for_export: bool = ...,
 ) -> dict[str, Path]: ...
 def render_inspection_dashboard_html(
     run_dir: Path | str,
@@ -39,4 +42,5 @@ def write_inspection_artifacts(
     graphical_abstract_png: Path | str | None = ...,
     embed_assets: bool = ...,
     layout_output: bool | None = ...,
+    for_export: bool = ...,
 ) -> dict[str, Path]: ...
