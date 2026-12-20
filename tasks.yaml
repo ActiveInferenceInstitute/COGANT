@@ -1,6 +1,7 @@
 # tasks.yaml — task + Gantt source of truth for this project.
 # Managed by the projects/taskboard server (live read-write) and seed_tasks.py.
 # status: todo | in_progress | blocked | done. dates: YYYY-MM-DD. progress: 0-100.
+# Dates preserve the original planning windows. Status and notes track acceptance.
 project:
   name: cogant
   title: COGANT — codebase-to-GNN translation
@@ -10,45 +11,52 @@ project:
 tasks:
 - id: cog-p0
   title: Restore green baseline after parser/config/server refactor
-  status: in_progress
+  status: done
   start: '2026-07-17'
   end: '2026-07-24'
-  progress: 25
+  progress: 100
   milestone: false
   deps: []
   tags:
   - refactor
   - quality
   - packaging
-  notes: 'Active P0 baseline task. Reconcile package exports and stubs, hermetic
-    test collection, parser documentation, mypy package-root invocation, Rust
-    workspace formatting, optional Rust manuscript references, and regenerated
-    evidence. Detailed exit criteria live in TODO.md cog-p0-01 through
-    cog-p0-04.'
+  notes: 'Local PR 55 qualification (merged as f8d78cd1) passed all 30
+    release checks. cog-p0-01 passed package lint, typing, tests and wheel smoke.
+    cog-p0-03 passed folder, packaging and Rust checks, with public exports and
+    stubs verified separately. cog-p0-04 passed metrics freshness, manuscript,
+    visual QA and publication readiness for the measured package at 4c1f81e0.
+    cog-p0-02 passed the full core suite on Python 3.12 with external network
+    access denied, a locked install from a warm cache, repository-local
+    imports and no upstream GNN package. The package and tests were unchanged
+    from f8d78cd1. The run recorded 10,207 passes and 57 skips.'
 - id: cog-p1-01
   title: Canonical typed configuration and migration contract
-  status: in_progress
+  status: done
   start: '2026-07-24'
   end: '2026-08-07'
-  progress: 45
+  progress: 100
   milestone: false
   deps:
   - cog-p0
   tags: [config, compatibility]
-  notes: 'TODO.md cog-p1-01: ProjectConfig, one preset registry,
-    canonical sections, precedence fixtures, and strict schema-version validation.'
+  notes: 'c42a4d36 aligned ProjectConfig and the shared preset registry.
+    cogant/tests/unit/test_typed_config_loaders_e2e.py covers canonical
+    sections, strict schema versions and precedence from defaults to CLI.'
 - id: cog-p1-02
   title: Explicit parser capability and fallback contract
-  status: in_progress
+  status: done
   start: '2026-07-24'
   end: '2026-08-07'
-  progress: 65
+  progress: 100
   milestone: false
   deps:
   - cog-p0
   tags: [parser, capabilities]
-  notes: 'TODO.md cog-p1-02: registry-only selection, observable fallback,
-    provenance, and unavailable-parser tests.'
+  notes: 'The September review verified registry selection and observable
+    fallback. See cogant/py/cogant/parsers/registry.py and
+    cogant/tests/unit/test_ingest_language_detection_fallbacks.py.
+    Cross-language quality and degradation reporting remain in P2.'
 - id: cog-p1-03
   title: Fail-closed pipeline stages and artifact manifest
   status: in_progress
@@ -71,6 +79,7 @@ tasks:
   milestone: false
   deps:
   - cog-p1-03
+  - cog-p1-02
   tags: [cache, incremental]
   notes: 'TODO.md cog-p1-04: deterministic invalidation for content, config,
     parser, rule, deletion, rename, corruption, and atomic-write cases.'
@@ -120,6 +129,8 @@ tasks:
   milestone: false
   deps:
   - cog-p2-02
+  - cog-p1-02
+  - cog-p2-01
   tags: [evidence, parser]
   notes: 'TODO.md cog-p2-03: parser mode, confidence, unsupported constructs,
     skipped files, and degradation reasons in exported reports.'
@@ -171,10 +182,10 @@ tasks:
   - cog-p1-02
   - cog-p5-03
   tags: [upstream, supply-chain]
-  notes: 'TODO.md cog-p4-01: pinned, bounded, licensed, provenance-bearing
-    integration that cannot block core installation. The optional extra is
-    isolated from all/core and a manually triggered CI smoke lane now reports
-    unavailable versus validation-failed outcomes.'
+  notes: 'The pinned upstream extra is separate from core installation.
+    The conformance job covers pull requests, pushes and manual dispatch.
+    Local conformance passed during PR 55 review. Independent hosted
+    verification and final license review remain open.'
 - id: cog-p4-02
   title: Streaming and resource-bounded analysis
   status: todo
@@ -196,6 +207,7 @@ tasks:
   milestone: false
   deps:
   - cog-p4-02
+  - cog-p1-03
   tags: [repositories, provenance]
   notes: 'TODO.md cog-p4-03: package boundaries, collision handling, pinned
     remote sources, and reproducible source manifests.'
@@ -238,7 +250,8 @@ tasks:
   - cog-p2-03
   tags: [docs, security]
   notes: 'TODO.md cog-p5-02: refresh implementation-facing docs and remove or
-    label unsupported claims.'
+    label unsupported claims. All 12 notebook tutorials were executed and
+    exported. The docs gate compares code cells and visible text with the exports.'
 - id: cog-p5-03
   title: Supply-chain and release integrity
   status: in_progress
@@ -331,6 +344,8 @@ tasks:
   milestone: false
   deps:
   - cog-4
+  - cog-p0
+  - cog-p2-02
   tags:
   - eval
   notes: 'Seven transforms plus a negative control are implemented and audited
@@ -347,6 +362,7 @@ tasks:
   milestone: false
   deps:
   - cog-4
+  - cog-6
   tags:
   - eval
   notes: 'Held-out pilot data exists in docs/evaluation/heldout_pilot. Remaining
@@ -384,11 +400,9 @@ tasks:
   - refactor
   - viz
   - manuscript
-  notes: 'Completed 2026-06-13. Split tools/manuscript_figures.py under
-    tools/figures/ and viz/inspection_dashboard.py under
-    py/cogant/viz/inspection/ while preserving public imports, CLI behavior,
-    renderer metadata, native graphical abstract output, strict figure QA, and
-    dashboard sidecars.'
+  notes: 'Completed 2026-06-13. The current manuscript figure helpers live
+    in tools/figures/ and the public inspection renderer and dashboard
+    sidecar writer live in cogant/py/cogant/viz/inspection_dashboard.py.'
 - id: cog-m1
   title: COGANT release
   status: in_progress

@@ -12,9 +12,21 @@ From the outer project root, after preparing the package and generating the
 uv run --project cogant python tools/release_gate.py
 ```
 
-Read `output/reports/release_gate.json` for the first failed check. A dry run
-or a run with `--skip-tests` cannot establish a passing release. Use the
-separate `gnn` arm for installed upstream conformance.
+Commit the reviewed changes and full render receipt before starting this
+command. The gate records Git commit, tree and cleanliness at both ends.
+Source changes, untracked files or an unavailable Git identity prevent a
+pass. Ignored outputs remain local. A dry run or `--skip-tests` also cannot
+qualify a release.
+
+Read `output/reports/release_gate.json` for the first failed check and
+`source.clean_and_unchanged`. An interrupted run leaves a `running` report.
+The package test step records counts and SHA-256 digests for
+`output/reports/package_tests.xml` and `output/reports/package_coverage.json`.
+Check both digests against that step's `evidence` field before reusing the
+reports. An unsuccessful run can leave files from an earlier pass.
+
+The aggregate gate checks public exports against stubs. Use the separate
+`gnn` arm for installed upstream conformance.
 
 ## Entry point
 
@@ -46,7 +58,7 @@ CI invokes it from `cogant/` as `python ../run_gate.py ...`.
 | `lint` | `ruff check --no-fix` and `ruff format --check` over `py/cogant/` and `tests/` | `dev` |
 | `types` | strict mypy over the installed package (viz interfaces installed) | `dev`, `viz` |
 | `content` | repository fact gates: docs constants, folder docs, stage list, test names, manuscript module/math/link/robustness/coverage/figure checks, synthetic-surface classification | `dev` |
-| `docs` | `mkdocs build --strict` plus `docs/verify_doc_links.py` | `dev` |
+| `docs` | [Notebook exports](../../tools/check_notebook_exports.py), `mkdocs build --strict` and `docs/verify_doc_links.py` | `dev` |
 | `test-fast` | default test arm: `--no-cov`, `--ignore=tests/property/`, `-m "not slow"` | `all` |
 | `test-property` | Hypothesis law tests (also collected by `test-full`) | `all` |
 | `test-full` | full suite with the coverage gate (`--cov=cogant --cov-fail-under=89`) | `all` |
@@ -127,12 +139,31 @@ All workflows that set up Python use the Institute composite action
   inputs listed in [the GNN setup guide](../../.github/GNN.md) before
   running that arm.
 - A successful `manuscript` render writes
-  [`manuscript-render.json`](../manuscript-render.json). This receipt covers
-  observed render inputs and output bytes. It does not certify Git history or
-  release status. Keep the PDF under ignored `output/`.
+  [`manuscript-render.json`](../manuscript-render.json). Run
+  `python tools/check_render_receipt.py` to verify declared sources after
+  cloning. Supply `--pdf PATH` for a retained PDF. The aggregate gate requires
+  the matching local PDF, hydrated chapters and figures. Follow the
+  [render instructions](../manuscript/README.md#check-a-render) before rerunning it.
 - `wheel`: network access for `uv build` dependencies and the isolated install.
 
-## Measured wall time on the estate workstation
+## How the suite protects local results
+
+Run pytest from the package root so coverage resolves `py/cogant`. During
+execution the shared [test fixture](../../cogant/tests/conftest.py) gives
+default-path clients a temporary working directory. Otherwise a pipeline
+test that renders diagrams recursively can overwrite a real batch in
+`cogant/output/`. Tests that need fixtures should resolve paths from
+`__file__`. Give each test its own output path whenever the path itself
+is outside the behavior under test.
+
+Both the metrics generator and the full gate clear inherited pytest
+options and select the full suite. The
+[measurement](../../cogant/evaluation/METRICS.yaml) records the run time,
+coverage, pass and skip counts, and source commit. Its Python 3.12 run
+at `7aa3bda7` used the locked core environment with outbound access
+disabled. Results from optional dependency runs are separate.
+
+## Historical timing comparison on the estate workstation
 
 One run per arm, macOS arm64, 18 cores, Python 3.15.2 for the Python arms
 (`gnn` under 3.12 because the `h5py` wheel for 3.15 is not published), warm uv
@@ -167,9 +198,9 @@ Job-level deduplication (the part that saves the most runner time):
 - ruff previously ran twice per pull request (the lint job and the
   `pre-commit` job); it now runs once.
 
-### Test arms: bounded, not completed
+### Limits of the original timing comparison
 
-`test-fast` and `test-full` were **not** run to completion. The host was running
+The original timing comparison lacked full test timings. The host was running
 six other repositories' suites (load average 34 on 18 cores); `test-fast`
 reached ~2 % of 10,018 selected tests after 25 minutes with the pytest process
 at 0 % CPU, so it was stopped under the estate's 10-minute-per-arm bound.
@@ -184,9 +215,3 @@ cd cogant && uv run pytest tests/ --collect-only -q --no-cov
 cd cogant && uv run pytest tests/integration/test_full_pipeline.py -q --no-cov -o addopts=
 # 69 passed in 50.4 s (one file, not the arm)
 ```
-
-Neither arm's command changed in this pass, so their correctness does not rest
-on the refactor; what is unverified on this host is their wall time. Run
-`python run_gate.py --prepare test-fast` and
-`python run_gate.py --prepare test-full` on an idle host and replace this
-section with the measured numbers.

@@ -4,10 +4,9 @@
 **Measured fixture date:** 2026-04-20
 **Pipeline:** `cogant translate --no-dynamic`, followed by `cogant export-gnn --format markdown`
 
-This page summarizes the checked-in external-repository forward-pipeline
-fixture. It is a scaling and output-completeness fixture, not the native v0.6
-roundtrip ledger. Release roundtrip counts come from
-`cogant/evaluation/METRICS.yaml`.
+This dated forward-pipeline evaluation measures scaling and output
+completeness. The [native roundtrip evaluation](ROUNDTRIP_EVAL.md) covers
+a separate population of shipped Python fixtures.
 
 ## Scope
 

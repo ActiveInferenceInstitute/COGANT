@@ -63,9 +63,10 @@ matching the origin count exactly.
 | zoo/09_policy | 0.6667 | ROLE_PRESERVED | 0.0000 |
 | zoo/10_constraint | 0.8571 | ROLE_PRESERVED | +0.2857 |
 
-All 9 affected targets crossed the role-preservation gate measured by this fix
-note. Current v0.6 reporting uses the public ROLE_PRESERVED threshold
-(`s_role >= 0.5`) and reports strict structural isomorphism separately.
+The April comparison records the tiers assigned at the time. For today's
+threshold and status precedence, use the [validation contract](ROUNDTRIP_VALIDATION.md).
+The [native ledger](ROUNDTRIP_EVAL.md) reports the current Python fixture
+scores.
 
 ## Implementation
 

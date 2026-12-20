@@ -79,6 +79,8 @@ When any doc (README, AGENTS, cookbook, CLI help) says "run from `cogant/`" it m
 | `tools/audit_publication_readiness.py` | Combines claim ledger, evidence audit, visual QA, figure manifest, date autofill, claim-scope, and docs-constant status into a publication readiness verdict |
 | `tools/citation_claim_ledger.py` | Emits reviewable claim/source pairs for selected citation keys |
 | `tools/check_metrics_fresh.py` | Warns if `METRICS.yaml` has drifted from source artifacts |
+| `tools/check_notebook_exports.py` | Check tutorial pages against saved notebook cells and outputs. |
+| `tools/check_render_receipt.py` | Check the declared manuscript sources. Use `--require-generated --require-pdf` to verify the local release artifacts. |
 | `tools/release_gate.py` | Aggregate fail-closed release gate; writes `output/reports/release_gate.json` |
 | `tools/manuscript_figures.py` | Copies curated package-generated PNGs from `cogant/output/` into `output/figures/` |
 | `scripts/z_generate_manuscript_variables.py` | Thin orchestrator: YAML → JSON + full `output/manuscript/` tree + copied figures |
@@ -118,11 +120,12 @@ uv run --directory cogant python ../scripts/render_manuscript.py
 ```
 
 The aggregate release command is the final go/no-go wrapper. Run it from the
-COGANT project root; `--skip-tests` is an iteration aid and never substitutes
-for the full package suite.
+COGANT project root after committing the full render receipt. A pass requires
+a clean, unchanged checkout and the exact generated files and PDF. Use
+`--skip-tests` only for iteration.
 
 ```bash
-uv run python tools/release_gate.py
+uv run --project cogant python tools/release_gate.py
 ```
 
 When this tree is linked under the parent template as `projects/working/cogant/`,

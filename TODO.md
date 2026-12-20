@@ -1,15 +1,13 @@
 # COGANT TODO
 
-- Status: Active (P0–P5 roadmap below).
+- Status: Active (P1–P5 roadmap below).
 - Owner: DAF.
-- Last reviewed in December 2026 for configuration, pipeline evidence,
-  incremental reuse, finite-model oracles, workflow setup and release gates.
-  Historical measurements below apply to their named revisions.
+- Reviewed in December 2026. The earlier review log is available with
+  `git show f8d78cd1:TODO.md`.
 
-This is the future-only execution backlog. Completed work belongs in Git
-history, generated evidence, audit reports, or the taskboard; it must not be
-reintroduced here as `[x]` history. Every item below is active or upcoming and
-has an explicit priority, dependency, deliverable, and acceptance condition.
+This backlog lists active and upcoming work. Each heading names the taskboard
+ID and any execution alias. Keep completed work in Git history, generated
+evidence, audit reports and the taskboard.
 
 Status markers:
 
@@ -28,63 +26,7 @@ Source-of-truth rules:
 - [`tasks.yaml`](tasks.yaml) mirrors the active workstreams and aliases below;
   Git history and task records retain completed work outside this file.
 
-## P0 — Stabilize the current refactor
-
-- [~] **cog-p0-01 — Restore a clean package baseline.**
-  - Priority: P0.
-  - Depends on: none; reconcile the existing parser/config/server worktree.
-  - Deliverable: one coherent parser package, typed-config surface, server
-    surface, exports, stubs, package-data rules, and mypy module identity.
-  - Acceptance: strict Ruff, strict mypy, focused parser/config/server tests,
-    clean-wheel import smoke, and supported non-upstream test collection pass.
-
-- [~] **cog-p0-02 — Make developer and CI environments hermetic.**
-  - Priority: P0.
-  - Depends on: cog-p0-01.
-  - Deliverable: tests use repository-local imports, routine installation is
-    independent of the optional upstream GNN checkout, and the upstream smoke
-    job is separate and resource-bounded.
-  - Acceptance: a clean offline environment collects and runs the documented
-    core suite without an unrelated installed `tests` package or upstream
-    network access.
-  - Verification: run the complete `pytest tests/` lane and aggregate release
-    gate against the current commit. Focused contract tests do not replace
-    full-suite qualification; current results belong in generated evidence.
-  - For current results consult the generated metrics and the release report
-    for the exact revision under review.
-
-- [~] **cog-p0-03 — Close the documentation and packaging boundary.**
-  - Priority: P0.
-  - Depends on: cog-p0-01.
-  - Deliverable: documented installable parser/language tree, repaired example
-    links, current parser paths/capability wording, and corrected Rust format
-    commands using `cargo fmt --all --check`.
-  - Acceptance: folder-doc, package-data, public-export, Rust format/check/test,
-    and clippy audits pass.
-
-- [~] **cog-p0-04 — Reconcile generated evidence after refactor changes.**
-  - Priority: P0.
-  - Depends on: cog-p0-01, cog-p0-02, cog-p0-03.
-  - Deliverable: regenerated [`METRICS.yaml`](cogant/evaluation/METRICS.yaml),
-    manuscript variables, figures,
-    injected manuscript tree, figure manifest, and artifact manifest; optional
-    Rust references resolve through the public adapter.
-  - Acceptance: metrics freshness, manuscript crossrefs, citations,
-    formalisms, numbers, links, claim scope, synthetic-surface, renderer,
-    robustness, visual-QA, and publication-readiness gates pass.
-  - Regenerate with `cd cogant && uv run python ../tools/regenerate_metrics.py`.
-    Commit the measurements together and run the strict freshness gate with
-    the source commit in the checkout history.
-
 ## P1 — Canonical public contracts and reliability
-
-- [~] **cog-p1-01 — Canonical typed configuration.**
-  - Priority: P1.
-  - Depends on: cog-p0-01.
-  - Deliverable: `ProjectConfig` and one preset registry as the authoritative
-    model, canonical sectioned input, and strict schema-version validation.
-  - Acceptance: executable fixtures prove precedence
-    `defaults < preset < file < environment < CLI`; no parallel registry remains.
 
 - [~] **cog-p1-03 — Fail-closed pipeline contracts.**
   - Priority: P1.
@@ -106,7 +48,7 @@ Source-of-truth rules:
 
 - [~] **cog-p1-05 — Versioned server boundary.**
   - Priority: P1.
-  - Depends on: cog-p0-01, cog-p1-03.
+  - Depends on: cog-p1-03.
   - Deliverable: API v1 request/response/error envelope with bounded bodies and
     archives, safe workspace paths, non-loopback authentication, timeouts,
     cancellation, concurrency/rate limits, and source-safe structured logs.
@@ -136,7 +78,7 @@ Source-of-truth rules:
 
 - [~] **cog-p2-03 — Capability-aware evidence.**
   - Priority: P2.
-  - Depends on: cog-p1-02, cog-p2-01.
+  - Depends on: cog-p1-02, cog-p2-01, cog-p2-02.
   - Deliverable: analysis reports and dashboards containing parser mode,
     confidence, unsupported constructs, skipped files, and degradation reasons.
   - Acceptance: invariants prevent unsupported syntax from silently becoming
@@ -146,15 +88,15 @@ Source-of-truth rules:
 
 - [~] **cog-6 / cog-p3-01 — Extend semantic-preservation robustness.**
   - Priority: P3.
-  - Depends on: cog-p0-04, cog-p2-02.
+  - Depends on: cog-4, cog-p0, cog-p2-02.
   - Deliverable: equivalent loop/branch rewrites, inlining/outlining variants,
     parser/frontend variation, and canonical JSON/Markdown regeneration.
-  - Acceptance: CI regenerates or rejects stale robustness artifacts; negative
+  - Acceptance: CI regenerates or rejects out-of-date robustness artifacts; negative
     controls fail as expected and robustness audits remain clean.
 
 - [~] **cog-7 / cog-p3-02 — Promote the held-out pilot.**
   - Priority: P3.
-  - Depends on: cog-p3-01.
+  - Depends on: cog-4, cog-6.
   - Deliverable: pinned source refs/digests, licensing and fixture intent,
     split/generator metadata, one additional permissively licensed fixture, and
     metrics/claim freshness integration.
@@ -163,7 +105,7 @@ Source-of-truth rules:
 
 - [ ] **cog-p3-03 — Strengthen semantic oracles.**
   - Priority: P3.
-  - Depends on: cog-p2-03, cog-p3-01.
+  - Depends on: cog-p2-03, cog-6.
   - Deliverable: edge-kind, matrix-dimension, structural-invariant, behavior-
     oracle where justified, and human-labeled precision/recall checks.
   - Acceptance: role preservation is reported separately from accuracy,
@@ -171,7 +113,7 @@ Source-of-truth rules:
 
 - [ ] **cog-p3-04 — Stratify evidence and failure modes.**
   - Priority: P3.
-  - Depends on: cog-p3-02, cog-p3-03.
+  - Depends on: cog-7, cog-p3-03.
   - Deliverable: claim-ledger lanes for in-sample, held-out, synthetic,
     negative-control, and externally validated evidence plus calibration and
     language/transformation failure taxonomy.
@@ -188,25 +130,10 @@ Source-of-truth rules:
     and a PR/push-triggered CI lane that never enters core installation.
   - Acceptance: core install/tests remain independent; upstream failures are
     fail-closed, bounded, and diagnosable.
-  - Current state (2026-11-12): the optional extra is excluded from `all`; the
-    bridge distinguishes unavailable from failed validation; the pin is
-    `v5.1.0` at `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`, recorded in
-    `.github/gnn-pin.json` and installed by the `upstream` extra; the shared
-    reader owns pin, pointer and specification validation
-    (`python -m gnn.importers check --repo . --require-pointer`), and this
-    repository's interim local readers are deleted (see the 2026-11-12 pass
-    below). CI declares the stable `gnn conformance (pinned)` job on every pull
-    request and push, still reachable through manual dispatch.
-    `cogant/uv.lock` resolves `inferactively-pymdp` 1.0.5 transitively from the
-    pinned extra rather than as a direct requirement. The upstream checkout
-    remains intentionally uninstalled in the core developer environment, and
-    the full manual pipeline remains available through the CLI lanes.
-  - Blocker: the `gnn` arm has not been observed green since the cutover.
-    Hosted GitHub Actions is billing-locked org-wide, so the CI lane cannot be
-    cited as evidence, and the arm needs the upstream git install
-    (`uv sync --extra upstream`) that the core developer environment omits by
-    design. Owner: whoever can run `python run_gate.py --prepare gnn` on a
-    networked machine, or the org owner who can restore Actions billing.
+  - The [conformance job](.github/GNN.md) uses the [reviewed upstream
+    pin](.github/gnn-pin.json) on pull requests, pushes and manual dispatch.
+    Local conformance passed with `v6.0.0` during the PR 55 review.
+    Independent hosted execution and final license review remain open.
 
 - [ ] **cog-p4-02 — Streaming and resource bounds.**
   - Priority: P4.
@@ -242,26 +169,22 @@ Source-of-truth rules:
 
 ## P5 — Release, security, documentation, and maintenance
 
-- [~] **cog-p5-01 / cog-m1 — Aggregate release gate.**
+- [~] **cog-m1 / cog-p5-01 — Qualify the release.**
   - Priority: P5.
-  - Depends on: cog-p0-04, cog-p1-03, cog-p2-03, cog-p3-04, cog-p4-01.
-  - Deliverable: [`tools/release_gate.py`](tools/release_gate.py), one go/no-go
-    command covering code quality, installation, collection, Rust checks,
-    freshness, generated artifacts, manuscript audits,
-    visual QA, security, provenance, and reproducibility.
-  - Acceptance: the gate fails closed on any required lane and produces a
-    reviewable machine-readable summary with exact remediation paths.
-  - Blocker (restated 2026-11-12): the "historical full-suite failures" this
-    item used to cite were reconciled in the 2026-09-08 pass (9612 passed /
-    0 failed), so that clause is withdrawn. The gate is red for one measured
-    reason — the metrics-freshness step, cause and remediation in cog-p0-04 —
-    and it cannot be called complete until the entry-point split in cog-p5-05
-    is resolved, because the deliverable names `tools/release_gate.py` while
-    CI and the README's gate section invoke `run_gate.py`.
+  - Depends on: cog-5, cog-6, cog-7, cog-8, cog-9, cog-p0, cog-p1-03, cog-p2-03, cog-p3-04, cog-p4-01.
+  - Deliverable: a release candidate with regenerated evidence, reviewed
+    licensing, source provenance and a complete release report.
+  - Acceptance: qualify the candidate with the aggregate gate, including
+    required installation, code quality, Rust, reproducibility, manuscript,
+    visual QA and publication checks. Resolve the evidence and upstream
+    dependencies before release.
+  - [`tools/release_gate.py`](tools/release_gate.py) shares its checks with
+    [`run_gate.py`](run_gate.py). The local PR 55 run passed all 30 steps.
+    That result applies to the reviewed revision only.
 
 - [~] **cog-p5-02 — Documentation truth pass.**
   - Priority: P5.
-  - Depends on: cog-p0-03, cog-p1-01, cog-p2-03.
+  - Depends on: cog-p0, cog-p1-01, cog-p2-03.
   - Deliverable: implementation-aligned README, FAQ, configuration, parser,
     evaluation, and security documentation; aspirational claims are labeled.
   - Acceptance: folder-doc, link, docs-constant, and claim-scope audits pass
@@ -269,23 +192,19 @@ Source-of-truth rules:
 
 - [~] **cog-p5-03 — Supply-chain and release integrity.**
   - Priority: P5.
-  - Depends on: cog-p1-05, cog-p4-01.
+  - Depends on: cog-p1-05.
   - Deliverable: OpenAPI checks, dependency/license/SBOM report, reproducible
     wheel checks, package/API version consistency, pinned remote provenance,
     and CI wiring for clean-wheel attribution.
   - Acceptance: release artifacts can be rebuilt and independently attributed
     without network-dependent hidden inputs.
-  - Current state (2026-11-12): `audit_release_integrity.py` emits the release
-    report and CycloneDX-shaped SBOM, verifies wheel `RECORD` hashes and
-    byte-identical clean builds, checks OpenAPI request/response coverage, and
-    cross-checks the `upstream` extra against `cogant/uv.lock`. Pin-shape and
-    pointer-token validation moved to the shared `gnn.importers` reader in the
-    2026-11-12 pass, so the audit no longer keeps a second copy of it.
-    Independent CI execution and final human license review remain open:
-    hosted Actions is billing-locked org-wide, and the license review is an
-    owner action on `cogant/LICENSES.md` that no command can substitute for.
+  - [`audit_release_integrity.py`](tools/audit_release_integrity.py) emits
+    the report and SBOM, verifies wheel contents and reproducibility, checks
+    OpenAPI coverage and compares the optional upstream source with the lock.
+    Obtain independent CI evidence and human review of
+    [`cogant/LICENSES.md`](cogant/LICENSES.md).
 
-- [ ] **cog-p5-04 — Deprecation and maintenance policy.**
+- [~] **cog-p5-04 — Deprecation and maintenance policy.**
   - Priority: P5.
   - Depends on: cog-p1-01, cog-p1-02.
   - Deliverable: one supported interface for configuration and parser selection;
@@ -295,327 +214,8 @@ Source-of-truth rules:
 
 ## Execution order
 
-1. Complete P0 and make the current refactor green.
-2. Land canonical config, parser, pipeline, cache, and server contracts.
-3. Complete language/graph fixtures and capability-aware reporting.
-4. Finish robustness and held-out evidence gates without widening claims.
-5. Add scale and upstream integration as isolated capability tracks.
-6. Run the aggregate release gate, regenerate all publication artifacts, and
-   update `tasks.yaml` so only genuinely active/upcoming work remains in the
-   execution view while taskboard history stays outside this file.
-
-## Completed/Closed — 2026-08-01 hostile red-team pass
-
-Items implemented and closed this pass (each verified by a targeted test run,
-with Ruff clean and strict mypy clean on changed source; the full `not slow`
-suite remained at its documented 137-failure P0 baseline — see `cog-p0-02`).
-
-- [x] **ingest/files.py — symlink-containment guard.** `FileEnumerator.enumerate`
-  now resolves each enumerated path and rejects any whose real path escapes the
-  repo root (scope-escape / external-file-read). Regression test added
-  (`TestFileEnumerator.test_enumerate_rejects_symlink_outside_repo`).
-- [x] **ingest/repo.py — remote clone dir sanitisation.** `repo_name` is derived
-  via `Path(...).name` with a salted-hash fallback so a hostile URL cannot
-  escape `work_dir` or target an unrelated directory for `rmtree`.
-- [x] **cache/store.py — durable atomic writes.** fsync before rename so a crash
-  cannot leave a zero-length/incomplete entry that misleads `get_latest`.
-- [x] **cache/hasher.py — bounded memory + symlink containment.**
-  `hash_repo` now streams per file (no unbounded `bytes` buffer) and walks with
-  `os.walk(followlinks=False)`, pruning out-of-tree real paths from the digest.
-- [x] **graph/analysis.py — deterministic community + centrality sample.**
-  `louvain_communities(..., seed=0)` and `centrality_sample` uses the
-  deterministic `_centrality_sample_nodes(3)` instead of insertion order.
-- [x] **statespace/compiler.py — monotone preference weight.** Zero-confidence
-  constraints no longer boomerang to weight 1.0; certainty is monotone in weight
-  (test-pinned positive confidence values unchanged).
-- [x] **server/app.py — auth decoupled from rate limiting.** A configured
-  `auth_token` now protects every non-unlimited route, independent of
-  `rate_limited_paths` (previously `/api/v1/rules`, `/api/v1/metrics`, and any
-  newly added route silently skipped auth). Regression tests added
-  (`TestAuthDecoupling`).
-- [x] **server/app.py — redacted 500 envelopes.** The four 500-error sites no
-  longer leak `{Type}: {exc}` to remote clients; exceptions are logged
-  server-side and a static message returned (consistent with `/reverse`).
-- [x] **server/app.py — bounded rate-limiter memory.** Empty drained buckets are
-  pruned so `_RateLimiter._history` cannot grow unbounded across client IPs.
-- [x] **audit_test_names gate.** Fixed a content-regex false positive
-  (`"wave-3 debris"` descriptive prose → `"legacy campaign debris"`); the naming
-  audit now passes cleanly at HEAD.
-- [x] **test_metrics_api.py — de-tautologised assertion.**
-  `test_strict_isomorphism_count_is_strict_count` now asserts against the
-  authoritative METRICS ledger field instead of a self-comparison.
-- [x] **tasks.yaml — stale in-progress end dates.** Rolled forward internally
-  inconsistent past `end` dates for `cog-6`, `cog-7`, and `cog-m1`; the
-  `audit_roadmap_truth` and `audit_test_names` gates stay green.
-- [x] **run_all_runner.py — subprocess timeouts.** `run_cmd` accepts a `timeout`
-  and the remote `git clone` is bounded (300s, matching `ingest/repo.py`), with
-  a `TimeoutExpired` → exit 124 fail-closed path.
-
-## Major — Scoped (deferred) / resolved 2026-08-01 second pass
-
-- **M1 — Git option-injection → arbitrary command execution on clone.**
-  **IMPLEMENTED:** `tools/run_all_runner.py` and `ingest/repo.py` now validate
-  `git_url`/`git_ref` against allowlisted scheme/ref regexes (reject leading
-  `-`, shell metacharacters) and insert `--` before the URL. Regression tests
-  added in `tools/test_run_all_exit_code.py` and
-  `test_ingest_repo_remote_clone.py`.
-- **M2 — Synchronous pipeline work blocks the asyncio event loop.**
-  **IMPLEMENTED:** `/analyze`, `/roundtrip`, `/reverse` (v0 + v1) now wrap their
-  CPU-bound pipeline calls in `asyncio.to_thread`, so the middleware timeout and
-  concurrency cap are effective and liveness probes are not stalled.
-- **M3 — Coverage line-number decode is off-by-one.**
-  **VERIFIED FALSE POSITIVE — no change.** coverage.py's own `numbits_to_nums`
-  encodes line L at bit position L (confirmed against coverage 7.13.5 source and
-  round-trip: line 1 → `0x02`), and the original `byte_i*8+bit_i` decode was
-  correct. The reverted `+1` "fix" and its test edits were discarded.
-- **M4 — `TransitionMatrix.from_state_space` builds a silent uniform matrix.**
-  **IMPLEMENTED:** source/target states are now derived from each transition's
-  real `source_state`/`target_state` variable-id keys (which match the matrix
-  `states`), not from parsing `trans_id`. `set_transition` now fires and EFE /
-  free-energy planning runs on the actual dynamics. Regression test added.
-- **M5 — Stable-ID / graph-collision hazard + positional preference IDs.**
-  **IMPLEMENTED:** `normalize/identities.py` now includes `entity_type` in the
-  hash and length-prefixes every component (collision-free); `statespace/
-  compiler.py` keys preferences by `mapping_id` instead of positional `pref_{i}`.
-- **M6 — Untracked `_targeted.py` campaign-coverage cohort.**
-  **DOCUMENTED DECISION — no rename.** Direct inspection of the ~92
-  `_targeted.py` files (52k LOC) shows they are legitimate behavioral branch
-  tests with real assertions (e.g. default-config, graph-analysis, symlink
-  containment), not opaque coverage padding. Forcing a rename would be high-risk
-  churn for no correctness gain and would flip the naming gate red. Left as-is.
-- **M7 — `audit_test_names` (and related doc gates) not wired into CI / release.**
-  **IMPLEMENTED:** added a `test-names` step to `tools/release_gate.py` and a
-  matching CI step in `.github/workflows/ci.yml`; the gate dry-run passes.
-
-## Completed/Closed — 2026-08-18 fleet review pass
-
-Findings implemented this pass (commits d0b3522, 693ea24, and the test-contract
-batch). Baseline at pass start (2026-08-18, historical measurement): unit suite reported a triple-digit failure count; remote CI
-red on every push since 2026-06 (ruff-format drift + pre-commit end-of-file
-fixes); `check_coverage_table --strict` red (missing benchmark JSON sidecar).
-
-### Implemented
-
-- [x] **CI-blocking ruff-format drift** — 78 files reformatted (the exact set
-  failing `Ruff format --check` in hosted CI); end-of-file/trailing-whitespace
-  fixes in 5 files; `pre-commit run --all-files` fully green.
-- [x] **reverse/parser.py state-only D-vector collapse** — the legacy
-  aggregation branch collapsed a factor D vector to `[max(values)]`;
-  now preserved verbatim when it matches the declared cardinality.
-  Regression test added.
-- [x] **reverse/synthesizer.py zero-action smoke test** — generated
-  `test_smoke.py` always emitted the selector test; `N_ACTIONS == 0` made the
-  synthesized package's own tests fail. Selector test now gated on
-  `model.n_actions > 0`.
-- [x] **Stale test contracts aligned to the canonical post-673db14 API** —
-  ~35 test files updated: ConfigLoader returns validated `ProjectConfig`
-  models; `PipelineConfig` canonical stage list / `validate_assignment`;
-  construction-time rejection of unknown stages; server 403 workspace
-  boundary; fail-closed `detect_repo_languages`; SHA-256 cache layout;
-  no fabricated policy stubs; `Session=None` guard removed. Unit suite now
-  passes with zero non-environmental failures.
-- [x] **Benchmark artifact chain** — regenerated `suite_20260818.{json,md}`
-  from a real `bench_suite.py` run; JSON sidecar un-ignored and committed;
-  manuscript benchmark table + prose updated to the new snapshot;
-  `check_coverage_table --strict` green for the first time.
-
-### Open / deferred
-
-- [ ] **METRICS freshness** — `METRICS.yaml` was regenerated against the
-  current worktree (2026-08-19); the commit-bound freshness gate must be
-  re-run after these commits land (cog-p0-04 remains the tracking item).
-
-### Closed in the follow-up pass (2026-08-19)
-
-- [x] **GNNMatrices cardinality-vs-variable-count dimension inconsistency
-  (forward path).** Root cause: the forward pipeline's aggregate in-memory
-  matrices (fenced gnn-matrices block) carry one entry per state-space
-  *variable* while the StateSpaceBlock declares per-variable
-  *cardinalities*. For the calculator run the fenced block said
-  `D[[rows=1]]` while `s_f0[10]` was declared, so the reverse parser read
-  n_states=10 with D=[1.0] and the roundtrip step failed with
-  "D must contain 10 entries; received 1". Fix: `_normalize_reverse_dimensions`
-  (reverse/parser.py) now detects the degenerate single-entry aggregate
-  (one hidden factor, declared cardinality > 1, D=[1.0]) and broadcasts D
-  uniformly to the declared cardinality, broadcasts A's columns, and
-  expands B to identity transitions — matching the InitialParameterization
-  broadcast conventions. Regression test added
-  (`test_parse_degenerate_aggregate_d_expanded_to_declared_cardinality`).
-  Acceptance verified: `run_all` roundtrip:calculator passes (ROLE_PRESERVED
-  100%, failed_steps=0), `manuscript_figures.py --strict` passes,
-  `verify_manuscript_links` 0 broken (was 18),
-  `audit_publication_readiness --strict` verdict=ready blockers=0,
-  and the full unit suite is green (9200 passed / 0 failed).
-
-## Completed/Closed — 2026-08-02 docs-deep review pass
-
-Fleet docs-deep pass (historical review evidence retained in Git history).
-Findings below were verified against the live parser registry, CLI help, module
-layout, and METRICS.yaml before editing. Commits: `d86528c`, `d2d7156`.
-
-### Minor — implemented (✓)
-
-- [x] **Broken markdown fences** in `architecture/use_finalmappings_for_gnn_training.md`,
-  `architecture/6_export.md`, `architecture/analyze.md`,
-  `architecture/convert_to_node.md`, `architecture/enumerate_all_source_files.md`.
-- [x] **Stale "not yet linked from the main nav"** statement in `docs/playground.md`
-  (the Playground is in `mkdocs.yml` nav).
-- [x] **Missing file-map row** for `theory/roundtrip.md` in `docs/theory/AGENTS.md`.
-- [x] **Missing contents-table rows** for `network_analysis.md`, `static_analysis.md`,
-  `visualization.md` in `docs/reference/README.md`.
-
-### Medium — implemented (✓)
-
-- [x] **Wrong supported-language lists** (Java/C++/C#/Ruby/PHP advertised as
-  parsed) in `architecture/analyze_data_flow.md`, `enumerate_all_source_files.md`,
-  `ingest_a_remote_git_repository.md`, `convert_to_node.md`,
-  `use_finalmappings_for_gnn_training.md`, `api/pipelinerunner_api.md`.
-  Canonical set (live `cogant.parsers` registry): Python, JS/TS, experimental
-  Rust/Go.
-- [x] **Stale FAQ language statements** (`docs/faq.md` Q3, Q16, Q33 said Rust/Go
-  had no parser and Java/Rust were roadmap-only).
-- [x] **Stale roadmap limitations** (`roadmap/known_limitations_010.md` sections 1–2)
-  updated to the live parser registry and the implemented dynamic-enrichment stage.
-- [x] **Internal sandbox path leaks** (`/sessions/focused-bold-noether/mnt/cogant`)
-  removed from 3 architecture pages; replaced with package-root guidance.
-- [x] **Dead `translate/rules.py` paths + "8 concrete rules" counts** updated to the
-  `translate/rules/` package (22 rules, 5 families) in 4 docs.
-- [x] **Stale `cogant.semantics` import** and outdated `TranslationRule` example in
-  `architecture/rule_taxonomy.md` (now `cogant.schemas.*`, current ABC).
-- [x] **Stale version examples** `0.5.0 → 0.6.0` in `api/server.md` and
-  `export/reproducibility.md`.
-- [x] **Nonexistent `PipelineConfig.plugins` example** (incl. a Java entry) removed
-  from `api/pipelinerunner_api.md`.
-- [x] **`docs/changelog.md` drift** — resynced from `CHANGELOG.md` (the documented
-  `cp` convention); this also fixed the `../CHANGELOG.md` link that aborted
-  `mkdocs build --strict`.
-- [x] **78 dead absolute GitHub source links** (missing `cogant/` prefix) repaired
-  across `evaluation/`, `rnd/`, `reference/`, `theory/`, `tutorials/`.
-  `verify_doc_links.py` only checks relative links, so these 404s were uncaught.
-- [x] **Missing `cogant/SECURITY.md`** created (referenced by `docs/security/AGENTS.md`
-  and `docs/fix_links.py` but absent).
-- [x] **`audit_docs_constants.py` false positives on the changelog mirror** — the
-  changelog is a dated record, not active guidance; exception lists updated
-  (`/changelog.md` + preview-stubs scope). Gate green, ruff clean.
-- [x] **Stale `.github/README.md`** — server "ships no auth" claim (auth token now
-  required for non-loopback binds) and language list.
-- [x] **RFC 0001 defined GNN as "graph neural network"** — corrected to
-  Generalized Notation Notation (matches the rest of the corpus).
-- [x] **Stale `docs/CI.md`** — referenced `checkout@v4`/`setup-uv@v5`/`--strict`;
-  rewritten to match the real `docs.yml` (checkout@v5, setup-uv@v8.1.0, non-strict
-  build, peaceiris deploy).
-- [x] **Wrong roundtrip fixture breakdown** in `cogant/README.md` ("8 uncurated
-  third-party libraries" → 10 control-positive + 3 real-world + 12 zoo = 25).
-- [x] **Orphaned pages missing from the MkDocs nav** — added `api/server.md`,
-  `architecture/rule_taxonomy.md`, `architecture/static_analysis.md`,
-  `reference/batch_dashboard.md`, `reference/calibration_guide.md`,
-  `reference/network_analysis.md`, `reference/static_analysis.md`,
-  `reference/visualization.md`, `rnd/organization_state_spaces.md`,
-  `roadmap/version_060_planned.md`, `theory/roundtrip.md`,
-  `evaluation/heldout_pilot/README.md`, and the `learning-paths/README.md`
-  section index.
-
-### Open / deferred
-
-- [ ] **Notebook stubs** — `docs/notebooks/*.md` (12 pages) are deliberate
-  "(planned)" placeholders with one-line descriptions; filling them needs the
-  Jupyter toolchain and is a major effort. Left as-is (they are honestly labeled
-  in the nav).
-- [x] **Pre-existing audit test failure** — resolved: the 2026-08-19 fleet
-  review pass reconciled the qualifier regex; the targeted test now passes
-  5/5 (`uv run pytest -q --no-cov tests/test_audit_docs_constants.py`).
-- [x] **METRICS regeneration** — done in the 2026-09-08 pass:
-  `tools/regenerate_metrics.py` ran against commit-bound HEAD and
-  `check_metrics_fresh.py --fail-on-dirty` is green.
-
-## Completed/Closed — 2026-09-08 review-and-improvement pass
-
-Items implemented and closed this pass (verified by targeted runs; the full
-package suite is green — 9612 passed / 0 failed / 47 skipped, coverage
-94.61% against the 89% line gate):
-
-- [x] **Property-law tests re-pinned to the fail-closed renderer contract**
-  (`9ac186d`): laws 4/5/6 and the matrix-stochasticity laws built source
-  models with empty A/B/C/D and expected the renderer to invent defaults —
-  a contract `render_matrices_module` removed when matrix synthesis went
-  fail-closed. The strategies now supply complete valid matrices, and
-  law4/law5 exercise the degenerate aggregate broadcast (D `[1.0]` → uniform
-  over the declared cardinality; single-column A → column-stochastic
-  expansion).
-- [x] **Runner fail-fast evidence persistence** (`68ce23e`): `--fail-fast`
-  previously returned mid-loop before `run_manifest.json`/summary were
-  written, discarding every completed target's evidence. `FailFastExit`
-  now aborts after persisting the partial manifest and summary; capture
-  steps gained a 1800s timeout; interrupted git clones (dest without
-  `.git`) are repaired instead of poisoning every re-run; the `export-gnn`
-  check label now matches the recorded `export_gnn:{tid}` step name.
-- [x] **Gate honesty fixes** (`c14e1d9`): `audit_manuscript_math_adjacency`
-  no longer silently audits unsubstituted text when variable resolution
-  fails; `check_coverage_table` raises on missing/unparseable METRICS.yaml
-  instead of degrading benchmark sidecar comparisons.
-- [x] **cog-p1-02 — Explicit parser capabilities**: closed. The canonical
-  registry (`cogant/py/cogant/parsers/registry.py` with per-language
-  modules and `.pyi` stubs) plus the fallback/unavailable contract tests
-  (`tests/unit/test_ingest_language_detection_fallbacks.py`, 13/13 green)
-  satisfy the deliverable and acceptance. cog-p1-01 remains active: the
-  schema-version migration mechanism is still partial.
-- [x] **Template-contract test de-coupled from checkout directory case**
-  (`9ac186d`): a sidecar clone named `COGANT` no longer fails
-  `test_project_root_points_to_cogant_staging_root`.
-- [x] **August 2026 review open items**: the audit-test failure was
-  already fixed (see the ticked 2026-08-02 item above); METRICS.yaml
-  regenerated against commit-bound HEAD this pass; the 12 notebook stubs
-  remain deliberately open.
-
-## Completed/Closed — 2026-11-12 GNN-FEP cutover pass
-
-Work merged since the 2026-09-08 pass, recorded here because the active items
-above depend on it. Gate evidence measured at `7ef2c7e1` for this pass:
-`run_gate.py lint` pass (ruff check clean, 1042 files already formatted),
-`run_gate.py types` pass (strict mypy, 261 source files), `run_gate.py content`
-pass, `run_gate.py docs` pass (`mkdocs build --strict`; `verify_doc_links`
-scanned 386 files and 1599 links with 0 broken), and
-`tools/audit_roadmap_truth.py` 0 findings. `check_metrics_fresh.py
---fail-on-dirty` is red for the reason recorded in cog-p0-04.
-
-- [x] **GNN-FEP pin cutover to `v5.1.0`** (`687264a5`, PR #16). The pin is
-  `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`, recorded in
-  [`.github/gnn-pin.json`](.github/gnn-pin.json) and installed by the
-  `upstream` extra in [`cogant/pyproject.toml`](cogant/pyproject.toml). The
-  `gnn` arm now calls `python -m gnn.importers check --repo .
-  --require-pointer --workflow .github/workflows/ci.yml --job gnn-conformance`;
-  `tools/gnn_upstream_audit_surface.py` reads the expected revision through
-  `gnn.importers.read_pin`; `tools/audit_release_integrity.py` and
-  `tests/test_release_integrity_pin.py` lost their second copy of pin-shape and
-  pointer validation; and `cogant/scripts/gnn_conformance_probe.py` refuses a
-  run whose PEP 610 commit differs from the pin, so `standard`/`strict` results
-  describe the pinned parser.
-- [x] **`inferactively-pymdp` resolved at 1.0.5** (`7ef2c7e1`, PR #18). The
-  dependency is transitive through the pinned GNN extra, not a direct
-  requirement; `cd cogant && uv lock --upgrade-package inferactively-pymdp`
-  moved [`cogant/uv.lock`](cogant/uv.lock) from split 1.0.3/1.0.4 resolutions
-  to one 1.0.5 entry, 158 packages resolved, no other package moved.
-- [x] **Composable gate, and CI reduced to arm invocations** (`0f4f1f43`,
-  PR #15). [`run_gate.py`](run_gate.py) owns the arms (`lint`, `types`,
-  `content`, `docs`, `test-fast`, `test-property`, `test-full`, `gnn`,
-  `wheel`, `rust`, `manuscript`), `--prepare` performs one `uv sync` per job,
-  and `.github/workflows/ci.yml` no longer carries inline commands. The
-  remaining split against `tools/release_gate.py` is tracked as cog-p5-05.
-- [x] **Org-standard Python/uv setup in the CI job set** (`4255568b`, PR #12):
-  every job in `.github/workflows/ci.yml` uses the
-  `ActiveInferenceInstitute/.github/.github/actions/setup-python-uv@7159e67`
-  composite action instead of separate uv and Python steps. `docs.yml` and
-  `metrics-fresh.yml` still carry the older two-step setup; that remainder is
-  cog-p5-07.
-- [x] **Manuscript render command and receipt** (`0f4f1f43` PR #15,
-  `12b1e205` PR #17). [`scripts/render_manuscript.py`](scripts/render_manuscript.py)
-  injects the sections, renders the PDF and writes
-  [`docs/manuscript-render.json`](docs/manuscript-render.json) only after a
-  successful, non-trivial render; `tests/test_render_manuscript_receipt.py`
-  pins that contract; the `manuscript` arm runs the render plus
-  `docs/verify_manuscript_links.py`. The receipt's own verifiability is
-  cog-p5-06.
-- [x] **Staged GNN pin checks and docs** (`8aa7fcde` PR #13, `4ca6b811` PR #14,
-  `12b1e205` PR #17): `.github/GNN.md` states where the pin, the conformance
-  job and the pointer live, and the staged checks landed before the cutover
-  rather than with it.
+1. Complete pipeline, cache and server contracts.
+2. Complete language and graph fixtures and capability-aware reporting.
+3. Finish robustness and held-out evidence gates without widening claims.
+4. Qualify scale and upstream integration independently.
+5. Regenerate publication artifacts and run the aggregate gate for the release candidate.

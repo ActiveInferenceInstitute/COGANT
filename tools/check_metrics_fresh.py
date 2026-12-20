@@ -15,7 +15,7 @@
    commit that records the sha advances HEAD beyond it — so freshness is judged
    against source changes, not exact-equality. By default the script also
    warns when the worktree is dirty; ``--fail-on-dirty`` requires a clean
-   checkout, verifiable Git history and a coverage report for release/CI.
+   checkout, verifiable Git history and coverage and roundtrip evidence.
 
 3. **Roundtrip-status / score-source laundering** (added 2026-05-19,
    extended 2026-05-21) — the per-target ``roundtrip_status`` distribution
@@ -27,7 +27,8 @@
    stripped to unscored rows — leaving METRICS.yaml asserting
    ``role_preserved_count: N`` or ``mean_role_preservation_score: 1.0``
    while the current regen would tag every row as ``NON_NATIVE`` and leave
-   native aggregate score fields null.
+   native aggregate score fields null. Strict checks also reconcile each
+   target by group and repository against the nonempty ledger.
 
 Anything NOT checked here (ruff, mypy, test counts, ablation deltas) is
 deliberately out of scope: this is a *fast* pre-commit / pre-PR guard. The
@@ -37,7 +38,7 @@ is still the authoritative source of truth.
 Exit codes
 ----------
 * ``0`` — METRICS.yaml is in sync OR a prerequisite (coverage.json,
-          git) is unavailable in non-strict mode.
+          roundtrip_results.jsonl, git) is unavailable in non-strict mode.
 * ``1`` — detected drift OR the YAML is missing / malformed.
 
 Invocation is directory-independent (paths anchored on ``__file__``); you
@@ -55,8 +56,10 @@ import argparse
 import json
 import math
 import re
+import statistics
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -81,7 +84,7 @@ def _fail(msg: str) -> None:
     """Print a helpful out-of-sync metrics message to stderr and exit 1."""
     print("METRICS.yaml is OUT OF SYNC:", file=sys.stderr)
     print(f"  {msg}", file=sys.stderr)
-    print("", file=sys.stderr)
+    print(file=sys.stderr)
     print("Fix by regenerating and committing:", file=sys.stderr)
     print("  cd cogant && uv run python ../tools/regenerate_metrics.py", file=sys.stderr)
     print("  git add cogant/evaluation/METRICS.yaml && git commit", file=sys.stderr)
@@ -289,7 +292,9 @@ def check_git_sha(metrics: dict, *, fail_on_dirty: bool = False) -> None:
         f"{preview}"
     )
     if fail_on_dirty:
-        _fail(message)
+        print(f"check_metrics_fresh: {message}", file=sys.stderr)
+        print("Review the working tree and retry from a clean checkout.", file=sys.stderr)
+        raise SystemExit(1)
     print(f"check_metrics_fresh: WARNING: {message}", file=sys.stderr)
 
 
@@ -299,23 +304,17 @@ def check_git_sha(metrics: dict, *, fail_on_dirty: bool = False) -> None:
 
 
 _JSONL_PATH = COGANT_DIR / "evaluation" / "dataset" / "roundtrip_results.jsonl"
-_ROLE_COUNT_KEYS = (
-    "orig_n_hidden",
-    "orig_n_obs",
-    "orig_n_actions",
-)
+_PRESERVED_STATUSES = {"STRUCTURALLY_ISOMORPHIC", "ROLE_PRESERVED"}
+_ROUNDTRIP_STATUSES = _PRESERVED_STATUSES | {"DRIFT", "FAILED", "NON_NATIVE"}
 
 
 def _classify_row(entry: dict) -> str:
-    """Mirror ``tools/regenerate_metrics.py:_status()`` exactly.
-
-    Keep the body of this function lockstep with the regenerator. The
-    regression test ``test_check_metrics_fresh_roundtrip_status_guard.py``
-    proves the two implementations agree on the shipped fixtures.
-    """
-    status = entry.get("roundtrip_status")
-    if status:
-        return str(status)
+    """Use explicit native statuses and preserve the historical tier fallback."""
+    if "roundtrip_status" in entry:
+        status = entry["roundtrip_status"]
+        if not isinstance(status, str) or status not in _ROUNDTRIP_STATUSES:
+            raise ValueError(f"unsupported roundtrip_status {status!r}")
+        return status
     if "role_preservation_score" not in entry:
         return "NON_NATIVE"
     tier = str(entry.get("tier") or "").upper()
@@ -326,125 +325,184 @@ def _classify_row(entry: dict) -> str:
     return "FAILED" if entry.get("error") else "DRIFT"
 
 
-def _score_source(entry: dict) -> str:
-    """Mirror the regenerator's role-score provenance classification."""
-    if "role_preservation_score" in entry:
-        return "current_native"
-    return "empty"
+def _target_identity(row: dict, name_key: str) -> tuple[str, str]:
+    for key in ("group", name_key):
+        value = row.get(key)
+        if not isinstance(value, str) or not value.strip() or value != value.strip():
+            raise ValueError(f"{key} must be a nonblank string without surrounding whitespace")
+    return row["group"], row[name_key]
 
 
-def _aggregate_score_source(rows: list[dict]) -> str:
-    sources = {_score_source(row) for row in rows}
-    if not rows or sources == {"empty"}:
-        return "empty"
-    if "current_native" in sources and sources - {"current_native", "empty"}:
-        return "mixed"
-    return "current_native"
+def _validate_roundtrip_row(row: dict, *, strict: bool) -> None:
+    status = _classify_row(row)
+    # Historical rows used tier and epsilon in place of native outcomes.
+    if strict and "roundtrip_status" not in row and status == "NON_NATIVE" and not (
+        row.get("tier") or "epsilon" in row
+    ):
+        raise ValueError("missing roundtrip_status or historical result")
+    if "role_preservation_score" in row:
+        score = row["role_preservation_score"]
+        if type(score) not in (float, int) or not 0 <= score <= 1:
+            raise ValueError("role_preservation_score must be a finite number between 0 and 1")
+        if status == "NON_NATIVE":
+            raise ValueError("NON_NATIVE rows cannot supply a native role_preservation_score")
+    elif strict and status not in {"FAILED", "NON_NATIVE"}:
+        raise ValueError(f"{status} requires a native role_preservation_score")
+
+    if (
+        strict
+        and "structurally_isomorphic" in row
+        and status in _PRESERVED_STATUSES | {"DRIFT"}
+        and row["structurally_isomorphic"] is not (status == "STRUCTURALLY_ISOMORPHIC")
+    ):
+        raise ValueError("structurally_isomorphic disagrees with roundtrip_status")
+
+    source_roles = 0
+    for role in ("hidden", "obs", "actions"):
+        for prefix in ("orig", "synth"):
+            key = f"{prefix}_n_{role}"
+            count = row.get(key, 0)
+            if type(count) is not int or count < 0:
+                raise ValueError(f"{key} must be a nonnegative integer")
+            if prefix == "orig":
+                source_roles += count
+    if (
+        "control_positive" in (row.get("fixture_group"), row.get("group"))
+        and status not in {"FAILED", "NON_NATIVE"}
+        and not source_roles
+    ):
+        raise ValueError(f"control_positive/{row.get('repo')}: source role count is zero")
 
 
-def _source_role_total(row: dict) -> int:
-    return sum(int(row.get(key) or 0) for key in _ROLE_COUNT_KEYS)
+def read_roundtrip_ledger(path: Path, *, strict: bool = True) -> list[dict]:
+    """Read the same validated evidence in the release gate and the generator."""
+    rows: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    with path.open(encoding="utf-8") as stream:
+        for number, line in enumerate(stream, 1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+                if not isinstance(row, dict):
+                    raise TypeError("expected a JSON object")
+                _validate_roundtrip_row(row, strict=strict)
+                # Older distribution-only checks accepted rows without identities.
+                if strict or "group" in row or "repo" in row:
+                    identity = _target_identity(row, "repo")
+                    if identity in seen:
+                        raise ValueError(f"duplicate target {identity[0]}/{identity[1]}")
+                    seen.add(identity)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"line {number}: {exc}") from exc
+            rows.append(row)
+    if strict and not rows:
+        raise ValueError("strict metrics require a nonempty roundtrip ledger")
+    return rows
 
 
-def _check_control_positive_rows_are_role_bearing(rows: list[dict]) -> list[str]:
-    defects: list[str] = []
-    for row in rows:
-        if row.get("fixture_group") != "control_positive" and row.get("group") != "control_positive":
-            continue
-        if _classify_row(row) in {"FAILED", "NON_NATIVE"}:
-            continue
-        if _source_role_total(row) == 0:
-            repo = row.get("repo", "<unknown>")
-            defects.append(
-                f"  control_positive/{repo}: source role count is zero; "
-                "this fixture cannot support a role-preservation claim"
-            )
-    return defects
+def _scaffolding_fraction(row: dict) -> float | None:
+    """Return the share of synthesized roles above the original role count."""
+    roles = ("hidden", "obs", "actions")
+    if not any(f"{prefix}_n_{role}" in row for prefix in ("orig", "synth") for role in roles):
+        return None
+    original = sum(row.get(f"orig_n_{role}", 0) for role in roles)
+    synthesized = sum(row.get(f"synth_n_{role}", 0) for role in roles)
+    return round((synthesized - original) / synthesized, 4) if synthesized else 0.0
 
 
-def check_roundtrip_status_distribution(metrics: dict) -> None:
-    """Catch the F1/F19 laundering pattern: METRICS asserts a non-zero
-    ``role_preserved_count`` while the current data file would produce zero.
+def roundtrip_outcome(row: dict) -> dict:
+    """Project an identified ledger row into the recorded per-target outcome."""
+    status = _classify_row(row)
+    score = row.get("role_preservation_score")
+    return {
+        "name": row["repo"],
+        "group": row["group"],
+        "role_preservation_score": float(score) if score is not None else None,
+        "role_preservation_score_source": "current_native" if score is not None else "empty",
+        "scaffolding_fraction": _scaffolding_fraction(row),
+        "roundtrip_status": status,
+        "strict_structural": status == "STRUCTURALLY_ISOMORPHIC",
+        "role_preserved": status in _PRESERVED_STATUSES,
+    }
 
-    Implementation: re-classify every row in ``roundtrip_results.jsonl``
-    via the same ``_status()`` logic used by the regenerator, recount
-    ``role_preserved_count`` / ``strict_isomorphism_count`` /
-    ``drift_count`` / ``failed_count``, and assert each matches the
-    committed METRICS.yaml value. Mismatch is a freshness defect — the
-    data file has changed since the last regen, or the regen logic has
-    changed since the last METRICS write.
-    """
-    if not _JSONL_PATH.exists():
+
+def roundtrip_summary(rows: list[dict]) -> dict:
+    """Count strict isomorphisms as a subset of preserved roles."""
+    counts = Counter(_classify_row(row) for row in rows)
+    scores = [
+        float(row["role_preservation_score"]) for row in rows if "role_preservation_score" in row
+    ]
+    return {
+        "total_targets": len(rows),
+        "role_preserved_count": sum(counts[status] for status in _PRESERVED_STATUSES),
+        "strict_isomorphism_count": counts["STRUCTURALLY_ISOMORPHIC"],
+        "drift_count": counts["DRIFT"],
+        "failed_count": counts["FAILED"],
+        "non_native_count": counts["NON_NATIVE"],
+        "role_preservation_score_source": "current_native" if scores else "empty",
+        "mean_role_preservation_score": round(statistics.mean(scores), 4) if scores else None,
+        "median_role_preservation_score": round(statistics.median(scores), 4) if scores else None,
+        "min_role_preservation_score": min(scores) if scores else None,
+        "max_role_preservation_score": max(scores) if scores else None,
+    }
+
+
+def _check_target_outcomes(rows: list[dict], recorded: object) -> None:
+    """Compare by identity so reordering rows cannot disguise substitutions."""
+    pending = {(row["group"], row["repo"]): roundtrip_outcome(row) for row in rows}
+    if not isinstance(recorded, list) or len(recorded) != len(pending):
+        raise ValueError(f"per_target must contain exactly {len(pending)} targets")
+    for index, target in enumerate(recorded):
+        if not isinstance(target, dict):
+            raise TypeError(f"per_target[{index}] must be a mapping")
+        identity = _target_identity(target, "name")
+        outcome = pending.pop(identity, None)
+        if outcome is None:
+            raise ValueError(f"per_target[{index}] duplicate or unexpected target {identity!r}")
+        for key, want in outcome.items():
+            got = target.get(key)
+            if key not in target or type(got) is not type(want) or got != want:
+                raise ValueError(f"per_target[{index}].{key} for {identity!r} must be {want!r}")
+
+
+def check_roundtrip_status_distribution(metrics: dict, *, required: bool = False) -> None:
+    """Reconcile the recorded distribution with the JSONL ledger."""
+    if not required and not _JSONL_PATH.exists():
         print(
             f"check_metrics_fresh: {_JSONL_PATH} not found — skipping roundtrip distribution check",
             file=sys.stderr,
         )
         return
-    rows: list[dict] = []
-    with _JSONL_PATH.open("r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                rows.append(json.loads(line))
-            except json.JSONDecodeError as e:
-                _fail(f"{_JSONL_PATH}: invalid JSON line: {e}")
-    statuses = [_classify_row(e) for e in rows]
-    expected = {
-        "total_targets": len(rows),
-        "role_preserved_count": sum(
-            1 for s in statuses if s in {"STRUCTURALLY_ISOMORPHIC", "ROLE_PRESERVED"}
-        ),
-        "strict_isomorphism_count": sum(1 for s in statuses if s == "STRUCTURALLY_ISOMORPHIC"),
-        "drift_count": sum(1 for s in statuses if s == "DRIFT"),
-        "failed_count": sum(1 for s in statuses if s == "FAILED"),
-        "non_native_count": sum(1 for s in statuses if s == "NON_NATIVE"),
-        "role_preservation_score_source": _aggregate_score_source(rows),
-    }
-    native_scores = [float(row["role_preservation_score"]) for row in rows if "role_preservation_score" in row]
-    expected_score_fields = {
-        "mean_role_preservation_score": None,
-        "median_role_preservation_score": None,
-        "min_role_preservation_score": None,
-        "max_role_preservation_score": None,
-    }
-    if native_scores:
-        import statistics
+    try:
+        rows = read_roundtrip_ledger(_JSONL_PATH, strict=required)
+    except (OSError, ValueError) as exc:
+        _fail(f"could not read {_JSONL_PATH}: {exc}")
 
-        expected_score_fields = {
-            "mean_role_preservation_score": round(statistics.mean(native_scores), 4),
-            "median_role_preservation_score": round(statistics.median(native_scores), 4),
-            "min_role_preservation_score": min(native_scores),
-            "max_role_preservation_score": max(native_scores),
-        }
-    corpus_defects = _check_control_positive_rows_are_role_bearing(rows)
-    roundtrip = (metrics.get("evaluation") or {}).get("roundtrip") or {}
-    drifts: list[str] = list(corpus_defects)
-    for key, want in expected.items():
+    evaluation = metrics.get("evaluation")
+    roundtrip = evaluation.get("roundtrip") if isinstance(evaluation, dict) else None
+    if not isinstance(roundtrip, dict):
+        _fail("METRICS.yaml evaluation.roundtrip must be a mapping")
+    drifts: list[str] = []
+    for key, want in roundtrip_summary(rows).items():
         got = roundtrip.get(key)
-        if got is None:
+        if key not in roundtrip and (required or want is not None):
             drifts.append(f"  {key}: missing in METRICS.yaml; expected {want}")
             continue
-        if isinstance(want, str):
-            if str(got) != want:
-                drifts.append(f"  {key}: METRICS.yaml={got!r} but live classification produces {want!r}")
-            continue
-        if int(got) != want:
-            drifts.append(f"  {key}: METRICS.yaml={got} but live classification produces {want}")
-    for key, want in expected_score_fields.items():
-        got = roundtrip.get(key)
-        if want is None:
-            if got is not None:
-                drifts.append(
-                    f"  {key}: METRICS.yaml={got} but current native rows are absent, so expected null"
-                )
-            continue
-        if got is None:
-            drifts.append(f"  {key}: missing in METRICS.yaml; expected {want}")
-            continue
-        if type(got) not in (int, float) or not math.isclose(got, want, rel_tol=0, abs_tol=0.0001):
-            drifts.append(f"  {key}: METRICS.yaml={got} but live native-score stats produce {want}")
+        if isinstance(want, float):
+            matches = type(got) in (int, float) and 0 <= got <= 1 and math.isclose(
+                got, want, rel_tol=0, abs_tol=0 if required else 0.0001
+            )
+        else:
+            # A bool, a numeric string or a fractional count is never an integer counter.
+            matches = type(got) is type(want) and got == want
+        if not matches:
+            drifts.append(f"  {key}: METRICS.yaml={got!r} but live classification produces {want!r}")
+    if required:
+        try:
+            _check_target_outcomes(rows, roundtrip.get("per_target"))
+        except (TypeError, ValueError) as exc:
+            drifts.append(f"  {exc}")
     if drifts:
         msg = (
             "roundtrip status distribution mismatch — METRICS.yaml is out of sync "
@@ -464,14 +522,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--fail-on-dirty",
         action="store_true",
-        help="Require coverage evidence, verified Git history and a clean worktree.",
+        help="Require coverage and roundtrip evidence, verified Git history and a clean worktree.",
     )
     args = parser.parse_args(argv)
 
     metrics = _load_metrics()
     check_coverage_percent(metrics, required=args.fail_on_dirty)
     check_git_sha(metrics, fail_on_dirty=args.fail_on_dirty)
-    check_roundtrip_status_distribution(metrics)
+    check_roundtrip_status_distribution(metrics, required=args.fail_on_dirty)
     print("check_metrics_fresh: METRICS.yaml is in sync")
     return 0
 

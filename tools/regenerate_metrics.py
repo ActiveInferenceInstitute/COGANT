@@ -12,8 +12,8 @@ or equivalently::
     uv run python projects/working/cogant/tools/regenerate_metrics.py  # parent template root
 
 The script probes the live repository at call time: it runs pytest,
-mypy, and ruff against ``cogant/py/cogant/``; reads ``coverage.json``
-(if present); walks the AST of every source file; and parses the
+mypy, and ruff against ``cogant/py/cogant/``; verifies fresh coverage
+and JUnit reports; walks the AST of every source file; and parses the
 roundtrip-evaluation JSONL. All of that is then written to
 ``cogant/evaluation/METRICS.yaml`` with an auto-generated header.
 
@@ -30,9 +30,9 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import re
 import shlex
-import statistics
 import subprocess
 import sys
 import tempfile
@@ -74,7 +74,9 @@ def _run(cmd: str, cwd: Path | None = None, timeout: int = 180) -> tuple[int, st
         result = subprocess.run(
             cmd,
             shell=True,
+            check=False,
             cwd=cwd or REPO_ROOT,
+            env={**os.environ, "PYTEST_ADDOPTS": ""},
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -94,20 +96,21 @@ def _count_files(directory: Path, pattern: str) -> int:
     return len(list(directory.rglob(pattern)))
 
 
-def _ensure_trailing_newline(path: Path) -> None:
-    """Normalize a generated text artifact to end with a newline.
-
-    ``pytest-cov`` writes ``coverage.json`` without a trailing newline, which
-    the repository's ``end-of-file-fixer`` pre-commit hook rejects — committing
-    the raw report is what turns CI red right after a regeneration. Keep the
-    probe's own output hook-clean instead of relying on a manual fix-up.
-    """
+def _publish_coverage(path: Path, contents: bytes) -> None:
+    """Atomically publish the validated bytes with exactly one final newline."""
+    temporary = None
     try:
-        text = path.read_text(encoding="utf-8")
-    except OSError:
-        return
-    if text and not text.endswith("\n"):
-        path.write_text(text + "\n", encoding="utf-8")
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".coverage-", delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(contents.rstrip(b"\r\n") + b"\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    except OSError as exc:
+        raise MetricsProbeError(f"Cannot publish coverage report: {path}: {exc}") from exc
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 # ---------------------------------------------------------------------------
@@ -148,45 +151,21 @@ def get_python_min_from_pyproject() -> str:
 
 def get_default_runner_stages() -> list[str]:
     """Ordered stage names from :class:`cogant.api.pipeline.PipelineConfig` defaults."""
-    py_root = COGANT_DIR / "py"
-    if not py_root.is_dir():
-        return [
-            "ingest",
-            "static",
-            "normalize",
-            "graph",
-            "dynamic",
-            "translate",
-            "statespace",
-            "process",
-            "export",
-            "validate",
-        ]
-    insert_at = str(py_root.resolve())
-    if insert_at not in sys.path:
-        sys.path.insert(0, insert_at)
+    py_root = (COGANT_DIR / "py").resolve()
+    if not (py_root / "cogant/api/pipeline.py").is_file():
+        raise MetricsProbeError(f"Missing pipeline module under {py_root}")
+    if str(py_root) not in sys.path:
+        sys.path.insert(0, str(py_root))
     try:
-        from cogant.api.pipeline import PipelineConfig  # noqa: PLC0415
-
-        return list(PipelineConfig().stages)
-    except Exception as exc:  # pragma: no cover - import guard for stripped checkouts
-        print(
-            f"WARNING: could not import PipelineConfig for runner stages ({exc}); "
-            "using static fallback list.",
-            file=sys.stderr,
-        )
-        return [
-            "ingest",
-            "static",
-            "normalize",
-            "graph",
-            "dynamic",
-            "translate",
-            "statespace",
-            "process",
-            "export",
-            "validate",
-        ]
+        from cogant.api import pipeline
+    except ImportError as exc:
+        raise MetricsProbeError(f"Cannot import PipelineConfig: {exc}") from exc
+    if Path(pipeline.__file__).resolve() != py_root / "cogant/api/pipeline.py":
+        raise MetricsProbeError(f"PipelineConfig resolved outside the checkout: {pipeline.__file__}")
+    stages = list(pipeline.PipelineConfig().stages)
+    if not stages or any(not isinstance(stage, str) or not stage.strip() for stage in stages):
+        raise MetricsProbeError("PipelineConfig did not supply named stages")
+    return stages
 
 
 # ---------------------------------------------------------------------------
@@ -226,8 +205,8 @@ def get_test_file_counts() -> dict[str, int]:
 def get_test_count_total() -> int:
     """Run pytest --collect-only and parse 'N selected'."""
     try:
-        rc, out = _run(
-            "uv run pytest tests/ --collect-only -q --no-cov 2>&1",
+        _, out = _run(
+            "uv run pytest tests/ -k '' -m '' --collect-only -q --no-cov 2>&1",
             cwd=COGANT_DIR,
             timeout=120,
         )
@@ -257,9 +236,15 @@ def _test_total_from_report(path: Path, counts: dict[str, int]) -> int:
         report = ET.parse(path).getroot()
     except (OSError, ET.ParseError) as exc:
         raise MetricsProbeError(f"Invalid pytest receipt: {path}: {exc}") from exc
-    total = len(list(report.iter("testcase")))
+    cases = list(report.iter("testcase"))
+    total = len(cases)
     if total <= 0 or total != sum(counts.values()):
         raise MetricsProbeError(f"JUnit total {total} disagrees with pytest summary {counts}")
+    if any(case.find("failure") is not None or case.find("error") is not None for case in cases):
+        raise MetricsProbeError(f"JUnit contains failed tests or errors: {path}")
+    skipped = sum(case.find("skipped") is not None for case in cases)
+    if skipped != counts.get("skipped", 0) + counts.get("xfailed", 0):
+        raise MetricsProbeError(f"JUnit skipped count {skipped} disagrees with pytest summary {counts}")
     return total
 
 
@@ -278,15 +263,17 @@ def get_test_results_and_coverage() -> tuple[dict[str, int], float, float, int]:
         ``coverage.json``, and ``suite_runtime_s`` is the wall-clock seconds
         parsed from pytest's terminal summary line (0.0 on parse failure).
     """
-    coverage_json = COGANT_DIR / "coverage.json"
-    report_path = Path(tempfile.mkdtemp(prefix="cogant-metrics-")) / "tests.xml"
+    receipt_dir = Path(tempfile.mkdtemp(prefix="cogant-metrics-"))
+    coverage_json = receipt_dir / "coverage.json"
+    report_path = receipt_dir / "tests.xml"
 
     test_result = {"passing": 0, "failing": 0, "skipped": 0, "xfailed": 0, "xpassed": 0}
     suite_runtime_s: float = 0.0
     try:
-        rc, out = _run(
-            "uv run pytest tests/ -q --tb=short -p no:warnings --no-header "
-            "--cov=py/cogant --cov-report=json:coverage.json "
+        _, out = _run(
+            # Caller selections, --last-failed and --no-cov must not narrow this measurement.
+            "uv run pytest tests/ -k '' -m '' -q --tb=short -p no:warnings --no-header "
+            f"--cov=py/cogant --cov-report=json:{shlex.quote(str(coverage_json))} "
             f"--junitxml={shlex.quote(str(report_path))} 2>&1",
             cwd=COGANT_DIR,
             # The full ~9.7k-test suite takes ~57 min single-process (no
@@ -333,16 +320,21 @@ def get_test_results_and_coverage() -> tuple[dict[str, int], float, float, int]:
 
     if test_result["passing"] <= 0 or suite_runtime_s <= 0:
         raise MetricsProbeError(f"Could not parse successful pytest summary:\n{out}")
-    _ensure_trailing_newline(coverage_json)
+    if re.search(r"\b[1-9]\d* deselected\b", out):
+        raise MetricsProbeError("pytest deselected tests during a full metrics run")
+    total = _test_total_from_report(report_path, test_result)
     try:
-        data = json.loads(coverage_json.read_text())
-        coverage_pct = round(float(data["totals"]["percent_covered"]), 2)
+        contents = coverage_json.read_bytes()
+        data = json.loads(contents.decode("utf-8"))
+        percentage = data["totals"]["percent_covered"]
+        if type(percentage) not in (int, float) or not 0 < percentage <= 100:
+            raise ValueError("expected a finite coverage percentage in (0, 100]")
+        if not isinstance(data.get("files"), dict) or not data["files"]:
+            raise ValueError("missing coverage measurements for package files")
+        coverage_pct = round(percentage, 2)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise MetricsProbeError(f"Invalid coverage report: {coverage_json}: {exc}") from exc
-    if not 0 < coverage_pct <= 100:
-        raise MetricsProbeError(f"Invalid coverage percentage: {coverage_pct}")
-
-    total = _test_total_from_report(report_path, test_result)
+    _publish_coverage(COGANT_DIR / "coverage.json", contents)
     print(f"  pytest receipt: {report_path}", file=sys.stderr)
     print(f"  tests: {test_result}; total={total}; coverage={coverage_pct}%", file=sys.stderr)
     return test_result, coverage_pct, suite_runtime_s, total
@@ -457,131 +449,22 @@ def analyze_python_source() -> dict[str, int]:
 
 
 def parse_roundtrip_results() -> dict:
-    jsonl_path = EVAL_DIR / "dataset" / "roundtrip_results.jsonl"
-    if not jsonl_path.exists():
-        return {
-            "total_targets": 0,
-            "role_preserved_count": 0,
-            "strict_isomorphism_count": 0,
-            "drift_count": 0,
-            "failed_count": 0,
-            "non_native_count": 0,
-            "role_preservation_score_source": "empty",
-            "mean_role_preservation_score": None,
-            "median_role_preservation_score": None,
-            "min_role_preservation_score": None,
-            "max_role_preservation_score": None,
-            "per_target": [],
-        }
-
-    entries = []
-    with open(jsonl_path) as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                entries.append(json.loads(line))
-
-    def _status(entry: dict) -> str:
-        status = entry.get("roundtrip_status")
-        if status:
-            return str(status)
-        if "role_preservation_score" not in entry:
-            return "NON_NATIVE"
-        tier = str(entry.get("tier") or "").upper()
-        if tier == "ISOMORPHIC":
-            return "ROLE_PRESERVED"
-        if tier == "APPROXIMATE":
-            return "DRIFT"
-        if tier == "DIVERGENT":
-            return "DRIFT"
-        return "FAILED" if entry.get("error") else "DRIFT"
-
-    def _role_score(entry: dict) -> float | None:
-        if "role_preservation_score" in entry:
-            return float(entry["role_preservation_score"])
-        return None
-
-    def _score_source(entry: dict) -> str:
-        if "role_preservation_score" in entry:
-            return "current_native"
-        return "empty"
-
-    def _scaffolding_fraction(entry: dict) -> float | None:
-        """Compute the synthesizer-inflation fraction per RedTeam F23.
-
-        Sums ``synth_*`` minus ``orig_*`` over the per-role count fields
-        present on the row (``orig_n_hidden``, ``orig_n_obs``,
-        ``orig_n_actions``, ``synth_n_*``), normalised by the synth
-        total. Returns ``None`` when neither side has any counts on the
-        row (e.g. for unscored rows that carry no per-role
-        breakdown). Returns 0.0 when the synth total is also zero so
-        the fraction is undefined-but-conventionally-zero.
-        """
-        role_keys = ("hidden", "obs", "actions")
-        orig_total = 0
-        synth_total = 0
-        any_present = False
-        for k in role_keys:
-            orig_v = entry.get(f"orig_n_{k}")
-            synth_v = entry.get(f"synth_n_{k}")
-            if orig_v is not None:
-                any_present = True
-                try:
-                    orig_total += int(orig_v)
-                except (TypeError, ValueError):
-                    pass
-            if synth_v is not None:
-                any_present = True
-                try:
-                    synth_total += int(synth_v)
-                except (TypeError, ValueError):
-                    pass
-        if not any_present:
-            return None
-        if synth_total <= 0:
-            return 0.0
-        return round((synth_total - orig_total) / synth_total, 4)
-
-    statuses = [_status(e) for e in entries]
-    native_scores = [
-        float(e["role_preservation_score"]) for e in entries if "role_preservation_score" in e
-    ]
-    score_sources = {_score_source(e) for e in entries}
-    if not entries or score_sources == {"empty"}:
-        role_score_source = "empty"
-    elif "current_native" in score_sources and score_sources - {"current_native", "empty"}:
-        role_score_source = "mixed"
-    else:
-        role_score_source = "current_native"
-    role_preserved = sum(
-        1 for status in statuses if status in {"STRUCTURALLY_ISOMORPHIC", "ROLE_PRESERVED"}
+    """Require the same nonempty, validated ledger as strict release checks."""
+    from check_metrics_fresh import (
+        read_roundtrip_ledger,
+        roundtrip_outcome,
+        roundtrip_summary,
     )
-    strict = sum(1 for status in statuses if status == "STRUCTURALLY_ISOMORPHIC")
-    drift = sum(1 for status in statuses if status == "DRIFT")
-    failed = sum(1 for status in statuses if status == "FAILED")
-    non_native = sum(1 for status in statuses if status == "NON_NATIVE")
+
+    jsonl_path = EVAL_DIR / "dataset" / "roundtrip_results.jsonl"
+    try:
+        entries = read_roundtrip_ledger(jsonl_path)
+    except (OSError, ValueError) as exc:
+        raise MetricsProbeError(f"could not read {jsonl_path}: {exc}") from exc
 
     per_target = [
         {
-            "name": e["repo"],
-            "group": e["group"],
-            "role_preservation_score": _role_score(e),
-            "role_preservation_score_source": _score_source(e),
-            # Synthesizer-inflation diagnostic (RedTeam F23, 2026-05-20).
-            # scaffolding_fraction = (sum(synth_*) - sum(orig_*)) / sum(synth_*)
-            # over the per-role count fields when they are present on the
-            # row. A value near 0.0 means the synthesizer emitted ≈ the same
-            # role counts the origin graph had; values near 1.0 mean the
-            # synth side is dominated by scaffolding (newly-introduced
-            # roles that did not appear in the origin multiset). Read this
-            # alongside ``role_preservation_score`` to know how much of a
-            # 1.0 RP score is faithful preservation vs scaffolding
-            # inflation that happens to clear the min/max similarity
-            # ceiling.
-            "scaffolding_fraction": _scaffolding_fraction(e),
-            "roundtrip_status": _status(e),
-            "strict_structural": _status(e) == "STRUCTURALLY_ISOMORPHIC",
-            "role_preserved": _status(e) in {"STRUCTURALLY_ISOMORPHIC", "ROLE_PRESERVED"},
+            **roundtrip_outcome(e),
             "fixture_group": e.get("fixture_group", e.get("group", "")),
             "file_count": e.get("file_count", 0),
             "loc": e.get("loc", 0),
@@ -596,24 +479,7 @@ def parse_roundtrip_results() -> dict:
         for e in entries
     ]
 
-    return {
-        "total_targets": len(entries),
-        "role_preserved_count": role_preserved,
-        "strict_isomorphism_count": strict,
-        "drift_count": drift,
-        "failed_count": failed,
-        "non_native_count": non_native,
-        "role_preservation_score_source": role_score_source,
-        "mean_role_preservation_score": (
-            round(statistics.mean(native_scores), 4) if native_scores else None
-        ),
-        "median_role_preservation_score": (
-            round(statistics.median(native_scores), 4) if native_scores else None
-        ),
-        "min_role_preservation_score": min(native_scores) if native_scores else None,
-        "max_role_preservation_score": max(native_scores) if native_scores else None,
-        "per_target": per_target,
-    }
+    return {**roundtrip_summary(entries), "per_target": per_target}
 
 
 # ---------------------------------------------------------------------------
@@ -825,6 +691,9 @@ def main() -> None:
         )
         sys.exit(1)
 
+    # Reject missing or invalid evidence before launching costly test and coverage probes.
+    roundtrip = parse_roundtrip_results()
+    runner_stages = get_default_runner_stages()
     from regenerate_ablation import PACKAGED_FIXTURES, compute_ablation
 
     version = get_cogant_version()
@@ -851,14 +720,12 @@ def main() -> None:
     print("  [7/10] Python source analysis...", file=sys.stderr)
     source_stats = analyze_python_source()
 
-    print("  [8/10] Evaluation data + metadata...", file=sys.stderr)
-    roundtrip = parse_roundtrip_results()
+    print("  [8/10] Evaluation metadata...", file=sys.stderr)
     bib_entries = count_bibliography_entries()
     rust_crates = count_rust_crates()
     ffi = rust_ffi_available()
     translation_rules = count_translation_rules()
     python_min = get_python_min_from_pyproject()
-    runner_stages = get_default_runner_stages()
     shipped_fixtures = count_shipped_fixtures()
     benchmark_report = get_benchmark_report_metadata()
     node_kinds = count_node_kinds()
@@ -914,18 +781,7 @@ def main() -> None:
                 ),
                 "threshold_role_preserved": 0.5,
                 "threshold_drift": 0.5,
-                "total_targets": roundtrip["total_targets"],
-                "role_preserved_count": roundtrip["role_preserved_count"],
-                "strict_isomorphism_count": roundtrip["strict_isomorphism_count"],
-                "drift_count": roundtrip["drift_count"],
-                "failed_count": roundtrip["failed_count"],
-                "non_native_count": roundtrip["non_native_count"],
-                "role_preservation_score_source": roundtrip["role_preservation_score_source"],
-                "mean_role_preservation_score": roundtrip["mean_role_preservation_score"],
-                "median_role_preservation_score": roundtrip["median_role_preservation_score"],
-                "min_role_preservation_score": roundtrip["min_role_preservation_score"],
-                "max_role_preservation_score": roundtrip["max_role_preservation_score"],
-                "per_target": roundtrip["per_target"],
+                **roundtrip,
             },
         },
         "literature": {

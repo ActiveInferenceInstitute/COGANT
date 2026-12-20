@@ -1,10 +1,8 @@
-# Version 0.6.x — Planned
+# Version 0.6.x — Original plan
 
-**Theme: Language breadth and streaming scale**
-**Status:** Planning | **Target window:** Q2–Q3 2026
-
-This document scopes the v0.6.x minor series. All items are planned, not committed.
-Scope is subject to revision based on actual current usage patterns and community feedback.
+This page preserves the proposals and estimates for the original Q2–Q3
+2026 planning window. See the [roadmap overview](overview.md) for current
+capabilities and the [changelog](../changelog.md) for shipped changes.
 
 ---
 

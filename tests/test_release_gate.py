@@ -103,3 +103,88 @@ def test_dry_run_reports_no_executed_success(tmp_path, monkeypatch) -> None:
     report = json.loads((tmp_path / "report.json").read_text())
     assert report["overall"] == "dry_run"
     assert all(result["status"] == "skipped" for result in report["results"])
+
+
+def test_release_requires_an_unchanged_clean_checkout(tmp_path, monkeypatch):
+    import json
+    import subprocess
+
+    module = _module()
+    source = tmp_path / "source"
+    source.mkdir()
+    monkeypatch.setattr(module, "ROOT", source)
+    report = tmp_path / "report.json"
+    monkeypatch.setattr(module, "REPORT_PATH", report)
+
+    def git(*args):
+        return subprocess.run(
+            [
+                "git",
+                "-C",
+                str(source),
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+                *args,
+            ],
+            text=True,
+            check=True,
+            capture_output=True,
+        ).stdout.strip()
+
+    def run(*command):
+        step = Step("check", command, cwd=source)
+        monkeypatch.setattr(
+            module, "build_release_steps", lambda **_: [("check", step)]
+        )
+        code = module.main([])
+        return code, json.loads(report.read_text())
+
+    observe = (
+        sys.executable,
+        "-c",
+        f"import json; assert json.load(open({str(report)!r}))['overall'] == 'running'",
+    )
+    code, data = run(*observe)
+    assert code == 1
+    assert "error" in data["source"]["before"]
+    git("init", "-q")
+    git("commit", "-qm", "initial", "--allow-empty")
+    code, data = run(*observe)
+    assert code == 0 and data["overall"] == "passed"
+    assert (
+        data["source"]["before"]
+        == data["source"]["after"]
+        == {
+            "clean": True,
+            "head": git("rev-parse", "HEAD"),
+            "tree": git("rev-parse", "HEAD^{tree}"),
+        }
+    )
+    code, data = run(
+        "git",
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "-qm",
+        "moved",
+        "--allow-empty",
+    )
+    assert data["source"]["before"]["head"] != data["source"]["after"]["head"]
+    assert data["source"]["before"]["tree"] == data["source"]["after"]["tree"]
+    assert code == 1 and data["overall"] == "failed"
+    code, data = run(
+        sys.executable, "-c", "from pathlib import Path; Path('untracked').touch()"
+    )
+    assert data["source"]["before"]["clean"] and not data["source"]["after"]["clean"]
+    assert code == 1 and data["overall"] == "failed"
+    code, data = run(*observe)
+    assert not data["source"]["clean_and_unchanged"]
+    assert code == 1 and data["overall"] == "failed"

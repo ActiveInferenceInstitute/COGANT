@@ -168,3 +168,39 @@ def test_release_executes_full_failure_stops_and_records_failed_report(
     report = json.loads((tmp_path / "report.json").read_text())
     assert report["overall"] == "failed"
     assert report["results"][0]["status"] == "failed"
+
+
+@pytest.mark.parametrize("suppress_coverage", [False, True])
+def test_release_requires_its_own_package_evidence(tmp_path, suppress_coverage):
+    import hashlib
+
+    from tools.release_gate import _run_package_tests
+
+    _workspace(tmp_path, failing_slow=False, ini_filter=True)
+    step = _local_step(
+        dict(build_release_steps())["package-tests"], tmp_path, env_filter=True
+    )
+    coverage = tmp_path / "coverage.json"
+    junit = tmp_path / "package_tests.xml"
+    previous = '{"totals":{"percent_covered":100,"num_statements":10}}'
+    coverage.write_text(previous)
+    junit.write_text("previous run")
+    step.env["PYTEST_ADDOPTS"] += " -k ordinary"
+    if suppress_coverage:
+        step = replace(step, argv=(*step.argv, "--no-cov"))
+    result = _run_package_tests(step)
+    assert result.returncode == 0, result.output_tail
+    if suppress_coverage:
+        assert result.status == "failed"
+        assert "Invalid package test evidence" in result.output_tail
+        assert coverage.read_text() == previous
+        assert junit.read_text() == "previous run"
+    else:
+        assert result.status == "passed", result.output_tail
+        assert result.evidence == {
+            "coverage_sha256": hashlib.sha256(coverage.read_bytes()).hexdigest(),
+            "junit_sha256": hashlib.sha256(junit.read_bytes()).hexdigest(),
+            "percent_covered": 100,
+            "passed": 3,
+            "skipped": 0,
+        }

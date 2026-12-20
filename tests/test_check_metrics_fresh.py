@@ -107,8 +107,8 @@ def test_freshness_gate_detects_laundered_roundtrip_count(tmp_path: Path) -> Non
     This replicates the F1/F19 keystone laundering scenario: an out-of-sync
     METRICS.yaml that asserts a richer count than the current data file
     can support. The fix in ``check_metrics_fresh.py:check_roundtrip_status_distribution``
-    re-classifies every row via the same ``_status()`` logic as the
-    regenerator and compares the resulting count to the committed value.
+    re-classifies every row via the shared ledger parser and compares the
+    resulting count to the committed value.
 
     To isolate the test from the live tree, we copy the gate into a
     minimal sandbox with a forged METRICS.yaml and a non-native JSONL.
@@ -418,23 +418,8 @@ def test_freshness_gate_fails_when_source_changed_since_sha(tmp_path: Path) -> N
 
 
 def test_classify_row_matches_regenerator_logic() -> None:
-    """Sanity test: ``_classify_row`` in check_metrics_fresh must produce
-    the same status string as ``_status()`` in regenerate_metrics for every
-    relevant input shape. If a regen-side change drifts from this gate, the
-    two will disagree silently and the gate stops binding truth. Pin a
-    table of canonical (input → expected status) cases.
-    """
-    sys.path.insert(0, str(ROOT / "tools"))
-    try:
-        # Force a fresh import so any in-flight edit to the file is picked up.
-        import importlib
-
-        import check_metrics_fresh as cmf
-
-        importlib.reload(cmf)
-    finally:
-        sys.path.pop(0)
-
+    """Pin the shared status classifier for historical and native rows."""
+    cmf = _load_gate()
     cases = [
         # Non-native rows (no role_preservation_score field) — NON_NATIVE
         ({"tier": "ISOMORPHIC", "epsilon": 1.0}, "NON_NATIVE"),
@@ -547,3 +532,82 @@ def test_strict_freshness_requires_coverage_even_on_clean_checkout(tmp_path: Pat
     )
     assert result.returncode == 1
     assert "requires cogant/coverage.json" in result.stderr
+
+
+def test_strict_freshness_requires_ledger_on_clean_checkout(tmp_path: Path) -> None:
+    sandbox = _seed_sandbox(tmp_path)
+    _git(sandbox, "rm", "cogant/evaluation/dataset/roundtrip_results.jsonl")
+    _git(sandbox, "commit", "-m", "remove ledger before measurement")
+    (sandbox / "cogant/evaluation").mkdir(exist_ok=True)
+    _write_metrics(sandbox, _git(sandbox, "rev-parse", "HEAD"))
+    _git(sandbox, "add", ".")
+    _git(sandbox, "commit", "-m", "commit metrics without a ledger")
+    assert _run_in(sandbox).returncode == 0
+    result = subprocess.run(
+        [sys.executable, "tools/check_metrics_fresh.py", "--fail-on-dirty"],
+        cwd=sandbox, capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 1
+    assert "roundtrip_results.jsonl" in result.stderr
+    assert "Traceback" not in result.stderr
+
+
+def test_shipped_roundtrip_outcomes_match_ledger() -> None:
+    gate = _load_gate()
+    gate.check_roundtrip_status_distribution(gate._load_metrics(), required=True)
+
+
+@pytest.mark.parametrize("value", [True, "1", 1.5, 1.0, None])
+def test_roundtrip_counters_require_exact_integers(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], value: object
+) -> None:
+    gate = _load_gate()
+    gate._JSONL_PATH = tmp_path / "roundtrip_results.jsonl"
+    gate._JSONL_PATH.write_text('{"group":"zoo","repo":"example","tier":"ISOMORPHIC"}\n')
+    rows = gate.read_roundtrip_ledger(gate._JSONL_PATH)
+    summary = {**gate.roundtrip_summary(rows), "per_target": [gate.roundtrip_outcome(rows[0])]}
+    metrics = {"evaluation": {"roundtrip": summary}}
+    gate.check_roundtrip_status_distribution(metrics, required=True)
+    summary["non_native_count"] = value
+    with pytest.raises(SystemExit, match="1"):
+        gate.check_roundtrip_status_distribution(metrics, required=True)
+    assert "non_native_count" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["duplicate", "missing", "swapped_scores", "renamed", "status", "boolean", "fractional_total"],
+)
+def test_strict_freshness_rejects_corrupt_target_records(
+    tmp_path: Path, change: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    gate = _load_gate()
+    gate._JSONL_PATH = tmp_path / "roundtrip_results.jsonl"
+    rows = [
+        {"group": "zoo", "repo": "a", "roundtrip_status": "DRIFT", "role_preservation_score": 0.2},
+        {"group": "zoo", "repo": "b", "roundtrip_status": "DRIFT", "role_preservation_score": 0.3},
+    ]
+    gate._JSONL_PATH.write_text("\n".join(map(json.dumps, rows)))
+    targets = [gate.roundtrip_outcome(row) for row in reversed(rows)]
+    summary = {**gate.roundtrip_summary(rows), "per_target": targets}
+    metrics = {"evaluation": {"roundtrip": summary}}
+    gate.check_roundtrip_status_distribution(metrics, required=True)
+    if change == "duplicate":
+        targets[0] = targets[1]
+    elif change == "missing":
+        targets.pop()
+    elif change == "swapped_scores":
+        key = "role_preservation_score"
+        targets[0][key], targets[-1][key] = targets[-1][key], targets[0][key]
+    elif change == "renamed":
+        targets[0]["name"] = "unmeasured-target"
+    elif change == "status":
+        targets[0]["roundtrip_status"] = "NOT_AN_OUTCOME"
+    elif change == "boolean":
+        targets[0]["strict_structural"] = int(targets[0]["strict_structural"])
+    else:
+        summary["total_targets"] += 0.01
+    with pytest.raises(SystemExit, match="1"):
+        gate.check_roundtrip_status_distribution(metrics, required=True)
+    field = "total_targets" if change == "fractional_total" else "per_target"
+    assert field in capsys.readouterr().err

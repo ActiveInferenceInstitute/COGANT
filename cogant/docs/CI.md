@@ -54,6 +54,18 @@ The workflow defaults to `contents: read`; only the deploy job grants
 For the exact triggers, paths, permissions, and deployment settings, treat the
 workflow file as authoritative rather than copying an independent workflow snippet.
 
+The docs arm compares the Python blocks, prose and saved text results in
+each numbered tutorial to its executed notebook before building the
+site. Regenerate both files using the [notebook setup](notebooks/README.md).
+
+## Pull request evidence checks
+
+The `check-metrics` job validates the recorded metrics and roundtrip ledger,
+then checks the source files declared by the manuscript receipt. A fresh
+checkout can run `uv run python ../tools/check_render_receipt.py` from
+`cogant/`. The PDF stays outside Git. The full release gate also requires
+the generated chapters, figures and exact PDF bytes.
+
 ## Reproduce the metrics environment
 
 The metrics job installs every extra, including the pinned GNN distribution. The

@@ -1,7 +1,7 @@
 # COGANT Benchmark vs Prior Approaches
 
 **Date:** 2026-04-09
-**COGANT version:** immutable current snapshot; not a current-version claim
+This comparison records estimates from the April 2026 study.
 **Scope:** Semantic role assignment for codebase-to-GNN translation
 
 This document compares COGANT's automated semantic role assignment against
@@ -261,9 +261,9 @@ and FeatureFlagRule requires flag-checking patterns. Implicit constraints
 (e.g., resource limits enforced by the runtime rather than explicit code)
 are invisible to static analysis.
 
-**Language coverage.** COGANT currently supports Python (primary) and
-partial JS/TS. pyan is Python-only but well-established. GPT-4 handles
-any language. tree-sitter supports 100+ languages at the parse level.
+**Language coverage.** The comparison focused on Python and partial JS/TS
+support. See the [scope report](SCOPING_REPORT.md) for the current evidence
+boundary.
 
 **Confidence bands are not yet calibrated.** As documented in
 CALIBRATION.md section 3.1, the 0.65-0.90 confidence bands are principled
@@ -320,10 +320,8 @@ future work.
    labelling has not been measured on our corpus. Published estimates for
    similar semantic annotation tasks range from 0.75-0.85 kappa.
 
-7. **Single-snapshot evaluation.** All numbers reflect the immutable COGANT current audit state as of
-   2026-04-09. The calibration backlog will change these numbers -- ideally
-   upward, but the "(est.)" qualification means they could also move
-   downward once empirical data is collected.
+7. **Single-snapshot evaluation.** These estimates describe the April 2026
+   study. An independently labeled sample is needed to measure accuracy.
 
 ---
 
@@ -340,7 +338,7 @@ future work.
 
 ## See also
 
-- **Roundtrip evaluation report:** [ROUNDTRIP_EVAL.md](ROUNDTRIP_EVAL.md) (current native ledger: 25/25 role-preserved rows, 0 drift rows, 0 non-native rows, and 1 strict row confined to `roundtrip_strict_minimal`)
+- [Native Python roundtrip evaluation](ROUNDTRIP_EVAL.md) reports role preservation and strict structural outcomes separately.
 - **Calibration registry:** [CALIBRATION.md](CALIBRATION.md)
 - **Active Inference mapping (theory):** [ACTIVE_INFERENCE_MAPPING.md](ACTIVE_INFERENCE_MAPPING.md)
 - **Published roundtrip explainer:** [`docs/concepts/roundtrip.md`](../concepts/roundtrip.md)

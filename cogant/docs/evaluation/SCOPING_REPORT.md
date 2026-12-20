@@ -27,24 +27,15 @@ they do not increase the repository roundtrip success counts.
 
 The project is strongest for Python static analysis and GNN export. JavaScript
 and TypeScript support exist as forward parsers and cross-language fixtures, but
-the native v0.6 release ledger is Python-centered.
+the native roundtrip ledger covers Python fixtures.
 
 ## Current Evidence Snapshot
 
-| Evidence area | Current checked-in status | Source |
-|---|---:|---|
-| Collected tests | 10068 | `METRICS.yaml` |
-| Passing tests | 10019 | `METRICS.yaml` |
-| Failing tests | 0 | `METRICS.yaml` |
-| Line coverage | 94.59% | `METRICS.yaml` / `coverage.json` |
-| mypy strict errors | 0 | `METRICS.yaml` |
-| ruff violations | 0 | `METRICS.yaml` |
-| Python source files | 251 | `METRICS.yaml` |
-| Roundtrip targets | 24 | `METRICS.yaml` |
-| Role-preserved targets | 24 | `METRICS.yaml` |
-| Drift targets | 0 | `METRICS.yaml` |
-| Failed targets | 0 | `METRICS.yaml` |
-| Strict structural isomorphism | 0 | `METRICS.yaml` |
+Read [`METRICS.yaml`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/METRICS.yaml)
+at its recorded source revision. The `testing` section reports test counts,
+coverage, lint and type checks. The `codebase` section records source files
+and lines. The [roundtrip report](ROUNDTRIP_EVAL.md) summarizes
+`evaluation.roundtrip` and shows the corresponding native fixture rows.
 
 ## Supported Claims
 
@@ -52,12 +43,10 @@ the native v0.6 release ledger is Python-centered.
   validated GNN bundle output.
 - The default translation engine registers 22 concrete rules across structural,
   semantic, control, behavioral, and resilience families.
-- The native v0.7 roundtrip ledger in `METRICS.yaml` reports the current
-  role-preserved, drift, and failed target counts.
 - No current native ledger row meets the strict structural-isomorphism contract;
   all measured fixtures meet the public role-preservation threshold.
-- The forward external-repository fixture completes on eight Python libraries,
-  but its dulwich row remains a scaling caveat until that fixture is rerun.
+- The dated [external forward evaluation](REAL_WORLD_EVAL.md) covers a
+  separate library sample. Its Dulwich row needs a new scaling measurement.
 
 ## Out of Scope for Current Claims
 
@@ -87,5 +76,5 @@ uv run python tools/audit_manuscript_crossrefs.py
 uv run python tools/audit_manuscript_citations.py
 uv run --directory cogant python docs/verify_doc_links.py
 uv run --directory cogant python docs/verify_manuscript_links.py
-uv run python tools/claim_ledger.py --manuscript-dir manuscript --output-dir output/reports/claim_ledger --fail-on-literal-numbers
+uv run python tools/claim_ledger.py --manuscript-dir docs/manuscript --output-dir output/reports/claim_ledger --fail-on-literal-numbers
 ```
