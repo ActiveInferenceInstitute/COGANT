@@ -178,6 +178,10 @@ class Bundle:
     metadata: dict[str, Any] = field(default_factory=dict)
     """Bundle metadata: config, timing, version."""
 
+    # Cached JSON is for serialization only. Keep live object accessors typed.
+    _cached_artifacts: dict[str, Any] = field(default_factory=dict, init=False, repr=False)
+    _cached_records: list[dict[str, Any]] = field(default_factory=list, init=False, repr=False)
+
     @property
     def pipeline_status(self) -> StageOutcome:
         """Return the conservative aggregate status for this bundle.
@@ -234,7 +238,7 @@ class Bundle:
                 errors.append(f"Cannot verify export {name}: {evidence['error']}")
                 outcomes["export"] = StageOutcome.FAILED.value
 
-        records: list[dict[str, Any]] = []
+        records = [r for r in self._cached_records if r["key"] not in self.artifacts]
         for key, value in sorted(self.artifacts.items()):
             record: dict[str, Any] = {"key": key, "kind": type(value).__name__}
             # Only declared paths denote filesystem content. Free-form
@@ -429,7 +433,7 @@ class Bundle:
         """
         data = {
             "target": self.target,
-            "artifacts": self.artifacts,
+            "artifacts": self._cached_artifacts | self.artifacts,
             "stage_results": self.stage_results,
             "stage_outcomes": self.stage_outcomes,
             "errors": self.errors,

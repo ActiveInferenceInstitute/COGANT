@@ -32,6 +32,10 @@ class Bundle:
     stage_outcomes: dict[str, StageOutcome] = field(default_factory=dict)
     errors: list[str] = field(default_factory=list)
     metadata: dict[str, Any] = field(default_factory=dict)
+
+    # Cached JSON is for serialization only. Keep live object accessors typed.
+    _cached_artifacts: dict[str, Any] = field(default_factory=dict, init=False, repr=False)
+    _cached_records: list[dict[str, Any]] = field(default_factory=list, init=False, repr=False)
     @property
     def pipeline_status(self) -> StageOutcome: ...
     def artifact_manifest(self) -> dict[str, Any]: ...

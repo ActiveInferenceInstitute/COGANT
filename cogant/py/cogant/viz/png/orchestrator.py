@@ -53,6 +53,7 @@ class _RendererFailureCapture(logging.Handler):
 def render_all_pngs(
     run_dir: Path,
     *,
+    program_graph_path: Path | None = None,
     state_space: Any = None,
     process_model: Any = None,
     cfg: RenderConfig | None = None,
@@ -126,13 +127,17 @@ def render_all_pngs(
         if pm_json is not None:
             process_model = load_process_model_from_json(pm_json)
 
-    pg_candidates = [
-        run_dir / "data" / "program_graph.json",
-        run_dir / "program_graph.json",
-        run_dir / "gnn_package" / "program_graph.json",
-        run_dir / "gnn_pipeline" / "program_graph.json",
-        run_dir / "graph" / "program_graph.json",
-    ]
+    pg_candidates = (
+        [program_graph_path]
+        if program_graph_path is not None
+        else [
+            run_dir / "data" / "program_graph.json",
+            run_dir / "program_graph.json",
+            run_dir / "gnn_package" / "program_graph.json",
+            run_dir / "gnn_pipeline" / "program_graph.json",
+            run_dir / "graph" / "program_graph.json",
+        ]
+    )
     for pg_json in pg_candidates:
         if pg_json.is_file():
             pg_png = pg_json.with_suffix(".png")
