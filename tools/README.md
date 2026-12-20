@@ -21,6 +21,8 @@ review and can be made stricter with its release-only flags.
 | [`audit_robustness_table.py`](audit_robustness_table.py) | Bind `@tbl:robustness-transforms` rows to `cogant/evaluation/robustness/robustness_results.json` so hand-written transform verdicts cannot drift. |
 | [`audit_roadmap_truth.py`](audit_roadmap_truth.py) | Reject out-of-sync current-version labels, unsupported benchmark fixture/stage claims, and TODO/task drift for the active refactor tranche. |
 | [`citation_claim_ledger.py`](citation_claim_ledger.py) | Spot-check high-risk citation claims by key and emit JSONL claim/source pairs for review-ledger audits. |
+| [`check_notebook_exports.py`](check_notebook_exports.py) | Check numbered notebook pairs, Python blocks, saved execution and text results without starting Jupyter. |
+| [`check_render_receipt.py`](check_render_receipt.py) | Check the declared manuscript sources. Use `--require-generated --require-pdf` to verify the local release artifacts. |
 | [`check_metrics_fresh.py`](check_metrics_fresh.py) | Fast pre-commit / CI gate — confirm `METRICS.yaml` was regenerated against `HEAD`, agrees with `coverage.json`, matches the current roundtrip ledger, and optionally fails on a dirty worktree via `--fail-on-dirty`. |
 | [`claim_ledger.py`](claim_ledger.py) | Generate the manuscript claim inventory across rendered body files; optional `--fail-on-literal-numbers` turns un-tokenized numeric prose into a release-gate failure. |
 | [`manuscript_evidence_audit.py`](manuscript_evidence_audit.py) | Summarize section-level evidence lanes across source manuscript fragments, rank the thinnest sections, emit non-fatal reviewer actions, write JSON / Markdown / PNG artifacts, and fail strict runs when a section lacks support lanes. |

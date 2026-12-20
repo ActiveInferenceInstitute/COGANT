@@ -22,6 +22,7 @@ import os
 import shlex
 import subprocess
 import sys
+import tempfile
 import time
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
@@ -124,26 +125,82 @@ def run_gate(
     )
 
 
-def _write_report(results: list[GateResult], overall_pass: bool) -> None:
+def _source_state() -> dict:
+    """Observe the owning checkout without changing its index."""
+
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", "--no-optional-locks", "-C", str(ROOT), *args],
+            check=True,
+            text=True,
+            capture_output=True,
+            timeout=60,
+        ).stdout.strip()
+
+    try:
+        if Path(git("rev-parse", "--show-toplevel")).resolve() != ROOT.resolve():
+            raise ValueError("release root is not the repository root")
+        head, tree = (
+            git("rev-parse", "--verify", "HEAD^{commit}"),
+            git("rev-parse", "HEAD^{tree}"),
+        )
+        dirty = git(
+            "status",
+            "--porcelain=v1",
+            "--untracked-files=normal",
+            "--ignore-submodules=none",
+        )
+        if git("rev-parse", "HEAD") != head:
+            raise ValueError("HEAD changed during source inspection")
+        return {"head": head, "tree": tree, "clean": not dirty}
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        return {"clean": False, "error": str(exc)}
+
+
+def _write_report(
+    results: list[GateResult],
+    overall_pass: bool,
+    *,
+    before: dict | None = None,
+    after: dict | None = None,
+    running: bool = False,
+) -> None:
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    stable = bool(before and before.get("clean") and before == after)
+    if running:
+        status = "running"
+    elif results and all(result.status == "skipped" for result in results):
+        status = "dry_run"
+    elif not results or any(
+        result.status not in {"passed", "skipped"} for result in results
+    ):
+        status = "failed"
+    elif any(result.status == "skipped" for result in results):
+        status = "incomplete"
+    else:
+        status = "passed" if overall_pass and stable else "failed"
     payload = {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "generated_at": datetime.now(UTC).isoformat(),
         "root": str(ROOT),
-        "overall": (
-            "dry_run"
-            if all(result.status == "skipped" for result in results)
-            else "passed"
-            if overall_pass
-            else "incomplete"
-            if all(result.status in {"passed", "skipped"} for result in results)
-            else "failed"
-        ),
+        "source": {"before": before, "after": after, "clean_and_unchanged": stable},
+        "overall": status,
         "results": [asdict(result) for result in results],
     }
-    REPORT_PATH.write_text(
-        json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=REPORT_PATH.parent, delete=False
+        ) as stream:
+            temporary = Path(stream.name)
+            json.dump(payload, stream, indent=2, sort_keys=True)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, REPORT_PATH)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -156,10 +213,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    # Supersede an older pass even when a long-running check is interrupted.
+    _write_report([], False, running=True)
+    before = _source_state()
     results, overall_pass = run_gate(
         include_tests=not args.skip_tests, dry_run=args.dry_run
     )
-    _write_report(results, overall_pass)
+    after = _source_state()
+    if (
+        not args.dry_run
+        and not args.skip_tests
+        and (not before["clean"] or before != after)
+    ):
+        print(
+            "release_gate: require a clean, unchanged Git checkout before and after testing",
+            file=sys.stderr,
+        )
+        overall_pass = False
+    _write_report(results, overall_pass, before=before, after=after)
     verdict = "DRY RUN" if args.dry_run else "PASS" if overall_pass else "FAIL"
     print(f"release_gate: {verdict} ({REPORT_PATH})")
     return 0 if args.dry_run or overall_pass else 1
