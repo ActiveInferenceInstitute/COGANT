@@ -303,18 +303,9 @@ class _BlockingFinder:
 def _reload_cogant_with_blocked(blocked: set[str]) -> object:
     """Reload the cogant package while *blocked* dotted names raise.
 
-    Returns the freshly-imported ``cogant`` module. The original module
-    object is restored on test teardown by importing the real package
-    again at the end (see ``_restore_cogant``).
+    The restore_cogant fixture owns the original modules until teardown.
     """
     finder = _BlockingFinder(blocked)
-    # Drop already-loaded cogant submodules so the reload re-runs all
-    # ``try/except`` blocks at the top of the package __init__.
-    to_drop = [
-        name for name in list(_sys.modules) if name == "cogant" or name.startswith("cogant.")
-    ]
-    for name in to_drop:
-        del _sys.modules[name]
     _sys.meta_path.insert(0, finder)
     try:
         import cogant as _fresh
@@ -323,16 +314,6 @@ def _reload_cogant_with_blocked(blocked: set[str]) -> object:
         return _fresh
     finally:
         _sys.meta_path.remove(finder)
-
-
-def _restore_cogant() -> None:
-    """Force a clean re-import so subsequent tests see the normal package."""
-    to_drop = [
-        name for name in list(_sys.modules) if name == "cogant" or name.startswith("cogant.")
-    ]
-    for name in to_drop:
-        del _sys.modules[name]
-    import cogant as _fresh  # noqa: F401
 
 
 def _exec_in_subprocess(script: str) -> tuple[int, str, str]:
@@ -354,9 +335,20 @@ def _exec_in_subprocess(script: str) -> tuple[int, str, str]:
 
 @pytest.fixture
 def restore_cogant() -> object:
-    """Restore a pristine ``cogant`` module after a fallback test."""
-    yield None
-    _restore_cogant()
+    """Isolate blocked imports without invalidating modules held by other tests."""
+
+    def package_names() -> list[str]:
+        return [
+            name for name in list(_sys.modules) if name == "cogant" or name.startswith("cogant.")
+        ]
+
+    original = {name: _sys.modules.pop(name) for name in package_names()}
+    try:
+        yield None
+    finally:
+        for name in package_names():
+            del _sys.modules[name]
+        _sys.modules.update(original)
 
 
 class TestFirstPartyImportFailsLoudly:
