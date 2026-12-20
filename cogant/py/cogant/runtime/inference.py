@@ -84,25 +84,35 @@ def run_gnn_inference(text: str, options: InferenceOptions | None = None) -> Inf
     )
 
 
-def write_inference_trace_artifact(run_dir: str | Path, *, steps: int = 8) -> Path:
+def inference_trace_path(run_dir: str | Path, *, layout_output: bool | None = None) -> Path:
+    """Use the requested layout. Preserve auto-detection for standalone callers."""
+    root = Path(run_dir)
+    organized = (root / "data").is_dir() if layout_output is None else layout_output
+    return (root / "data" if organized else root) / "inference_trace.json"
+
+
+def write_inference_trace_artifact(
+    run_dir: str | Path, *, steps: int = 8, layout_output: bool | None = None
+) -> Path:
     """Regenerate a run's model rollout from its exported GNN; bind its relative source path."""
     root = Path(run_dir)
     source = root / "gnn_package" / "model.gnn.md"
     text = source.read_bytes().decode("utf-8")
     trace = run_gnn_inference(text, InferenceOptions(steps=steps))
     trace = trace.model_copy(update={"source_artifact": "gnn_package/model.gnn.md"})
-    data = root / "data" if (root / "data").is_dir() else root
-    data.mkdir(parents=True, exist_ok=True)
-    path = data / "inference_trace.json"
+    path = inference_trace_path(root, layout_output=layout_output)
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(trace.model_dump_json(indent=2) + "\n", encoding="utf-8")
     return path
 
 
-def load_inference_trace(run_dir: str | Path) -> InferenceTrace:
+def load_inference_trace(
+    run_dir: str | Path, *, layout_output: bool | None = None
+) -> InferenceTrace:
     """Admit a stored trace only when its source digest and parsed matrices still agree."""
     root = Path(run_dir)
-    data = root / "data" if (root / "data").is_dir() else root
-    trace = InferenceTrace.model_validate_json((data / "inference_trace.json").read_bytes())
+    path = inference_trace_path(root, layout_output=layout_output)
+    trace = InferenceTrace.model_validate_json(path.read_bytes())
     source = (root / "gnn_package" / "model.gnn.md").read_bytes()
     if hashlib.sha256(source).hexdigest() != trace.source_sha256:
         raise ValueError("inference trace is stale: exported GNN source digest changed")

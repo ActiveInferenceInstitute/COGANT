@@ -68,7 +68,7 @@ def translate(
     ),
     layout_output: bool | None = typer.Option(
         None,
-        "--layout-output",
+        "--layout-output/--no-layout-output",
         help=(
             "After export, move artifacts into data/, diagrams/, site/, "
             "reports/, figures/ subdirectories. Defaults to "

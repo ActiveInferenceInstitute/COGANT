@@ -112,3 +112,16 @@ def test_budget_observation_axis_and_missing_matrices_are_rejected() -> None:
         run_gnn_inference(MODEL, InferenceOptions(steps=1, observations=(2,)))
     with pytest.raises(ValueError):
         run_gnn_inference("## ModelName\nIncomplete\n")
+
+
+def test_trace_layout_is_explicit_when_reusing_a_run_directory(tmp_path: Path) -> None:
+    package(tmp_path / "gnn_package")
+    organized = write_inference_trace_artifact(tmp_path, steps=3, layout_output=True)
+    flat = write_inference_trace_artifact(tmp_path, steps=2, layout_output=False)
+    assert organized.parent == tmp_path / "data"
+    assert flat.parent == tmp_path
+    assert len(load_inference_trace(tmp_path, layout_output=True).trace) == 3
+    assert len(load_inference_trace(tmp_path, layout_output=False).trace) == 2
+    flat.unlink()
+    with pytest.raises(FileNotFoundError):
+        load_inference_trace(tmp_path, layout_output=False)
