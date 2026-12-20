@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -132,6 +134,8 @@ def test_pdf_command_runs_bibtex_and_requires_resolved_references(tmp_path, monk
         config={},
         crossref="pandoc-crossref",
     )
+    assert command[command.index("--lua-filter") + 1] == str(module.CODE_FILTER)
+    assert module.CODE_FILTER.is_file()
     assert "--pdf-engine=latexmk" in command
     assert f"--resource-path={module.MANUSCRIPT_DIR}" in command
     assert "--fail-if-warnings" in command
@@ -155,3 +159,17 @@ def test_cover_requires_the_recorded_model_diagram(render_workspace, monkeypatch
     assert module.cover_path(config) == png
     with pytest.raises(ValueError, match="Unexpected"):
         module.cover_path({"paper": {"cover": {"image": "../other.png"}}})
+
+
+@pytest.mark.skipif(shutil.which("pandoc") is None, reason="Pandoc is optional")
+def test_pdf_path_breaks_preserve_literals_and_escape_tex():
+    source = r"`path/to/the_very_long_file.py` and `short` and `path/to/\input{bad}.py`"
+    result = subprocess.run(
+        ["pandoc", "--lua-filter", str(ROOT / "scripts/wrap_code.lua"), "-t", "latex"],
+        input=source, text=True, capture_output=True, check=True,
+    ).stdout
+    assert r"\allowbreak{}" in result
+    assert r"\texttt{short}" in result
+    assert r"\input{bad}" not in result
+    unwrapped = result.replace(r"}\allowbreak{}\texttt{", "")
+    assert r"\texttt{path/to/the\_very\_long\_file.py}" in unwrapped

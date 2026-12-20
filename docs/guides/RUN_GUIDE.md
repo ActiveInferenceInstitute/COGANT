@@ -115,9 +115,9 @@ All workflows that set up Python use the Institute composite action
 - `manuscript`: `pandoc`, `pandoc-crossref`, `latexmk`, `xelatex`, and
   `bibtex` on `PATH`, plus generated run artifacts. Latexmk runs BibTeX
   and requires all references and citations to resolve. The preamble
-  requires `algorithm2e.sty` and
-  `siunitx.sty`. Debian provides both in `texlive-science`. Verify your TeX
-  installation with `kpsewhich algorithm2e.sty` and `kpsewhich siunitx.sty`.
+  uses `algorithm2e.sty`, `siunitx.sty`, TikZ and `fvextra.sty` for wrapped
+  code listings. Verify each file with `kpsewhich` before rendering. The
+  bundled Pandoc Lua filter adds break opportunities in long paths.
   Missing figure sources fail the arm. Generate them with `cd cogant && uv run
   python ../run_all.py --targets calculator,flask_app`, then re-run the arm.
 - `gnn`: the `upstream` extra builds `h5py`, which needs the HDF5 system
