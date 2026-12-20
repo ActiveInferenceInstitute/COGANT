@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 def _json_default(obj: Any) -> Any: ...
+def _export_digests(paths: list[str]) -> dict[str, dict[str, Any]]: ...
 
 class ArtifactKey(StrEnum):
     REPO_SNAPSHOT = "repo_snapshot"

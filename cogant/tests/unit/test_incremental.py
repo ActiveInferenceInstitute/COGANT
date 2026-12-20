@@ -263,3 +263,84 @@ class TestOrchestrationFilter:
         snapshot = bundle.artifacts["repo_snapshot"]
         remaining = {Path(f.path).name for f in snapshot.files}
         assert remaining == {"a.py", "b.py"}
+
+
+def test_incremental_mixed_sources_and_ignore_changes_match_ingest(py_repo, tmp_path):
+    runner = PipelineRunner()
+    config = PipelineConfig(
+        stages=["ingest"], incremental_since="HEAD", cache_dir=str(tmp_path / "cache")
+    )
+
+    def analyze(expected_count: int, hit: bool = False) -> None:
+        result = runner.run(str(py_repo), config)
+        stats = result.metadata["incremental_stats"]
+        assert stats["cache_hit"] is hit
+        assert (
+            stats["files_total"] == result.stage_results["ingest"]["file_count"] == expected_count
+        )
+        assert stats["files_reparsed"] == (0 if hit else expected_count)
+
+    analyze(2)
+    analyze(2, hit=True)
+    (py_repo / "worker.TS").write_text("let value = 1;")
+    analyze(3)
+    (py_repo / "Main.java").write_text("class Main {}")
+    analyze(4)
+    (py_repo / ".gitignore").write_text("b.py\n")
+    analyze(3)
+    analyze(3, hit=True)
+
+
+def test_dry_run_and_unresolved_ref_cannot_replay_a_live_result(py_repo, tmp_path):
+    runner = PipelineRunner()
+    config = PipelineConfig(
+        stages=["ingest"], incremental_since="HEAD", cache_dir=str(tmp_path / "cache")
+    )
+    runner.run(str(py_repo), config)
+    dry = runner.run(str(py_repo), config.override(dry_run=True))
+    assert dry.metadata["incremental_stats"]["cache_hit"] is False
+    assert dry.stage_results["ingest"]["dry_run"] is True
+    unknown = runner.run(str(py_repo), config.override(incremental_since="unknown-ref"))
+    stats = unknown.metadata["incremental_stats"]
+    assert stats["cache_hit"] is False
+    assert "git diff unavailable" in stats["reason"]
+    assert "files_changed" not in stats
+    assert unknown.stage_results["ingest"]["file_count"] == 2
+
+
+@pytest.mark.parametrize("field", ["stage_outcomes", "stage_results", "errors"])
+def test_incomplete_cache_envelope_recomputes(py_repo, tmp_path, field):
+    from cogant.cache import CacheStore
+
+    runner = PipelineRunner()
+    config = PipelineConfig(
+        stages=["ingest"], incremental_since="HEAD", cache_dir=str(tmp_path / "cache")
+    )
+    runner.run(str(py_repo), config)
+    store = CacheStore(tmp_path / "cache")
+    key = runner._cache_key(str(py_repo), config)
+    entry = store.get(key)
+    assert entry is not None
+    del entry.stage_results[field]
+    store.put(key, entry.stage_results)
+
+    result = runner.run(str(py_repo), config)
+    assert result.metadata["incremental_stats"]["cache_hit"] is False
+    assert result.stage_results["ingest"]["file_count"] == 2
+    assert runner.run(str(py_repo), config).metadata["incremental_stats"]["cache_hit"] is True
+
+
+def test_removed_source_counts_even_without_a_path_to_reparse(py_repo, tmp_path):
+    runner = PipelineRunner()
+    config = PipelineConfig(
+        stages=["ingest"], incremental_since="HEAD", cache_dir=str(tmp_path / "cache")
+    )
+    runner.run(str(py_repo), config)
+    _git(py_repo, "rm", "a.py")
+    _git(py_repo, "commit", "-q", "-m", "remove a")
+    result = runner.run(str(py_repo), config.override(incremental_since="HEAD~1"))
+
+    assert result.metadata["incremental_stats"]["files_changed"] == 1
+    assert result.metadata["_incremental"]["changed_files"] == []
+    assert result.stage_results["ingest"]["incremental"]["changed_count"] == 1
+    assert result.stage_results["ingest"]["file_count"] == 1
