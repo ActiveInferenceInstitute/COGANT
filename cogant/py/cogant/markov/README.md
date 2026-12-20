@@ -52,7 +52,7 @@ record = serialize_blanket(blanket, program_graph)
 | `module`        | Take one or more named modules and their `CONTAINS` closure.                |
 | `kind`          | Aggregate every node of a given `NodeKind` (e.g. every CLASS).              |
 | `mapping_kind`  | Use the `graph_fragment_node_ids` of every semantic mapping with one of the requested kinds (default: `hidden_state`). |
-| `auto`          | Pick the module with the highest cohesion/(cohesion+coupling+1) score. Deterministic. |
+| `auto`          | Pick the module with the highest cohesion/(cohesion+coupling+1) score. Prefer larger closures on ties. Equally sized module or fallback class candidates use relative path and qualified name before node ID. |
 
 ## Integration points
 

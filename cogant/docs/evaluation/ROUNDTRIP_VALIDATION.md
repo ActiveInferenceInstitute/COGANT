@@ -58,8 +58,9 @@ For a repository to reach the strict tier, the following checks must all pass.
 3. The state, observation and action dimensions agree exactly.
 4. Node and edge totals and edge-kind counts agree. A bijection between
    nodes must preserve node kinds, edge directions, endpoints, kinds and
-   multiplicities. Two call graphs can have the same counts and still
-   connect different functions.
+   multiplicities. For projections, the same correspondence must preserve
+   relative paths and qualified names. Swapping two same-kind callees
+   cannot rescue a redirected call.
 5. Both parsed models contain comparable, finite numerical evidence. The
    verifier checks matrix source, declarations, shapes and values within
    its absolute tolerance. Empty axes can make a matrix inapplicable, but

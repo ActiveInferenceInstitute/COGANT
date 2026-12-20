@@ -64,9 +64,7 @@ def test_renaming_reordering_and_parallel_self_loops_preserve_typed_graph() -> N
 def test_equal_counts_kinds_and_degrees_do_not_prove_connectivity() -> None:
     kinds = [NodeKind.FUNCTION] * 6
     cycle = _graph(kinds, ((i, (i + 1) % 6, EdgeKind.CALLS) for i in range(6)))
-    triangles = _graph(
-        kinds, ((i, 3 * (i // 3) + (i + 1) % 3, EdgeKind.CALLS) for i in range(6))
-    )
+    triangles = _graph(kinds, ((i, 3 * (i // 3) + (i + 1) % 3, EdgeKind.CALLS) for i in range(6)))
     assert not typed_topology_preserved(cycle, triangles)
 
 
@@ -131,3 +129,19 @@ def test_renamed_long_chain_does_not_change_recursion_limit() -> None:
     second = _graph(kinds, ((i + 1, i, EdgeKind.CALLS) for i in range(n - 1)), "b")
     assert typed_topology_preserved(first, second)
     assert sys.getrecursionlimit() == limit
+
+
+def test_projection_binds_the_witness_to_named_declarations() -> None:
+    kinds = [NodeKind.FUNCTION] * 3
+    first = _graph(kinds, [(0, 1, EdgeKind.CALLS)])
+    same = _graph(kinds, [(0, 1, EdgeKind.CALLS)], prefix="other")
+    redirected = _graph(kinds, [(0, 2, EdgeKind.CALLS)])
+    # These graphs are abstractly isomorphic by swapping item1 and item2.
+    # A projection expressly reconstructs names, so it must also match the callee.
+    assert typed_topology_preserved(first, redirected)
+    assert typed_topology_preserved(first, same, require_names=True)
+    assert not typed_topology_preserved(first, redirected, require_names=True)
+    isolated = _graph(kinds, [])
+    moved = _graph(kinds, [])
+    moved.nodes["a2"].path = "other.py"
+    assert not typed_topology_preserved(isolated, moved, require_names=True)

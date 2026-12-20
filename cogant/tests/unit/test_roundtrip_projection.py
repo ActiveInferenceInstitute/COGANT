@@ -211,3 +211,25 @@ def test_rewiring_after_synthesis_blocks_strict_without_retry(
     assert result.synthesis_mode == "gnn-tables"
     assert not result.invariants["typed_topology_preserved"]
     assert not result.structurally_isomorphic
+
+
+def test_role_previews_are_capped_by_label_independent_of_checkout(tmp_path: Path) -> None:
+    def preview(path: Path) -> str:
+        markdown = _run_forward(path)["gnn_markdown"]
+        return markdown.split("### Role Members", 1)[1].split("### Aggregate", 1)[0]
+
+    def populate(root: Path) -> None:
+        root.mkdir()
+        root.joinpath("analysis.py").write_text(
+            "".join(f"def sample{i:02}():\n    return {i}\n" for i in reversed(range(25)))
+        )
+
+    first, second = tmp_path / "first", tmp_path / "second"
+    populate(first)
+    populate(second)
+    rendered = preview(first)
+    assert rendered == preview(second)
+    assert "more" in rendered
+    for section in rendered.split("#### "):
+        labels = [line for line in section.splitlines() if line.startswith("- `")]
+        assert labels == sorted(labels) and len(labels) <= 8

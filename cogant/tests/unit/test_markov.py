@@ -374,3 +374,23 @@ class TestSerializeBlanket:
         payload = serialize_blanket(blanket, graph, max_nodes_per_role=1)
         for role_members in payload["roles"].values():
             assert len(role_members) <= 1
+
+
+@pytest.mark.parametrize("kind", [NodeKind.MODULE, NodeKind.CLASS])
+def test_auto_breaks_equal_closures_by_symbol_across_checkouts(kind: NodeKind) -> None:
+    """The location-dependent ID and the insertion order must not decide a tie."""
+    from cogant.schemas.core import Edge, Node
+    from cogant.schemas.graph import GraphMetadata, ProgramGraph
+
+    for order in [("Zulu", "Alpha"), ("Alpha", "Zulu")]:
+        graph = ProgramGraph(GraphMetadata(repo_uri="test://" + order[0]))
+        for i, name in enumerate(order):
+            key, child = str(i), str(i) + "-child"
+            child_kind = NodeKind.CLASS if kind == NodeKind.MODULE else NodeKind.METHOD
+            graph.add_node(Node(key, kind, name, name, path="shared.py"))
+            graph.add_node(Node(child, child_kind, "member", name + ".member", path="shared.py"))
+            graph.add_edge(Edge("edge-" + key, key, child, EdgeKind.CONTAINS))
+        result = MarkovBlanketExtractor(graph).extract(strategy="auto")
+        chosen = result.metadata[f"chosen_{kind.value}_id"]
+        assert graph.nodes[chosen].qualified_name == "Alpha"
+        assert result.seeds == {chosen, chosen + "-child"}

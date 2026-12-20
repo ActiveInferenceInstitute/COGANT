@@ -48,13 +48,18 @@ from cogant.markov.blanket import (
     _bidirectional_adjacency,
     partition_by_seeds,
 )
-from cogant.schemas.core import EdgeKind, NodeKind
+from cogant.schemas.core import EdgeKind, Node, NodeKind
 from cogant.schemas.graph import ProgramGraph
 
 logger = logging.getLogger(__name__)
 
 
 SeedStrategy = Literal["explicit", "module", "kind", "auto", "mapping_kind"]
+
+
+def _candidate_order(node: Node) -> tuple[str, str, str, str]:
+    """Prefer source identity to insertion order or checkout-dependent IDs."""
+    return (node.path or "", node.qualified_name, node.name, node.id)
 
 
 class MarkovBlanketExtractor:
@@ -235,7 +240,8 @@ class MarkovBlanketExtractor:
                score     = cohesion / (cohesion + coupling + 1)
 
            and take the argmax. Ties are broken by higher total node
-           count so tiny helper modules do not win by accident.
+           count so tiny helper modules do not win by accident. Equal
+           candidates use relative path and qualified symbol order.
 
         2. **Class tier fallback.** When there are no modules, or when
            the best module contains the entire graph (making the
@@ -262,7 +268,7 @@ class MarkovBlanketExtractor:
         best_size = 0
         scoreboard: list[dict[str, Any]] = []
 
-        for module in modules:
+        for module in sorted(modules, key=_candidate_order):
             closure = {module.id} | self._descend_contains(module.id)
             cohesion = 0
             coupling = 0
@@ -327,7 +333,7 @@ class MarkovBlanketExtractor:
         """Pick the largest ``CLASS`` closure as the auto seed set.
 
         Chooses the class whose ``CONTAINS``-closure size is largest
-        (ties broken by node id for determinism). If there are no
+        (ties use the module tier’s source ordering). If there are no
         classes, returns every class node — which, when the graph has
         none, yields an empty seed set and a degenerate (all-external)
         blanket; this is the correct honest answer for such a graph.
@@ -342,7 +348,7 @@ class MarkovBlanketExtractor:
 
         best_cls_id: str | None = None
         best_closure: set[str] = set()
-        for cls in sorted(classes, key=lambda c: c.id):
+        for cls in sorted(classes, key=_candidate_order):
             closure = {cls.id} | self._descend_contains(cls.id)
             if len(closure) > len(best_closure):
                 best_cls_id = cls.id

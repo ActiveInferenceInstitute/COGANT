@@ -54,8 +54,8 @@ Strict verification additionally requires nonempty, equal role multisets,
 matching roles by symbol, exact state, observation and action dimensions,
 and a node bijection
 that preserves node kinds and every directed edge's kind, endpoints and
-multiplicity. Identical totals alone would miss a call redirected from one
-function to another. The verifier compares the observed matrices, checks
+multiplicity. For projections this correspondence also preserves module paths
+and qualified names, so it cannot swap callees to hide a redirected call. The verifier compares the observed matrices, checks
 the GNN sections and initial parameters, and requires generated Python to
 compile. Missing numerical evidence cannot count as agreement.
 
