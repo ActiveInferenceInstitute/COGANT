@@ -39,4 +39,4 @@ class StatespaceConfig(BaseModel):
     max_hidden_states: int = Field(default=512, ge=1, description="Maximum hidden-state dimension")
     max_observations: int = Field(default=2048, ge=1, description="Maximum observation dimension")
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")

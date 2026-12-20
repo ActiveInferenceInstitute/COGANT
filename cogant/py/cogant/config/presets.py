@@ -61,18 +61,6 @@ def _minimal() -> ProjectConfig:
 def _comprehensive() -> ProjectConfig:
     return ProjectConfig(
         pipeline=PipelineConfig(
-            stages=[
-                "ingest",
-                "static",
-                "normalize",
-                "graph",
-                "dynamic",
-                "translate",
-                "statespace",
-                "process",
-                "export",
-                "validate",
-            ],
             render_visualizations=True,
             profiling_enabled=True,
         ),
@@ -102,6 +90,7 @@ def _gnn_focused() -> ProjectConfig:
                 "graph",
                 "translate",
                 "statespace",
+                "process",
                 "export",
                 "validate",
             ],
@@ -184,9 +173,9 @@ PRESETS: dict[str, ProjectConfig] = {
 
 
 def get_preset(name: str) -> ProjectConfig:
-    """Return a validated preset or raise a typed lookup error."""
+    """Return a private copy so per-run changes cannot alter future loads."""
     try:
-        return PRESETS[name]
+        return PRESETS[name].model_copy(deep=True)
     except KeyError as exc:
         available = ", ".join(PRESETS)
         raise ValueError(f"Unknown preset '{name}'. Available: {available}") from exc

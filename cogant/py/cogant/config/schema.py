@@ -275,6 +275,10 @@ class ValidationConfig(CogantBaseConfig):
     auto_fix_warnings: bool = Field(default=False)
 
 
+class _MissingServerAuth(ValueError):
+    """A later configuration layer may supply credentials for a configured host."""
+
+
 class ServerConfig(CogantBaseConfig):
     """Local-safe settings for the HTTP analysis service."""
 
@@ -311,7 +315,7 @@ class ServerConfig(CogantBaseConfig):
     def require_auth_for_non_loopback(self) -> "ServerConfig":
         loopback_hosts = {"127.0.0.1", "::1", "localhost"}
         if self.host not in loopback_hosts and not self.auth_token:
-            raise ValueError("auth_token is required when server host is not loopback")
+            raise _MissingServerAuth("auth_token is required when server host is not loopback")
         return self
 
 
