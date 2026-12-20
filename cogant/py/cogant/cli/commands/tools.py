@@ -203,7 +203,11 @@ def visualize(
         raise typer.Exit(code=2)
     suffix = ".mmd" if fmt == "mermaid" else f".{fmt}"
     out = output or Path(f"cogant_visualization{suffix}")
-    result = run_visualize(path, output=out, fmt=fmt)
+    try:
+        result = run_visualize(path, output=out, fmt=fmt)
+    except (OSError, RuntimeError, ValueError) as exc:
+        typer.echo(f"Visualization failed: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
     console.print(f"[green]Wrote[/green] {result}")
 
 
@@ -224,6 +228,8 @@ def export_cmd(
     requested = [fmt.strip() for fmt in formats.split(",") if fmt.strip()]
     manifest = run_multi_export(path, formats=requested, output_dir=output_dir)
     console.print_json(data=manifest)
+    if manifest.get("failed") or manifest.get("unsupported"):
+        raise typer.Exit(code=1)
 
 
 # ---------------------------------------------------------------------------

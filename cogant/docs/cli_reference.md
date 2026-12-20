@@ -13,8 +13,14 @@ These four top-level commands are real package entry points. Each one can print 
 | --- | --- |
 | `cogant analyze-static PATH --output report.json --format json|table` | Runs static analyzers over Python source files and reports complexity, dead-code, Halstead, skipped-file, and hotspot data. |
 | `cogant analyze-graph PATH_OR_BUNDLE --output graph.json --format json|table` | Loads or builds a `ProgramGraph`, then reports graph metrics, centrality, cycles, hotspots, node kinds, and edge kinds. |
-| `cogant visualize PATH_OR_RUN_DIR --format mermaid|png|svg|pdf|html --output PATH` | Renders a graph visualization artifact using the shipped visualization/export helpers. |
+| `cogant visualize PATH_OR_RUN_DIR --format mermaid\|png\|svg\|pdf\|html --output PATH` | Renders a graph visualization artifact using the shipped visualization/export helpers. |
 | `cogant export PATH_OR_BUNDLE --formats json,jsonlines,graphml,parquet,svg --output-dir DIR` | Writes requested graph export formats plus `exports_manifest.json`. |
+
+Install the `viz` extra for native graph rendering without Graphviz. The
+`visualize` command replaces its output only after a successful image render.
+The `export` command records each produced path under `files` in the manifest.
+A failed or unsupported format gives a nonzero exit status. Inspect `failed`
+and `unsupported` for details. Request `dot` explicitly for Graphviz source.
 
 ## `cogant infer`
 

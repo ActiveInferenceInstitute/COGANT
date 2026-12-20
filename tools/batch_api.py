@@ -72,9 +72,10 @@ def _cli() -> int:
             formats=["json", "jsonlines", "graphml", "parquet", "svg"],
             output_dir=args.run_dir / "exports",
         )
-        _print_path(Path(manifest["files"].get("json", args.run_dir / "exports" / "exports_manifest.json")))
+        if "json" in manifest["files"]:
+            _print_path(Path(manifest["files"]["json"]))
         _print_path(args.run_dir / "exports" / "exports_manifest.json")
-        return 0
+        return int(bool(manifest.get("failed") or manifest.get("unsupported")))
     if args.cmd == "visualize":
         out = args.run_dir / "diagrams" / "dependency_graph.mmd"
         run_visualize(args.target, output=out, fmt="mermaid")
