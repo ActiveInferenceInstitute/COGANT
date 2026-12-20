@@ -1,16 +1,21 @@
-# CLI Commands
+# CLI commands
 
-Subcommand implementations for the Typer-based COGANT command-line interface.
+[`__init__.py`](__init__.py) imports each module to register its direct
+commands on the [shared Typer app](../_app.py). [`main.py`](../main.py)
+also attaches the `finite`, `plugin` and `migrate` groups.
 
-| Module | Commands |
-|---|---|
-| `analyze.py` | Analysis commands and static/graph entry points. |
-| `export_validate.py` | Export and validation commands. |
-| `ingest.py` | Repository ingest commands. |
-| `setup.py` | Project initialization and environment setup commands. |
-| `tools.py` | Utility and diagnostic commands. |
-| `translate_cmd.py` | Translation and roundtrip commands. |
+| Module | Direct commands |
+| --- | --- |
+| [`analyze.py`](analyze.py) | `analyze`, `statespace`, `process`, `export-gnn`, `render`, `viz` |
+| [`export_validate.py`](export_validate.py) | `validate`, `diff`, `changed`, `explain` |
+| [`inference.py`](inference.py) | `infer` |
+| [`ingest.py`](ingest.py) | `scan`, `extract-static`, `extract-dynamic`, `graph` |
+| [`inspect_run.py`](inspect_run.py) | [`inspect-run`](../../../../docs/cli/inspect_run.md) |
+| [`setup.py`](setup.py) | `init`, `doctor` |
+| [`tools.py`](tools.py) | `benchmark`, `analyze-static`, `analyze-graph`, `visualize`, `export`, `reverse`, `roundtrip`, `version`, `upstream-gnn` |
+| [`translate_cmd.py`](translate_cmd.py) | `translate` |
 
-The app assembly lives one level up in `../_app.py` and `../main.py`. Keep
-command implementations thin: parse CLI arguments, call API/orchestration
-helpers, and return user-facing output.
+Keep argument parsing, presentation and exit codes in the CLI. Delegate
+reusable work to the domain API, as `inspect-run` does with
+`cogant.api.inspect_run`. See the [command index](../../../../docs/cli/command_index.md)
+for the user-facing inventory.

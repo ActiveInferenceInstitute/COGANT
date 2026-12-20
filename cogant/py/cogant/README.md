@@ -9,7 +9,7 @@ Thirty subpackages. Parent [`AGENTS.md`](../../AGENTS.md) carries the stage mapp
 
 - **api/** — Stable Python entry points (`Session`, `PipelineRunner`, `Bundle`, `ReviewAPI`).
 - **cache/** — Content-addressed caches for ingest/parse results.
-- **cli/** — Typer app with 26 top-level `@app.command` decorators + `plugin` / `migrate` sub-typers (**29 leaf commands total**; see `cli/AGENTS.md` and `docs/cli_reference.md`).
+- **cli/** — [Typer commands](cli/README.md) and the `finite`, `plugin` and `migrate` groups. See the [CLI reference](../../docs/cli_reference.md) and [saved-run inspection guide](../../docs/cli/inspect_run.md).
 - **config/** — Configuration schema and defaults.
 - **dynamic/** — Hooks for execution-informed facts (coverage, traces).
 - **export/** — Writers for 9 formats (JSON, GraphML, Parquet, SVG, PNG, PDF, Mermaid, DOT, JSONLINES).

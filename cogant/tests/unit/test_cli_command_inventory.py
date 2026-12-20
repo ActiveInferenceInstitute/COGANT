@@ -4,11 +4,13 @@ The CLI exposes a fixed surface of subcommands documented in
 ``cogant/docs/cli/commands.md`` and ``docs/manuscript/03_api_and_workflows.md``.
 This test guards against accidental drift in either direction (a command
 silently dropped, or a new one added without updating the docs) by
-asserting the exact count plus the presence of three commands the docs
-flag as central.
+asserting the exact count and comparing the command index to the live registry.
 """
 
 from __future__ import annotations
+
+import re
+from pathlib import Path
 
 import pytest
 import typer
@@ -19,10 +21,11 @@ from cogant.cli.main import app
 
 pytestmark = pytest.mark.unit
 
-EXPECTED_COMMAND_COUNT = 30
+EXPECTED_COMMAND_COUNT = 31
 REQUIRED_COMMANDS = {
     "finite",
     "infer",
+    "inspect-run",
     "reverse",
     "roundtrip",
     "upstream-gnn",
@@ -90,3 +93,21 @@ def test_roundtrip_subcommand_signature_preserved() -> None:
     assert result.exit_code == 0
     flags = _option_names("roundtrip")
     assert "--threshold" in flags, f"roundtrip missing --threshold; got {sorted(flags)}"
+
+
+def test_inspect_run_flags() -> None:
+    assert {
+        "--format",
+        "--output",
+        "--strict",
+        "--against",
+        "--check-exports",
+        "--baseline-exports",
+        "--fail-on-change",
+    } <= _option_names("inspect-run")
+
+
+def test_command_index_documents_each_registered_name_once() -> None:
+    index = Path(__file__).resolve().parents[2] / "docs/cli/command_index.md"
+    rows = re.findall(r"^\| `([a-z-]+)` \|", index.read_text(encoding="utf-8"), re.MULTILINE)
+    assert sorted(rows) == sorted(_registered_command_names())

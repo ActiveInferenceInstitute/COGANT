@@ -4,6 +4,13 @@ High-level Python interfaces for end-to-end codebase analysis, pipeline orchestr
 
 Session manages pipeline state and intermediate artifacts (syntax trees, graphs, models). PipelineRunner orchestrates the full analysis pipeline in sequence. Bundle wraps all artifacts with convenient accessors and export methods. ReviewAPI enables interactive curation of analysis results.
 
+## Inspect saved evidence
+
+Use `inspect_run(path, against=baseline, export_root=current_dir, baseline_root=prior_dir)`
+to compare saved [run evidence](../../../docs/cli/inspect_run.md) without a live pipeline.
+Omit `against` and `baseline_root` for one run. Disk checks require explicit export roots.
+Inspect `status`, individual checks and `strict_ready` before drawing conclusions from changes.
+
 ## Classes and Functions
 
 Session: Manages pipeline lifecycle and intermediate results for a codebase analysis session. Provides methods to extract static analysis, build program graphs, translate to GNN, compile state spaces, and export all artifacts. Tracks syntax trees, trace bundles, program graphs, GNN models, state spaces, and process models.

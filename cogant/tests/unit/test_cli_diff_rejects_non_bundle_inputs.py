@@ -45,3 +45,15 @@ def test_diff_of_directory_and_file_exits_2(tmp_path: Path) -> None:
     assert result.exit_code == 2, result.output
     assert result.exception is None or isinstance(result.exception, SystemExit)
     assert "two run directories or two bundle JSON files" in result.output.replace("\n", " ")
+
+
+@pytest.mark.parametrize("content", ["bad", "[]", "[" * 2000 + "]" * 2000])
+def test_diff_path_stays_literal_and_copyable(tmp_path: Path, content: str) -> None:
+    base = tmp_path / "base.json"
+    base.write_text('{"target":"x"}')
+    invalid = tmp_path / ("a" * 100 + "[bold]result.json")
+    invalid.write_text(content)
+    result = CliRunner().invoke(app, ["diff", str(base), str(invalid)])
+    assert result.exit_code == 2, result.output
+    assert str(invalid) in result.output
+    assert "Not a bundle JSON object" in result.output
