@@ -48,6 +48,8 @@ class RoundtripResult:
     synthesized_roles: dict[str, int] = field(default_factory=dict)
     shape_match: dict[str, bool] = field(default_factory=dict)
     package_path: Path | None = ...
+    projection_path: Path | None = ...
+    synthesis_mode: str = ...
     original_graph_summary: dict[str, Any] = field(default_factory=dict)
     synthesized_graph_summary: dict[str, Any] = field(default_factory=dict)
     graph_delta: dict[str, Any] = field(default_factory=dict)
@@ -73,5 +75,9 @@ def verify_roundtrip(
     keep_tmp: bool = False,
 ) -> RoundtripResult: ...
 def verify_repo_roundtrip(
-    repo_path: str | Path, output_dir: str | Path | None = None, *, role_threshold: float = ...
+    repo_path: str | Path,
+    output_dir: str | Path | None = None,
+    *,
+    role_threshold: float = ...,
+    runtime_only: bool = ...,
 ) -> RoundtripResult: ...

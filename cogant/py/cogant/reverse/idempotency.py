@@ -14,8 +14,9 @@ behavior. The public contract is now an invariant ledger plus a
 ``STRUCTURALLY_ISOMORPHIC``
     The strict tier: role preservation passes, graph node/edge counts
     and edge kinds match, state-space and matrix invariants hold, GNN
-    sections are preserved, generated code imports/compiles, and the
-    second forward pass succeeded.
+    sections are preserved, generated code compiles, and the
+    second forward pass succeeded. Repository reports also require an
+    independent typed graph bijection and non-vacuous exact role counts.
 
 ``ROLE_PRESERVED``
     The useful weaker tier: the source and regenerated artifacts
@@ -41,6 +42,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import py_compile
 import shutil
 import tempfile
@@ -49,18 +51,22 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from cogant.reverse.matrix_evidence import initial_parameters_preserved, model_matrices_preserved
 from cogant.reverse.metrics import (
     compare_graph_structure,
     compare_matrices,
 )
 from cogant.reverse.parser import ReverseGNNModel, parse_gnn
 from cogant.reverse.planner import plan_package
+from cogant.reverse.projection import synthesize_projection
+from cogant.reverse.structure import with_structure
 from cogant.reverse.synthesizer import (
     SEMANTIC_TARGETS_MANIFEST,
     supports_stable_minimal_profile,
     synthesize_package,
     synthesize_stable_minimal_package,
 )
+from cogant.reverse.topology import roles_aligned, typed_topology_preserved
 
 logger = logging.getLogger(__name__)
 
@@ -184,6 +190,8 @@ class RoundtripResult:
     synthesized_roles: dict[str, int]
     shape_match: dict[str, bool]
     package_path: Path | None = None
+    projection_path: Path | None = None
+    synthesis_mode: str = "runtime"
     original_graph_summary: dict[str, Any]
     synthesized_graph_summary: dict[str, Any]
     graph_delta: dict[str, Any]
@@ -211,6 +219,8 @@ class RoundtripResult:
         synthesized_roles: dict[str, int] | None = None,
         shape_match: dict[str, bool] | None = None,
         package_path: Path | None = None,
+        projection_path: Path | None = None,
+        synthesis_mode: str = "runtime",
         original_graph_summary: dict[str, Any] | None = None,
         synthesized_graph_summary: dict[str, Any] | None = None,
         graph_delta: dict[str, Any] | None = None,
@@ -261,6 +271,8 @@ class RoundtripResult:
         self.synthesized_roles = dict(synthesized_roles or {})
         self.shape_match = dict(shape_match or {})
         self.package_path = package_path
+        self.projection_path = projection_path
+        self.synthesis_mode = synthesis_mode
         self.original_graph_summary = dict(original_graph_summary or {})
         self.synthesized_graph_summary = dict(synthesized_graph_summary or {})
         self.graph_delta = dict(graph_delta or {})
@@ -633,6 +645,7 @@ def _matrix_delta(original: dict[str, Any], synthesized: dict[str, Any]) -> dict
     compared = 0
     value_max_abs_delta = 0.0
     value_length_mismatch = False
+    finite_values = True
     for key in ("A", "B", "C", "D"):
         left = original.get(key)
         right = synthesized.get(key)
@@ -653,7 +666,9 @@ def _matrix_delta(original: dict[str, Any], synthesized: dict[str, Any]) -> dict
         if key_length_mismatch:
             value_length_mismatch = True
         deltas = [abs(a - b) for a, b in zip(left_vals, right_vals, strict=False)]
-        max_abs = max(deltas) if deltas else None
+        if not all(math.isfinite(v) for v in left_vals + right_vals):
+            finite_values = False
+        max_abs = max((v for v in deltas if math.isfinite(v)), default=None)
         if max_abs is not None:
             value_max_abs_delta = max(value_max_abs_delta, max_abs)
         matrices[key] = {
@@ -672,16 +687,22 @@ def _matrix_delta(original: dict[str, Any], synthesized: dict[str, Any]) -> dict
         "shape_score": shape_matches / compared if compared else 0.0,
         "max_abs_delta": value_max_abs_delta,
         "length_mismatch": value_length_mismatch,
+        "finite_values": finite_values,
     }
 
 
 def _matrix_preserved(matrix_delta: dict[str, Any]) -> bool:
     """Return whether observed matrices preserve shape and values."""
     compared_count = int(matrix_delta.get("compared_count", 0) or 0)
-    if compared_count == 0:
+    if compared_count == 0 or matrix_delta.get("length_mismatch"):
         return False
     max_abs_delta = float(matrix_delta.get("max_abs_delta", 0.0) or 0.0)
-    return matrix_delta.get("shape_score") == 1.0 and max_abs_delta <= MATRIX_VALUE_TOLERANCE
+    return (
+        matrix_delta.get("shape_score") == 1.0
+        and matrix_delta.get("finite_values", True)
+        and math.isfinite(max_abs_delta)
+        and max_abs_delta <= MATRIX_VALUE_TOLERANCE
+    )
 
 
 def _gnn_sections(markdown: str) -> list[str]:
@@ -753,6 +774,7 @@ def _invariants(
         ),
         "matrix_values_preserved": (
             float(matrix_delta.get("max_abs_delta", 0.0) or 0.0) <= MATRIX_VALUE_TOLERANCE
+            and matrix_delta.get("finite_values", True)
             and not matrix_delta.get("length_mismatch", False)
             if matrix_delta.get("compared_count")
             else False
@@ -1251,6 +1273,7 @@ def verify_repo_roundtrip(
     output_dir: str | Path | None = None,
     *,
     role_threshold: float = ROLE_PRESERVATION_THRESHOLD,
+    runtime_only: bool = False,
 ) -> RoundtripResult:
     """Run forward → reverse → forward on an existing repository.
 
@@ -1260,8 +1283,10 @@ def verify_repo_roundtrip(
     1. Runs the forward pipeline on ``repo_path`` and emits a GNN plus
        a **first** semantic-mappings multiset ``R1``.
     2. Parses the emitted GNN back into a ReverseGNNModel.
-    3. Synthesizes a Python package from the plan.
-    4. Runs the forward pipeline again on the synthesized package and
+    3. Synthesizes the matrix runtime. When supported, separately reconstructs
+       the structural Python declarations from the saved extended Markdown.
+    4. Runs the forward pipeline on that projection (or the runtime when
+       explicitly selected or the structural encoding is unavailable) and
        collects a **second** semantic-mappings multiset ``R2``.
     5. Compares ``R1`` and ``R2`` directly; the role-preservation score is
        the mean per-role ``min(count1, count2) / max(count1, count2)``
@@ -1278,6 +1303,8 @@ def verify_repo_roundtrip(
 
     Args:
         repo_path: Repository to round-trip.
+        runtime_only: Omit the structural extension and score the conventional
+            runtime/minimal synthesis instead. No verdict-based retry is made.
         output_dir: Directory to write intermediate artifacts into.
             If None, a temporary directory is used and cleaned up.
         role_threshold: Minimum role match score to accept.
@@ -1325,6 +1352,8 @@ def verify_repo_roundtrip(
             semantic_mappings=original_mappings,
         )
         gnn_md = formatter.format()
+        if not runtime_only:
+            gnn_md = with_structure(gnn_md, original_graph)
         gnn_path = gnn_dir / "model.gnn.md"
         gnn_path.write_text(gnn_md, encoding="utf-8")
         logger.info("Wrote forward GNN to %s", gnn_path)
@@ -1337,20 +1366,35 @@ def verify_repo_roundtrip(
             plan = plan_package(model, expected_roles=original_roles)
             if supports_stable_minimal_profile(plan, model):
                 package_path = synthesize_stable_minimal_package(plan, model, reverse_dir)
+                mode = "minimal"
             else:
                 package_path = synthesize_package(plan, model, reverse_dir)
+                mode = "runtime"
+            projection = None
+            if not runtime_only:
+                projection = synthesize_projection(
+                    gnn_path.read_text(encoding="utf-8"), work_dir / "projection"
+                )
+                if projection is not None:
+                    mode = (
+                        "gnn-structure-v1" if "```cogant-structure-v1" in gnn_md else "gnn-tables"
+                    )
         except ValueError as exc:
             logger.warning("Reverse synthesis failed for %s: %s", repo_path, exc)
             return _synthesis_failed_result(original_roles, exc, role_threshold=role_threshold)
 
-        # Stage 4: forward on the synthesized package.
-        forward = _run_forward(package_path)
+        # The second extractor gets only Python files. No graph, mapping,
+        # target manifest or matrix from the first pass is an input to it.
+        forward = _run_forward(projection or package_path)
         synthesized_roles = _role_multiset_from_mappings(
             forward.get("mappings"),
-            semantic_targets=forward.get("semantic_targets"),
+            semantic_targets=None if projection else forward.get("semantic_targets"),
         )
         roundtrip_warnings: list[str] = []
         synthesized_gnn_md = str(forward.get("gnn_markdown") or "")
+        new_graph = forward.get("program_graph")
+        if projection and synthesized_gnn_md and new_graph is not None:
+            synthesized_gnn_md = with_structure(synthesized_gnn_md, new_graph)
         synthesized_gnn_path = work_dir / "regenerated" / "model.gnn.md"
         synth_model = _parse_regenerated_gnn(
             synthesized_gnn_md,
@@ -1376,12 +1420,11 @@ def verify_repo_roundtrip(
         new_n_states = len(getattr(new_ss, "variables", {}) or {}) if new_ss else 0
         new_n_obs = len(getattr(new_ss, "observations", {}) or {}) if new_ss else 0
         new_n_actions = len(getattr(new_ss, "actions", {}) or {}) if new_ss else 0
-        if orig_n_states > 0:
-            shape_match["n_states"] = new_n_states >= 1
-        if orig_n_obs > 0:
-            shape_match["n_obs"] = new_n_obs >= 1
-        if orig_n_actions > 0:
-            shape_match["n_actions"] = new_n_actions >= 1
+        shape_match = {
+            "n_states": orig_n_states == new_n_states,
+            "n_obs": orig_n_obs == new_n_obs,
+            "n_actions": orig_n_actions == new_n_actions,
+        }
 
         # Auxiliary distance metrics. The repo round-trip has access
         # to two compiled state-space models, so we can compare their
@@ -1419,6 +1462,23 @@ def verify_repo_roundtrip(
             generated_code_ok=generated_code_ok,
             forward_error=forward.get("error"),
         )
+        # Preserve the old conjunction and require exact independent evidence.
+        # Equivalent counts and edge-kind histograms alone allow rewiring.
+        invariants.update(
+            typed_topology_preserved=typed_topology_preserved(original_graph, new_graph),
+            roles_exact=bool(original_roles)
+            and original_roles == synthesized_roles
+            and original_roles == _role_multiset_from_mappings(forward.get("mappings")),
+            states_observed=orig_ss is not None and new_ss is not None,
+            parsed_matrices_preserved=model_matrices_preserved(
+                model, synth_model, MATRIX_VALUE_TOLERANCE
+            ),
+            initial_parameters_preserved=initial_parameters_preserved(gnn_md, synthesized_gnn_md),
+        )
+        if projection is not None:
+            invariants["roles_aligned"] = roles_aligned(
+                original_graph, original_mappings, new_graph, forward.get("mappings") or {}
+            )
         role_preserved = bool(invariants["role_preserved"])
         matrix_preserved = bool(invariants["matrix_preserved"])
         gnn_sections_preserved = bool(invariants["gnn_sections_preserved"])
@@ -1430,6 +1490,20 @@ def verify_repo_roundtrip(
             invariants=invariants,
         )
 
+        structurally_isomorphic = (
+            structurally_isomorphic
+            and invariants.get("roles_aligned", True)
+            and all(
+                invariants[name]
+                for name in (
+                    "typed_topology_preserved",
+                    "roles_exact",
+                    "states_observed",
+                    "parsed_matrices_preserved",
+                    "initial_parameters_preserved",
+                )
+            )
+        )
         result = RoundtripResult(
             roundtrip_status=_roundtrip_status_from_invariants(
                 role_preserved=role_preserved,
@@ -1448,6 +1522,8 @@ def verify_repo_roundtrip(
             synthesized_roles=dict(synthesized_roles),
             shape_match=shape_match,
             package_path=package_path,
+            projection_path=projection,
+            synthesis_mode=mode,
             original_graph_summary=original_graph_summary,
             synthesized_graph_summary=synthesized_graph_summary,
             graph_delta=graph_delta,
@@ -1462,6 +1538,9 @@ def verify_repo_roundtrip(
             errors=errors,
             vacuous_roundtrip=vacuous_roundtrip,
         )
+        if using_tmp:
+            result.package_path = None
+            result.projection_path = None
         logger.info("Repo round-trip result: %s", result.summary())
         return result
     finally:
