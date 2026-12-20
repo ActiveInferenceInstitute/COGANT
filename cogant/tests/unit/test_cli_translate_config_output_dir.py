@@ -110,3 +110,48 @@ def test_default_output_dir_is_output_when_nothing_configures_it(
     assert result.exit_code == 0, result.output
     assert captured == {"output_dir": "output", "layout_output": False}
     assert (tmp_path / "output" / "bundle.json").is_file()
+
+
+@pytest.mark.parametrize(
+    ("configured", "environment", "flags", "expected"),
+    [
+        (True, {}, [], True),
+        (False, {"COGANT_PIPELINE__UPSTREAM_GNN_PIPELINE": "true"}, [], True),
+        (True, {}, ["--no-upstream-gnn-pipeline"], False),
+        (False, {}, ["--upstream-gnn-pipeline"], True),
+    ],
+)
+def test_upstream_pipeline_flag_only_overrides_when_present(
+    tmp_path, repo, monkeypatch, configured, environment, flags, expected
+) -> None:
+    from cogant.cli.commands import translate_cmd
+
+    seen: list[bool] = []
+
+    def record_run(runner: Any, target: str, config: Any, description_prefix: str) -> Bundle:
+        seen.append(config.upstream_gnn_pipeline)
+        return Bundle(target=target)
+
+    monkeypatch.setattr(translate_cmd, "_run_pipeline_with_progress", record_run)
+    cfg = tmp_path / "config.json"
+    cfg.write_text(
+        json.dumps({"pipeline": {"upstream_gnn_pipeline": configured}}), encoding="utf-8"
+    )
+    result = CliRunner().invoke(
+        app,
+        ["translate", str(repo), "-c", str(cfg), "-o", str(tmp_path / "out"), *flags],
+        env=environment,
+    )
+    assert result.exit_code == 0, result.output
+    assert seen == [expected]
+
+
+def test_unknown_preset_fails_before_pipeline(tmp_path, repo, captured) -> None:
+    out = tmp_path / "out"
+    result = CliRunner().invoke(
+        app, ["translate", str(repo), "--preset", "not-a-preset", "-o", str(out)]
+    )
+    assert result.exit_code == 1
+    assert "Unknown preset" in result.output
+    assert not captured
+    assert not out.exists()

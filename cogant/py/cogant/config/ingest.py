@@ -40,4 +40,4 @@ class IngestConfig(BaseModel):
     follow_symlinks: bool = Field(default=False, description="Follow symlinks during traversal")
     encoding: str = Field(default="utf-8", description="Text encoding for source files")
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")
