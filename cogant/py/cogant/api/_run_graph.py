@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from heapq import nsmallest
 from typing import Any
@@ -17,6 +18,7 @@ _ROLES = frozenset(k.value for k in MappingKind)
 _TIERS = frozenset(k.value for k in ConfidenceTier)
 _SYMBOL = re.compile(r"[a-zA-Z_$][a-zA-Z0-9_$]*(?:(?:\.|::?)[a-zA-Z_$][a-zA-Z0-9_$]*)*")
 _CHANGE_LIMIT = 40
+type _RankedChange = tuple[int, int, str, str, str, str]
 
 
 def _label(value: object, vocabulary: frozenset[str]) -> str:
@@ -41,21 +43,33 @@ def _relative_path(value: object, prefix: str) -> str | None:
         return ""
     if not isinstance(value, str):
         return None
-    path = value.replace("\\", "/").removeprefix(prefix)
-    if path.startswith("/") or ":" in path or ".." in path.split("/"):
-        return None
+    path = value.replace("\\", "/")
+    # The graph producer already stores repo-relative paths. For target "pkg",
+    # "pkg/api.py" denotes a nested file, distinct from the root "api.py".
+    if path.startswith("/") or re.match(r"^[A-Za-z]:/", path):
+        path = path.removeprefix(prefix)
     return path.removeprefix("./")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class _Node:
     kind: str
-    symbol: str
-    path: str | None
+    # Paths and unabridged names are private comparison keys. Only the
+    # bounded, display-safe symbol may appear in previews and change rows.
+    qualified_name: str | None = field(repr=False)
+    path: str | None = field(repr=False)
+    symbol: str = field(compare=False)
 
     @property
     def matchable(self) -> bool:
-        return self.kind != "unknown" and self.symbol != "(unnamed)" and self.path is not None
+        return (
+            self.kind != "unknown"
+            and bool(self.qualified_name)
+            and self.path is not None
+            and not self.path.startswith("/")
+            and ":" not in self.path
+            and ".." not in self.path.split("/")
+        )
 
 
 @dataclass
@@ -98,12 +112,16 @@ def _read_graph(bundle: dict[str, Any]) -> _Graph:
     prefix = root.replace("\\", "/").rstrip("/") + "/" if isinstance(root, str) and root else ""
     for key, row in nodes.items():
         name = row.get("qualified_name")
-        if not isinstance(name, str) or len(name) > 160 or not _SYMBOL.fullmatch(name):
-            name = "(unnamed)"
+        symbol = (
+            name
+            if isinstance(name, str) and len(name) <= 160 and _SYMBOL.fullmatch(name)
+            else "(unnamed)"
+        )
         graph.nodes[key] = _Node(
             _label(row.get("kind"), _NODE_KINDS),
-            name,
+            name if isinstance(name, str) else None,
             _relative_path(row.get("path"), prefix),
+            symbol,
         )
 
     valid_edges: set[str] = set()
@@ -148,22 +166,29 @@ def _read_graph(bundle: dict[str, Any]) -> _Graph:
     return graph
 
 
-def _components(graph: _Graph) -> int:
-    """Count weak components, including isolated vertices, without recursive traversal."""
-    neighbors: dict[str, set[str]] = {node: set() for node in graph.nodes}
-    for source, _, target in graph.edges:
-        neighbors[source].add(target)
-        neighbors[target].add(source)
-    remaining = set(graph.nodes)
-    count = 0
-    while remaining:
-        count += 1
-        stack = [remaining.pop()]
-        while stack:
-            for adjacent in neighbors[stack.pop()]:
-                if adjacent in remaining:
-                    remaining.remove(adjacent)
-                    stack.append(adjacent)
+def weak_components(nodes: Iterable[str], edges: Iterable[tuple[str, str]]) -> int:
+    """Count weak components and isolates with O(nodes) auxiliary storage."""
+    parent = {node: node for node in nodes}
+    size = dict.fromkeys(parent, 1)
+    count = len(parent)
+
+    def root(key: str) -> str:
+        while parent[key] != key:
+            parent[key] = parent[parent[key]]
+            key = parent[key]
+        return key
+
+    for source, target in edges:
+        if source not in parent or target not in parent:
+            continue
+        left, right = root(source), root(target)
+        if left == right:
+            continue
+        if size[left] < size[right]:
+            left, right = right, left
+        parent[right] = left
+        size[left] += size[right]
+        count -= 1
     return count
 
 
@@ -243,7 +268,7 @@ def summarize_graph(bundle: dict[str, Any]) -> dict[str, Any]:
         if graph.mappings_available
         else 0,
         "multi_role_nodes": sum(len(roles) > 1 for roles in graph.assignments.values()),
-        "components": _components(graph),
+        "components": weak_components(graph.nodes, ((s, t) for s, _, t in graph.edges)),
         "isolated_nodes": sum(graph.degree(key) == 0 for key in graph.nodes),
         "dangling_edges": graph.dangling_edges,
         "dangling_mappings": graph.dangling_mappings,
@@ -274,13 +299,58 @@ def _pairs(old: _Graph, new: _Graph) -> dict[str, str]:
     return pairs
 
 
-def _relationships(graph: _Graph, index: dict[str, int]) -> Counter[tuple[int, str, int]]:
-    return Counter(
-        {
-            (index[source], kind, index[target]): count
-            for (source, kind, target), count in graph.edges.items()
-        }
-    )
+def _changes(old: _Graph, new: _Graph, result: dict[str, Any]) -> Iterator[_RankedChange]:
+    """Accumulate full totals as the ranking heap consumes the detail stream."""
+    pairs = _pairs(old, new)
+    reverse = {right: left for left, right in pairs.items()}
+    result["removed_nodes"] = len(old.nodes) - len(pairs)
+    result["added_nodes"] = len(new.nodes) - len(pairs)
+    if result["roles_available"]:
+        for left, right in pairs.items():
+            if old.assignments.get(left) != new.assignments.get(right):
+                result["role_changes"] += 1
+                impact = max(old.degree(left), new.degree(right))
+                yield (
+                    0,
+                    -impact,
+                    old.nodes[left].symbol,
+                    "role_changed",
+                    old.role_text(left),
+                    new.role_text(right),
+                )
+
+    # Visit each side once. Match edges only through paired endpoints, so
+    # reused IDs cannot join unrelated symbols. Emit only excess multiplicity
+    # on this side, without building a second pair of graph-sized edge tables.
+    for graph, other, paired, adding in ((old, new, pairs, False), (new, old, reverse, True)):
+        for key, node in graph.nodes.items():
+            if key in paired:
+                continue
+            yield (
+                1,
+                -graph.degree(key),
+                node.symbol,
+                "node_added" if adding else "node_removed",
+                "" if adding else node.kind,
+                node.kind if adding else "",
+            )
+        for (source, kind, target), count in graph.edges.items():
+            matched = 0
+            if source in paired and target in paired:
+                matched = other.edges[paired[source], kind, paired[target]]
+            if count <= matched:
+                continue
+            excess = count - matched
+            result["added_edges" if adding else "removed_edges"] += excess
+            before, after = (matched, count) if adding else (count, matched)
+            yield (
+                2,
+                -excess,
+                f"{graph.nodes[source].symbol} → {graph.nodes[target].symbol}",
+                "edge_added" if adding else "edge_removed",
+                f"{kind} × {before}",
+                f"{kind} × {after}",
+            )
 
 
 def compare_graphs(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
@@ -312,60 +382,10 @@ def compare_graphs(before: dict[str, Any], after: dict[str, Any]) -> dict[str, A
     if not available:
         return result
 
-    rows: list[tuple[int, int, str, str, str, str]] = []
-    pairs = _pairs(old, new)
-    removed = old.nodes.keys() - pairs.keys()
-    added = new.nodes.keys() - set(pairs.values())
-    result["removed_nodes"], result["added_nodes"] = len(removed), len(added)
-    if roles_available:
-        for left, right in pairs.items():
-            if old.assignments.get(left) != new.assignments.get(right):
-                impact = max(old.degree(left), new.degree(right))
-                rows.append(
-                    (
-                        0,
-                        -impact,
-                        old.nodes[left].symbol,
-                        "role_changed",
-                        old.role_text(left),
-                        new.role_text(right),
-                    )
-                )
-        result["role_changes"] = len(rows)
-    for key in removed:
-        node = old.nodes[key]
-        rows.append((1, -old.degree(key), node.symbol, "node_removed", node.kind, ""))
-    for key in added:
-        node = new.nodes[key]
-        rows.append((1, -new.degree(key), node.symbol, "node_added", "", node.kind))
-
-    # Separate integer namespaces prevent a reused ID from joining unrelated symbols.
-    left_index = {key: i for i, key in enumerate(old.nodes)}
-    right_index = {right: left_index[left] for left, right in pairs.items()}
-    right_index.update({key: i for i, key in enumerate(added, len(left_index))})
-    symbols = {i: old.nodes[key].symbol for key, i in left_index.items()}
-    symbols.update({right_index[key]: new.nodes[key].symbol for key in added})
-    left_edges = _relationships(old, left_index)
-    right_edges = _relationships(new, right_index)
-    for edge in left_edges.keys() | right_edges.keys():
-        delta = right_edges[edge] - left_edges[edge]
-        if not delta:
-            continue
-        source, kind, target = edge
-        result["added_edges" if delta > 0 else "removed_edges"] += abs(delta)
-        rows.append(
-            (
-                2,
-                -abs(delta),
-                f"{symbols[source]} → {symbols[target]}",
-                "edge_added" if delta > 0 else "edge_removed",
-                f"{kind} × {left_edges[edge]}",
-                f"{kind} × {right_edges[edge]}",
-            )
-        )
+    rows = nsmallest(_CHANGE_LIMIT + 1, _changes(old, new, result))
     result["changes"] = [
         {"kind": kind, "symbol": symbol, "before": left, "after": right}
-        for _, _, symbol, kind, left, right in nsmallest(_CHANGE_LIMIT, rows)
+        for _, _, symbol, kind, left, right in rows[:_CHANGE_LIMIT]
     ]
     result["truncated"] = len(rows) > _CHANGE_LIMIT
     return result

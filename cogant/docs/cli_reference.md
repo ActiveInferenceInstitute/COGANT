@@ -18,6 +18,11 @@ To check exported bytes on disk, pass `--check-exports` for the current
 run and `--baseline-exports` for the baseline. Without an explicit root,
 the corresponding exports remain unchecked.
 
+`--strict` requires verified exports and no evidence gaps on each run.
+A matrix warning, unavailable artifact or degraded parser can fail this check
+even when the files match. In JSON, inspect `strict_ready` and each run's
+`gaps`. With `--fail-on-change`, evidence failures take priority over changes.
+
 Use `--output` to write a **new file outside the checked directories**.
 The [inspection guide](cli/inspect_run.md) covers strict verification,
 baseline comparisons and examples.

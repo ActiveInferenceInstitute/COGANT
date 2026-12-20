@@ -100,8 +100,15 @@ def _render(report: _Report, fmt: str) -> str:
 
 def _write(path: Path, text: str, *roots: Path | None) -> None:
     resolved = path.resolve()
-    if any(root is not None and resolved.is_relative_to(root.resolve()) for root in roots):
-        raise ValueError("Save the report outside the checked export directories.")
+    for root in roots:
+        if root is None:
+            continue
+        # A case-insensitive volume can resolve two spellings of the same directory.
+        if resolved.is_relative_to(root.resolve()) or (
+            root.exists()
+            and any(parent.exists() and parent.samefile(root) for parent in resolved.parents)
+        ):
+            raise ValueError("Save the report outside the checked export directories.")
     with path.open("x", encoding="utf-8", newline="\n") as stream:
         stream.write(text + "\n")
 
@@ -165,7 +172,7 @@ def inspect_run_command(
         raise typer.Exit(1)
     if strict and not report["strict_ready"]:
         typer.echo(
-            "Strict checks require verified exports and complete parser and graph evidence.",
+            "Strict checks require verified exports and no reported evidence gaps on either run.",
             err=True,
         )
         raise typer.Exit(1)

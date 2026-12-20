@@ -287,6 +287,14 @@ def test_automatic_dynamic_stage_distinguishes_absence_from_observation(
     audit = audit_integrity(data, export_root=out)
     assert audit["status"] == "verified", audit
     assert audit["dynamic"] == ("trace" if with_trace else "no_data")
+    if with_trace:
+        observation = data["stage_results"]["dynamic"]
+        observation["trace_nodes_enriched"] += 1
+        assert audit_integrity(data)["status"] == "invalid"
+        observation["trace_nodes_enriched"] -= 1
+        observation["graph"]["edges"] = {}
+        assert audit_integrity(data)["status"] == "invalid"
+        observation["graph"] = data["artifacts"]["_program_graph"]
     data["stage_results"]["dynamic"]["trace_path"] = "different"
     assert audit_integrity(data)["status"] == "invalid"
 

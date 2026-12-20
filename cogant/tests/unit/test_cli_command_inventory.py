@@ -4,11 +4,13 @@ The CLI exposes a fixed surface of subcommands documented in
 ``cogant/docs/cli/commands.md`` and ``docs/manuscript/03_api_and_workflows.md``.
 This test guards against accidental drift in either direction (a command
 silently dropped, or a new one added without updating the docs) by
-asserting the exact count plus the presence of three commands the docs
-flag as central.
+asserting the exact count and comparing the command index to the live registry.
 """
 
 from __future__ import annotations
+
+import re
+from pathlib import Path
 
 import pytest
 import typer
@@ -103,3 +105,9 @@ def test_inspect_run_flags() -> None:
         "--baseline-exports",
         "--fail-on-change",
     } <= _option_names("inspect-run")
+
+
+def test_command_index_documents_each_registered_name_once() -> None:
+    index = Path(__file__).resolve().parents[2] / "docs/cli/command_index.md"
+    rows = re.findall(r"^\| `([a-z-]+)` \|", index.read_text(encoding="utf-8"), re.MULTILINE)
+    assert sorted(rows) == sorted(_registered_command_names())
