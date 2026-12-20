@@ -132,6 +132,18 @@ def test_action_axis_shape_is_checked() -> None:
         FiniteModel.model_validate(data)
 
 
+def test_transition_action_axis_cannot_use_the_state_cardinality() -> None:
+    spec = FiniteModelSpec.model_validate_json(SPEC.with_name("counter.json").read_text())
+    data = compile_finite_model(spec).model_dump(mode="json")
+    # Duplicating a whole action slice preserves unit mass and leaves the tensor rectangular.
+    for row in data["B"]:
+        for cell in row:
+            cell.append(cell[0])
+
+    with pytest.raises(ValidationError, match="B shape must be"):
+        FiniteModel.model_validate(data)
+
+
 @pytest.mark.parametrize("value", [float("nan"), float("inf"), True])
 def test_log_preferences_require_finite_numeric_values(value: float | bool) -> None:
     data = json.loads(SPEC.read_text())
