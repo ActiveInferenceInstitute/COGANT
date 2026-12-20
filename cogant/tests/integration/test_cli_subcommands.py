@@ -288,7 +288,13 @@ def test_cli_calculator_translate_export_validate_roundtrip_smoke(
     end = stdout.rfind("}")
     assert start != -1 and end > start, f"roundtrip stdout has no JSON object: {stdout!r}"
     payload = json.loads(stdout[start : end + 1])
-    assert payload["roundtrip_status"] == "ROLE_PRESERVED"
+    assert payload["roundtrip_status"] == "STRUCTURALLY_ISOMORPHIC"
+    assert payload["synthesis_mode"] == "gnn-tables"
+    assert payload["invariants"]["typed_topology_preserved"] is True
+    assert payload["invariants"]["parsed_matrices_preserved"] is True
+    assert payload["invariants"]["roles_exact"] is True
+    assert Path(payload["projection_path"]).is_dir()
+    assert Path(payload["package_path"]).is_dir()
     assert payload["role_preserved"] is True
     assert payload["role_preservation_score"] >= 0.5
     assert (roundtrip_dir / "forward" / "model.gnn.md").exists()
@@ -306,3 +312,23 @@ def test_cli_version_prints_semver() -> None:
     assert result.returncode == 0, result.stderr
     assert __version__ in result.stdout
     assert re.search(r"\b\d+\.\d+\.\d+\b", result.stdout)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("flags", "exit_code", "mode"),
+    [
+        (["--require-strict"], 0, "gnn-tables"),
+        (["--runtime-only", "--require-strict"], 1, "runtime"),
+        (["--runtime-only"], 0, "runtime"),
+    ],
+)
+def test_roundtrip_cli_measures_requested_artifact(
+    calculator_repo: Path, flags: list[str], exit_code: int, mode: str
+) -> None:
+    result = _run_cli("roundtrip", str(calculator_repo), "--json", *flags, timeout=180.0)
+    assert result.returncode == exit_code, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["synthesis_mode"] == mode
+    assert payload["role_preserved"]
+    assert payload["structurally_isomorphic"] is (mode == "gnn-tables")

@@ -69,7 +69,7 @@ def test_excess_generated_actions_lower_role_preservation_score() -> None:
 
 
 def test_repo_roundtrip_counts_every_generated_action(tmp_path: Path) -> None:
-    result = verify_repo_roundtrip(EVENT_PIPELINE, output_dir=tmp_path)
+    result = verify_repo_roundtrip(EVENT_PIPELINE, output_dir=tmp_path, runtime_only=True)
 
     assert result.package_path is not None
     act_source = (result.package_path / "act.py").read_text(encoding="utf-8")

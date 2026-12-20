@@ -10,5 +10,7 @@ def roundtrip_command(
     output_dir: Path | None = ...,
     role_threshold: float = ...,
     json_output: bool = ...,
+    require_strict: bool = ...,
+    runtime_only: bool = ...,
     keep_tmp: bool = ...,
 ) -> None: ...

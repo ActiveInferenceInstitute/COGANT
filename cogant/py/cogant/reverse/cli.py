@@ -96,6 +96,10 @@ def _render_roundtrip_result(result: RoundtripResult, threshold: float) -> None:
         )
     )
 
+    console.print(f"Measured synthesis: {result.synthesis_mode}", markup=False)
+    if result.projection_path:
+        console.print(f"Structural projection: {result.projection_path}", markup=False)
+        console.print(f"Separate runtime package: {result.package_path}", markup=False)
     table = Table(show_header=True)
     table.add_column("Role", style="cyan")
     table.add_column("Original", style="magenta", justify="right")
@@ -271,6 +275,8 @@ def _roundtrip_result_payload(
         "schema_version": "2.0",
         "generated_at": datetime.now(UTC).isoformat(),
         "roundtrip_status": result.roundtrip_status,
+        "synthesis_mode": result.synthesis_mode,
+        "projection_path": str(result.projection_path) if result.projection_path else None,
         "role_preservation_score": result.role_preservation_score,
         "role_preserved": result.role_preserved,
         "structurally_isomorphic": result.structurally_isomorphic,
@@ -416,6 +422,16 @@ def roundtrip_command(
         "--json",
         help="Print a JSON summary of the round-trip instead of the Rich table.",
     ),
+    require_strict: bool = typer.Option(
+        False,
+        "--require-strict",
+        help="Fail unless structural verification and generated-code checks pass.",
+    ),
+    runtime_only: bool = typer.Option(
+        False,
+        "--runtime-only",
+        help="Score the conventional Python runtime without structural records.",
+    ),
     keep_tmp: bool = typer.Option(
         False,
         "--keep-tmp",
@@ -427,7 +443,9 @@ def roundtrip_command(
     When ``target`` is a file, it is parsed as a GNN, synthesized to
     Python, and forward is re-run on the synthesized package. When
     ``target`` is a directory, forward is run on the repository first
-    to emit a GNN, then the same reverse / forward cycle follows.
+    to emit an extended GNN. The second pass measures regenerated structural
+    declarations where supported. Use --runtime-only to measure the separate
+    runtime package. Neither profile establishes behavioral equivalence.
 
     The command exits with code 0 if ``role_preservation_score >= threshold``
     and code 1 otherwise, so it can be used in CI.
@@ -445,6 +463,7 @@ def roundtrip_command(
         else:
             result = verify_repo_roundtrip(
                 target_path,
+                runtime_only=runtime_only,
                 output_dir=output_dir,
                 role_threshold=role_threshold,
             )
@@ -471,7 +490,12 @@ def roundtrip_command(
     else:
         _render_roundtrip_result(result, threshold=role_threshold)
 
-    if not result.role_preserved:
+    if not result.role_preserved or (
+        require_strict
+        and (
+            not result.structurally_isomorphic or not payload["generated_code_ok"] or result.errors
+        )
+    ):
         raise typer.Exit(code=1)
 
 
