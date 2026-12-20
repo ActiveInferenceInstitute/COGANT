@@ -30,6 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 INNER = ROOT / "cogant"
+PACKAGE_COVERAGE_MIN = 89
 GITHUB_FORMAT = os.environ.get("GITHUB_ACTIONS") == "true"
 GNN_CACHE_DIR = os.environ.get("COGANT_GNN_UV_CACHE", "/tmp/cogant-upstream-uv-cache")
 
@@ -218,10 +219,13 @@ ARMS: dict[str, Arm] = {
                     "-q",
                     "-m",
                     "",
+                    "-k",
+                    "",
                     "--cov=cogant",
-                    "--cov-fail-under=89",
+                    f"--cov-fail-under={PACKAGE_COVERAGE_MIN}",
                     f"--cov-report=json:{ROOT / 'output' / 'reports' / 'package_coverage.json'}",
                 ),
+                env={"PYTEST_ADDOPTS": ""},
                 timeout=5400,
             ),
         ),
