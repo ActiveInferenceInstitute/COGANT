@@ -33,6 +33,7 @@ from cogant.cli._app import (
 from cogant.cli._app import (
     stage_status_label as _stage_status_label,
 )
+from cogant.config import ConfigLoader, ConfigLoadError, list_presets
 
 
 @app.command()
@@ -67,7 +68,7 @@ def translate(
     ),
     layout_output: bool | None = typer.Option(
         None,
-        "--layout-output",
+        "--layout-output/--no-layout-output",
         help=(
             "After export, move artifacts into data/, diagrams/, site/, "
             "reports/, figures/ subdirectories. Defaults to "
@@ -97,9 +98,8 @@ def translate(
         "--incremental",
         help=(
             "Git ref (e.g. HEAD~1, a commit hash, or a tag) to use as the "
-            "incremental baseline. Only files that changed between this "
-            "ref and HEAD are re-parsed; unchanged results are served "
-            "from ~/.cache/cogant when available."
+            "incremental baseline. Reuse a complete cached run when inputs "
+            "and exports match. Otherwise analyze the full snapshot."
         ),
     ),
     cache_dir: str | None = typer.Option(
@@ -111,8 +111,8 @@ def translate(
             "an isolated cache state."
         ),
     ),
-    upstream_gnn_pipeline: bool = typer.Option(
-        False,
+    upstream_gnn_pipeline: bool | None = typer.Option(
+        None,
         "--upstream-gnn-pipeline/--no-upstream-gnn-pipeline",
         help=(
             "After validate, drive the upstream GNN 25-step pipeline "
@@ -149,13 +149,21 @@ def translate(
         "below this are excluded from state-space/process/export "
         "(default: pipeline default, 0.40).",
     ),
+    preset: str = typer.Option(
+        "default",
+        "--preset",
+        help=(
+            f"Starting configuration before file and environment overrides: {', '.join(list_presets())}. "
+            "The minimal and security presets stop at graph analysis before export and validation."
+        ),
+    ),
 ) -> None:
     """Translate a repository into an Active Inference GNN state-space model.
 
-    Runs the full COGANT pipeline: ingest → static → normalize → graph
+    The default pipeline runs ingest → static → normalize → graph
     → dynamic → translate → statespace → process → export → validate.
-    The ``dynamic`` enrichment stage runs by default and is skipped only
-    with ``--no-dynamic``. Each stage is logged; on failure, the bundle is
+    The ``dynamic`` enrichment stage runs by default. Omit it with
+    ``--no-dynamic`` or configure the stage list. On failure, the bundle is
     still written with ``errors`` populated so you can post-mortem the run,
     and the command exits with code 1.
     """
@@ -181,8 +189,6 @@ def translate(
         console.print("[red]--min-confidence must be between 0.0 and 1.0[/red]")
         raise typer.Exit(code=1)
 
-    from cogant.config.loaders import ConfigLoader, ConfigLoadError
-
     # Only flags the user actually passed belong to the CLI layer; otherwise
     # pipeline.output_dir / layout_output from --config or the environment
     # (lower-precedence layers) would be silently overridden by defaults.
@@ -196,6 +202,7 @@ def translate(
     try:
         project_config = ConfigLoader.load_project_config(
             config_file,
+            preset=preset,
             cli={"pipeline": cli_pipeline},
         )
     except ConfigLoadError as exc:
@@ -230,7 +237,11 @@ def translate(
             config.cache_dir = _cli_path(cache_dir)
         _apply_upstream_pipeline_flags(
             config,
-            enable=upstream_gnn_pipeline,
+            enable=(
+                config.upstream_gnn_pipeline
+                if upstream_gnn_pipeline is None
+                else upstream_gnn_pipeline
+            ),
             only=upstream_gnn_only_steps,
             skip=upstream_gnn_skip_steps,
             frameworks=upstream_gnn_frameworks,
@@ -286,15 +297,17 @@ def translate(
             console.print(f"[dim]  {inc_stats['reason']}[/dim]")
 
     out = Path(config.output_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    bundle_path = out / "bundle.json"
+    # Export owns layout. A second directory-wide move could replace a
+    # verified cache hit with an unrelated file left in the run root.
+    bundle_dir = out / "data" if config.layout_output else out
+    bundle_dir.mkdir(parents=True, exist_ok=True)
+    bundle_path = bundle_dir / "bundle.json"
     bundle.save_json(str(bundle_path))
 
     if config.layout_output:
-        from cogant.tools.organize_example_outputs import organize_run_dir
+        from cogant.tools.organize_example_outputs import refresh_run_summary
 
-        organize_run_dir(out, dry_run=False)
-        bundle_path = out / "data" / "bundle.json"
+        refresh_run_summary(out)
 
     if _pipeline_run_failed(bundle):
         console.print("\n[red bold]✗ Translation failed[/red bold] — see the errors above")

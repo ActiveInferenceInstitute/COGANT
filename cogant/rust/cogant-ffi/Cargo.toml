@@ -5,13 +5,10 @@ edition.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 
 [dependencies]
 cogant-core = { path = "../cogant-core" }
 cogant-graph = { path = "../cogant-graph" }
-cogant-translate = { path = "../cogant-translate" }
-cogant-statespace = { path = "../cogant-statespace" }
 cogant-gnn = { path = "../cogant-gnn" }
 pyo3 = { workspace = true }
 serde = { workspace = true }

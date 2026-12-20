@@ -48,6 +48,7 @@ def _cli() -> int:
 
     p_insp = sub.add_parser("inspection-artifacts")
     p_insp.add_argument("--run-dir", type=Path, required=True)
+    p_insp.add_argument("--layout-output", action=argparse.BooleanOptionalAction)
 
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -72,16 +73,17 @@ def _cli() -> int:
             formats=["json", "jsonlines", "graphml", "parquet", "svg"],
             output_dir=args.run_dir / "exports",
         )
-        _print_path(Path(manifest["files"].get("json", args.run_dir / "exports" / "exports_manifest.json")))
+        if "json" in manifest["files"]:
+            _print_path(Path(manifest["files"]["json"]))
         _print_path(args.run_dir / "exports" / "exports_manifest.json")
-        return 0
+        return int(bool(manifest.get("failed") or manifest.get("unsupported")))
     if args.cmd == "visualize":
         out = args.run_dir / "diagrams" / "dependency_graph.mmd"
         run_visualize(args.target, output=out, fmt="mermaid")
         _print_path(out)
         return 0
     if args.cmd == "inspection-artifacts":
-        written = write_inspection_artifacts(args.run_dir)
+        written = write_inspection_artifacts(args.run_dir, layout_output=args.layout_output)
         for path in written.values():
             _print_path(path)
         return 0

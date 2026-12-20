@@ -19,9 +19,12 @@ Usage::
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+
+from cogant.ingest.files import LANGUAGE_EXTENSIONS
 
 logger = logging.getLogger(__name__)
 
@@ -49,19 +52,7 @@ class ChangedFile:
 class IncrementalIngester:
     """Detect changed files between git refs for incremental re-analysis."""
 
-    _SOURCE_EXTENSIONS = {
-        ".py",
-        ".pyx",
-        ".pyi",
-        ".js",
-        ".jsx",
-        ".mjs",
-        ".cjs",
-        ".ts",
-        ".tsx",
-        ".rs",
-        ".go",
-    }
+    _SOURCE_EXTENSIONS: set[str] = set().union(*LANGUAGE_EXTENSIONS.values())
 
     def __init__(self, repo_path: Path, git_timeout: float = 30.0) -> None:
         self.repo_path = Path(repo_path)
@@ -70,6 +61,7 @@ class IncrementalIngester:
         # (``""`` at the top level, ``"pkg/sub/"`` inside a monorepo).
         self._worktree_prefix = ""
         self._git_available = self._check_git()
+        self.diff_succeeded = False
 
     # ------------------------------------------------------------------
     # Git plumbing
@@ -89,14 +81,13 @@ class IncrementalIngester:
                 ["git", "rev-parse", "--show-prefix"],
                 cwd=self.repo_path,
                 capture_output=True,
-                text=True,
                 timeout=5,
             )
         except (subprocess.SubprocessError, FileNotFoundError, OSError):
             return False
         if result.returncode != 0:
             return False
-        self._worktree_prefix = result.stdout.strip()
+        self._worktree_prefix = os.fsdecode(result.stdout).removesuffix("\n")
         return True
 
     def is_git_repo(self) -> bool:
@@ -110,7 +101,8 @@ class IncrementalIngester:
     def changed_since(self, ref: str = "HEAD~1") -> list[ChangedFile]:
         """Return files changed between ``ref`` and ``HEAD``.
 
-        Non-git repos return an empty list (with a warning log).
+        A failed Git query returns an empty list with diff_succeeded set
+        to False so callers can distinguish it from an unchanged tree.
         Renamed and copied files are reported with the *new* path and
         ``R`` / ``C`` change types; callers that need the old path
         should use a richer git API.
@@ -118,31 +110,31 @@ class IncrementalIngester:
         When ``repo_path`` is a subdirectory of the git work tree only
         changes below it are reported, as paths under ``repo_path``.
         """
+        self.diff_succeeded = False
         if not self._git_available:
             logger.warning("Not a git repository, cannot do incremental analysis")
             return []
 
         try:
             result = subprocess.run(
-                # ``--relative`` scopes the diff to ``repo_path`` (the cwd) and
-                # prints paths relative to it; ``core.quotePath=false`` keeps
-                # non-ASCII names verbatim instead of C-quoting them.
+                # NUL delimiters keep whitespace, quotes and newlines literal.
+                # Scope paths to cwd and keep revisions distinct from paths.
                 [
                     "git",
-                    "-c",
-                    "core.quotePath=false",
                     "diff",
                     "--name-status",
+                    "-z",
                     "--relative",
+                    "--end-of-options",
                     ref,
                     "HEAD",
+                    "--",
                 ],
                 cwd=self.repo_path,
                 capture_output=True,
-                text=True,
                 timeout=self.git_timeout,
             )
-        except subprocess.SubprocessError as exc:
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
             logger.warning("git diff error: %s", exc)
             return []
 
@@ -150,7 +142,8 @@ class IncrementalIngester:
             logger.warning("git diff failed: %s", result.stderr.strip())
             return []
 
-        return self._parse_name_status(result.stdout)
+        self.diff_succeeded = True
+        return self._parse_name_status(os.fsdecode(result.stdout))
 
     def changed_since_commit(self, commit_hash: str) -> list[ChangedFile]:
         """Return files changed since a specific commit."""
@@ -173,13 +166,12 @@ class IncrementalIngester:
                 # Porcelain paths are always relative to the work-tree top
                 # level; the ``.`` pathspec limits them to ``repo_path`` and
                 # the recorded prefix is stripped below.
-                ["git", "-c", "core.quotePath=false", "status", "--porcelain", "--", "."],
+                ["git", "status", "--porcelain", "-z", "--untracked-files=all", "--", "."],
                 cwd=self.repo_path,
                 capture_output=True,
-                text=True,
-                timeout=10,
+                timeout=self.git_timeout,
             )
-        except subprocess.SubprocessError as exc:
+        except (OSError, subprocess.SubprocessError) as exc:
             logger.warning("git status error: %s", exc)
             return []
 
@@ -188,31 +180,20 @@ class IncrementalIngester:
             return []
 
         changed: list[ChangedFile] = []
-        for line in result.stdout.splitlines():
-            if len(line) < 3:
+        records = iter(os.fsdecode(result.stdout).split("\0"))
+        for line in records:
+            if len(line) < 4:
                 continue
             status = line[:2]
-            path = line[3:].strip()
-            # `git status` separates old → new for renames with " -> "
-            if " -> " in path:
-                path = path.split(" -> ", 1)[1]
-            prefix = self._worktree_prefix
-            if prefix and path.startswith(prefix):
-                path = path[len(prefix) :]
-            # Pick the first non-space status char to report something
-            # meaningful for both staged and unstaged modifications.
-            primary = status[0] if status[0] != " " else status[1]
-            if primary == " ":
-                primary = "M"
-            if primary == "?":
-                change_type = "?"
-            else:
-                change_type = primary
+            if "R" in status or "C" in status:
+                # With -z the destination comes first, followed by the source.
+                next(records, None)
+            path = line[3:]
+            if not path.startswith(self._worktree_prefix):
+                continue
+            primary = status.strip()[:1] or "M"
             changed.append(
-                ChangedFile(
-                    path=self.repo_path / path,
-                    change_type=change_type,
-                )
+                ChangedFile(self.repo_path / path.removeprefix(self._worktree_prefix), primary)
             )
         return changed
 
@@ -228,7 +209,7 @@ class IncrementalIngester:
         """Return source files changed since ``ref``.
 
         ``extensions`` defaults to the full cross-language set COGANT
-        can parse (``.py``, ``.js``, ``.ts``, ``.rs``, ``.go``, …).
+        can ingest (``.py``, ``.js``, ``.ts``, ``.rs``, ``.go``, …).
         Deletions are excluded because there is nothing to re-parse.
         """
         exts = extensions or self._SOURCE_EXTENSIONS
@@ -259,6 +240,19 @@ class IncrementalIngester:
     def _parse_name_status(self, stdout: str) -> list[ChangedFile]:
         """Parse ``git diff --name-status`` output into ChangedFile list."""
         changed: list[ChangedFile] = []
+        if "\0" in stdout:
+            fields = iter(stdout.split("\0"))
+            for status in fields:
+                if not status:
+                    continue
+                if status[0] in {"R", "C"}:
+                    next(fields, None)  # old path
+                path = next(fields, None)
+                if path:
+                    changed.append(ChangedFile(self.repo_path / path, status[0]))
+            return changed
+
+        # Retain the helper's line-oriented form for non -z inputs.
         for line in stdout.strip().splitlines():
             if not line:
                 continue

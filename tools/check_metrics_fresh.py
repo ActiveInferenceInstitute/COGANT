@@ -14,8 +14,8 @@
    ``generator_git_sha == HEAD`` is unsatisfiable on a committed tip — the
    commit that records the sha advances HEAD beyond it — so freshness is judged
    against source changes, not exact-equality. By default the script also
-   warns when the worktree is dirty; ``--fail-on-dirty`` turns *metric-affecting*
-   uncommitted source into a hard failure for release/CI gates.
+   warns when the worktree is dirty; ``--fail-on-dirty`` requires a clean
+   checkout, verifiable Git history and a coverage report for release/CI.
 
 3. **Roundtrip-status / score-source laundering** (added 2026-05-19,
    extended 2026-05-21) — the per-target ``roundtrip_status`` distribution
@@ -37,7 +37,7 @@ is still the authoritative source of truth.
 Exit codes
 ----------
 * ``0`` — METRICS.yaml is in sync OR a prerequisite (coverage.json,
-          git) is missing and cannot be checked.
+          git) is unavailable in non-strict mode.
 * ``1`` — detected drift OR the YAML is missing / malformed.
 
 Invocation is directory-independent (paths anchored on ``__file__``); you
@@ -53,6 +53,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -110,11 +112,17 @@ def _load_coverage_percent() -> float | None:
             data = json.load(f)
     except (OSError, json.JSONDecodeError) as e:
         _fail(f"could not read {COVERAGE_JSON}: {e}")
-    totals = data.get("totals", {})
-    percent = totals.get("percent_covered")
-    if percent is None:
-        _fail(f"{COVERAGE_JSON} missing totals.percent_covered")
-    return float(percent)
+    totals = data.get("totals") if isinstance(data, dict) else None
+    return _percentage(
+        totals.get("percent_covered") if isinstance(totals, dict) else None,
+        "coverage.json totals.percent_covered",
+    )
+
+
+def _percentage(value: object, field: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (float, int)) or not 0 <= value <= 100:
+        _fail(f"{field} must be a finite percentage between 0 and 100")
+    return float(value)
 
 
 def _current_git_sha() -> str | None:
@@ -179,37 +187,31 @@ _METRICS_SOURCE_PREFIXES = (
     "cogant/examples/",
     "cogant/evaluation/dataset/",
 )
-_METRICS_SOURCE_FILES = ("cogant/pyproject.toml",)
+_METRICS_SOURCE_FILES = ("cogant/pyproject.toml", "cogant/uv.lock")
 
 
 def _path_is_metrics_source(path: str) -> bool:
-    p = path.strip().strip('"')
-    # porcelain rename lines look like ``source -> destination``; judge the destination.
-    if " -> " in p:
-        p = p.split(" -> ", 1)[1]
-    return p.startswith(_METRICS_SOURCE_PREFIXES) or p in _METRICS_SOURCE_FILES
+    return path.startswith(_METRICS_SOURCE_PREFIXES) or path in _METRICS_SOURCE_FILES
 
 
 def _git_committed_changes_since(base_sha: str) -> list[str] | None:
-    """Files changed between ``base_sha`` and HEAD (committed only).
-
-    Returns ``None`` when ``base_sha`` is not an ancestor of HEAD (shallow
-    clone, rewritten history) so the caller can fall back to a strict check.
-    """
+    """Require an actual ancestor, even when unrelated trees have identical files."""
+    if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", base_sha):
+        return None
     try:
-        result = subprocess.run(
-            ["git", "diff", "--name-only", f"{base_sha}..HEAD"],
-            cwd=REPO_ROOT,
-            capture_output=True,
-            text=True,
-            timeout=10,
-            check=False,
+        subprocess.run(
+            ["git", "merge-base", "--is-ancestor", base_sha, "HEAD"],
+            cwd=REPO_ROOT, capture_output=True, timeout=10, check=True,
         )
-    except (OSError, subprocess.TimeoutExpired):
+        # Treat a move as deletion plus addition. NUL framing keeps literal
+        # arrows, newlines and non-ASCII names from hiding a source change.
+        result = subprocess.run(
+            ["git", "diff", "--name-only", "--no-renames", "-z", base_sha, "HEAD", "--"],
+            cwd=REPO_ROOT, capture_output=True, timeout=10, check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
         return None
-    if result.returncode != 0:
-        return None
-    return [line for line in result.stdout.splitlines() if line.strip()]
+    return [name.decode("utf-8", "surrogateescape") for name in result.stdout.split(b"\0") if name]
 
 
 # ---------------------------------------------------------------------------
@@ -217,16 +219,19 @@ def _git_committed_changes_since(base_sha: str) -> list[str] | None:
 # ---------------------------------------------------------------------------
 
 
-def check_coverage_percent(metrics: dict) -> None:
+def check_coverage_percent(metrics: dict, *, required: bool = False) -> None:
     """Compare METRICS.yaml testing.coverage_percent vs coverage.json totals."""
     live_percent = _load_coverage_percent()
     if live_percent is None:
-        return  # coverage.json missing; already warned
-    testing = metrics.get("testing", {})
-    recorded = testing.get("coverage_percent")
-    if recorded is None:
-        _fail("METRICS.yaml missing testing.coverage_percent")
-    drift = abs(float(recorded) - live_percent)
+        if required:
+            _fail("strict freshness requires cogant/coverage.json")
+        return
+    testing = metrics.get("testing")
+    recorded = _percentage(
+        testing.get("coverage_percent") if isinstance(testing, dict) else None,
+        "METRICS.yaml testing.coverage_percent",
+    )
+    drift = abs(recorded - live_percent)
     if drift > COVERAGE_TOLERANCE:
         _fail(
             f"testing.coverage_percent drift: METRICS.yaml={recorded} "
@@ -247,9 +252,11 @@ def check_git_sha(metrics: dict, *, fail_on_dirty: bool = False) -> None:
     """
     live_sha = _current_git_sha()
     if live_sha is None:
-        return  # git unavailable; already warned
+        if fail_on_dirty:
+            _fail("strict freshness requires a verifiable Git HEAD")
+        return
     recorded = metrics.get("generator_git_sha")
-    if not recorded:
+    if not isinstance(recorded, str) or not recorded:
         _fail("METRICS.yaml missing generator_git_sha")
     if recorded != live_sha:
         changed = _git_committed_changes_since(recorded)
@@ -269,6 +276,8 @@ def check_git_sha(metrics: dict, *, fail_on_dirty: bool = False) -> None:
             )
         # Only regenerated artifacts / docs / tooling changed since regen — fresh.
     dirty_paths = _git_dirty_paths()
+    if dirty_paths is None and fail_on_dirty:
+        _fail("strict freshness could not verify git status")
     if not dirty_paths:
         return
     preview = "\n".join(f"    {line}" for line in dirty_paths[:20])
@@ -434,7 +443,7 @@ def check_roundtrip_status_distribution(metrics: dict) -> None:
         if got is None:
             drifts.append(f"  {key}: missing in METRICS.yaml; expected {want}")
             continue
-        if abs(float(got) - float(want)) > 0.0001:
+        if type(got) not in (int, float) or not math.isclose(got, want, rel_tol=0, abs_tol=0.0001):
             drifts.append(f"  {key}: METRICS.yaml={got} but live native-score stats produce {want}")
     if drifts:
         msg = (
@@ -455,12 +464,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--fail-on-dirty",
         action="store_true",
-        help="Fail when git status reports uncommitted or untracked files.",
+        help="Require coverage evidence, verified Git history and a clean worktree.",
     )
     args = parser.parse_args(argv)
 
     metrics = _load_metrics()
-    check_coverage_percent(metrics)
+    check_coverage_percent(metrics, required=args.fail_on_dirty)
     check_git_sha(metrics, fail_on_dirty=args.fail_on_dirty)
     check_roundtrip_status_distribution(metrics)
     print("check_metrics_fresh: METRICS.yaml is in sync")

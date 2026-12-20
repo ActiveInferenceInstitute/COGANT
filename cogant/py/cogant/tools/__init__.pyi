@@ -1,8 +1,8 @@
-from pathlib import Path
+from .organize_example_outputs import (
+    migrate_output_tree as migrate_output_tree,
+)
+from .organize_example_outputs import (
+    organize_run_dir as organize_run_dir,
+)
 
 __all__ = ["organize_run_dir", "migrate_output_tree"]
-
-def organize_run_dir(run_dir: str | Path) -> dict[str, list[str]]: ...
-def migrate_output_tree(
-    output_root: str | Path, *, dry_run: bool = ...
-) -> dict[str, list[str]]: ...

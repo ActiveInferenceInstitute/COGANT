@@ -26,6 +26,11 @@ This file contains LaTeX packages and commands that are automatically injected i
 
 % Code listings
 \usepackage{listings}
+% Wrap both plain verbatim blocks and Pandoc syntax-highlighted listings.
+\usepackage{fvextra}
+\fvset{breaklines=true,breakanywhere=true,fontsize=\small}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,breakanywhere=true}
+\setlength{\emergencystretch}{3em}
 
 % Typography and formatting
 \usepackage{microtype}

@@ -44,4 +44,4 @@ class TranslateConfig(BaseModel):
         description="Rule deny-list, applied after enable_rules",
     )
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")

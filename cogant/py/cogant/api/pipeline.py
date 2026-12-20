@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from cogant.api import orchestration
-from cogant.api.bundle import Bundle, StageOutcome
+from cogant.api.bundle import Bundle, StageOutcome, _export_digests
 from cogant.config.pipeline import PipelineConfig
 
 logger = logging.getLogger(__name__)
@@ -118,17 +118,14 @@ class PipelineRunner:
         # when the caller opted in and a cached bundle is available. On a
         # full cache hit we return the cached bundle unmodified. When
         # sources changed, every stage re-runs over the full snapshot (the
-        # cache holds JSON stage results only, with no per-file merge), and
+        # cache holds JSON snapshots, with no per-file merge), and
         # the change records are kept under ``bundle.metadata['_incremental']``
         # for reporting.
         if config.incremental_since:
             cache_outcome = self._incremental_preflight(target, bundle, config)
             if cache_outcome == "full_hit":
                 logger.info("Incremental mode: full cache hit, returning cached bundle")
-                bundle.metadata["stage_outcomes"] = {
-                    name: outcome.value for name, outcome in bundle.stage_outcomes.items()
-                }
-                bundle.metadata["artifact_manifest"] = bundle.artifact_manifest()
+                self._record_manifest(bundle)
                 return bundle
 
         # Build the effective skip set. ``skip_dynamic`` acts as a shorthand
@@ -168,13 +165,24 @@ class PipelineRunner:
                 stage_start = time.perf_counter()
                 handler = self.stage_handlers[stage]
                 result = handler(bundle, config)
+                if not isinstance(result, dict):
+                    raise RuntimeError("stage did not return a result dictionary")
+                outcome = self._classify_stage_result(result, config)
                 if not config.dry_run:
                     self._require_stage_artifacts(stage, bundle, result)
+                    if (
+                        stage == "export"
+                        and config.layout_output
+                        and outcome is StageOutcome.SUCCESS
+                    ):
+                        orchestration._organize_exports(bundle, Path(config.output_dir))
+                        result["artifacts"] = bundle.artifacts["export_paths"]
+                        self._require_stage_artifacts(stage, bundle, result)
                 stage_duration = time.perf_counter() - stage_start
                 timing[stage] = round(stage_duration * 1000, 3)
                 bundle.stage_results[stage] = result
-                bundle.stage_outcomes[stage] = self._classify_stage_result(result, config)
-                if bundle.stage_outcomes[stage] is StageOutcome.FAILED:
+                bundle.stage_outcomes[stage] = outcome
+                if outcome is StageOutcome.FAILED:
                     bundle.errors.append(f"Stage {stage} reported failure: {result}")
                 logger.info(
                     "Stage %s completed in %.1fms",
@@ -191,24 +199,18 @@ class PipelineRunner:
                 # Continue to next stage even if one fails
                 continue
 
-        if (
-            config.layout_output
-            and not config.dry_run
-            and "export" in config.stages
-            and "export" not in config.skip_stages
-        ):
-            try:
-                from cogant.tools.organize_example_outputs import organize_run_dir
-
-                organize_run_dir(Path(config.output_dir), dry_run=False)
-            except Exception as e:
-                logger.warning("layout_output post-pass failed: %s", e)
+        self._record_manifest(bundle)
 
         # Write an incremental-mode cache snapshot at the end of every
         # run that touched real stages. This is the "save" half of the
         # incremental round trip: the very next run against the same
         # target will see this bundle via ``_incremental_preflight``.
-        if config.incremental_since is not None and not config.dry_run:
+        if (
+            config.incremental_since
+            and not config.dry_run
+            and not config.upstream_gnn_pipeline
+            and not config.upstream_gnn_validation
+        ):
             try:
                 self._incremental_cache_save(target, bundle, config)
             except Exception as e:  # pragma: no cover - defensive
@@ -217,10 +219,6 @@ class PipelineRunner:
         total_duration = time.perf_counter() - total_start
         timing["total"] = round(total_duration * 1000, 3)
         bundle.metadata["timing"] = timing
-        bundle.metadata["stage_outcomes"] = {
-            name: outcome.value for name, outcome in sorted(bundle.stage_outcomes.items())
-        }
-        bundle.metadata["artifact_manifest"] = bundle.artifact_manifest()
 
         ran_stages = [s for s in config.stages if s in timing and timing[s] > 0]
         skipped_stages = [s for s in config.stages if s in effective_skip]
@@ -235,6 +233,16 @@ class PipelineRunner:
         return bundle
 
     @staticmethod
+    def _record_manifest(bundle: Bundle) -> None:
+        """Keep the returned bundle and cache eligibility in sync with export evidence."""
+        manifest = bundle.artifact_manifest()
+        bundle.errors[:] = manifest["errors"]
+        if manifest["stage_outcomes"].get("export") == StageOutcome.FAILED:
+            bundle.stage_outcomes["export"] = StageOutcome.FAILED
+        bundle.metadata["stage_outcomes"] = manifest["stage_outcomes"]
+        bundle.metadata["artifact_manifest"] = manifest
+
+    @staticmethod
     def _package_version() -> str | None:
         try:
             from cogant import __version__
@@ -244,25 +252,31 @@ class PipelineRunner:
             return None
 
     @staticmethod
-    def _classify_stage_result(result: Any, config: PipelineConfig) -> StageOutcome:
+    def _classify_stage_result(result: dict[str, Any], config: PipelineConfig) -> StageOutcome:
         """Map a stage result to the explicit release-gate vocabulary."""
 
         if config.dry_run:
             return StageOutcome.SKIPPED
-        if isinstance(result, dict):
-            status = str(result.get("status", "")).lower()
-            if status in {outcome.value for outcome in StageOutcome}:
-                return StageOutcome(status)
-            if result.get("passed") is False:
-                return StageOutcome.FAILED
-            if result.get("unavailable") or result.get("available") is False:
-                return StageOutcome.UNAVAILABLE
-            if result.get("skipped"):
-                return StageOutcome.SKIPPED
-            if result.get("partial") or result.get("degraded"):
-                return StageOutcome.PARTIAL
-            if result.get("errors"):
-                return StageOutcome.PARTIAL
+        # An optimistic label cannot erase an adverse validation verdict,
+        # parser errors, unavailable dependencies or an explicit skip.
+        status = str(result.get("status", "")).lower()
+        if status == StageOutcome.FAILED or result.get("passed") is False:
+            return StageOutcome.FAILED
+        if (
+            status == StageOutcome.UNAVAILABLE
+            or result.get("unavailable")
+            or result.get("available") is False
+        ):
+            return StageOutcome.UNAVAILABLE
+        if (
+            status == StageOutcome.PARTIAL
+            or result.get("partial")
+            or result.get("degraded")
+            or result.get("errors")
+        ):
+            return StageOutcome.PARTIAL
+        if status == StageOutcome.SKIPPED or result.get("skipped"):
+            return StageOutcome.SKIPPED
         return StageOutcome.SUCCESS
 
     @staticmethod
@@ -280,16 +294,23 @@ class PipelineRunner:
         }
         for key in produced.get(stage, ()):
             bundle.get_artifact(key, required=True)
+        if stage == "validate" and not isinstance(result.get("passed"), bool):
+            raise RuntimeError("validation did not return a boolean verdict")
         if stage == "export":
             paths = bundle.get_artifact("export_paths", required=True)
-            if not paths or any(not Path(path).exists() for path in paths):
+            if (
+                not isinstance(paths, list)
+                or not paths
+                or paths != result.get("artifacts")
+                or any(not Path(path).exists() for path in paths)
+            ):
                 raise RuntimeError("export did not produce every required artifact")
             if all(
                 bundle.get_artifact(key) is not None
                 for key in ("_program_graph", "_state_space_model", "_process_model")
             ):
                 package = bundle.get_artifact("_gnn_package_dir", required=True)
-                if not Path(package).is_dir():
+                if package not in paths or not Path(package).is_dir():
                     raise RuntimeError("export did not produce the required GNN package")
 
     @classmethod
@@ -397,10 +418,12 @@ class PipelineRunner:
             "incremental_since",
             "verbose",
             "dry_run",
-            "layout_output",
-            "upstream_gnn_output_dir",
         ):
             config_payload.pop(ephemeral, None)
+        # Layout changes the returned export paths. A different upstream
+        # destination must also receive its own results, even if it exists.
+        if not config.upstream_gnn_pipeline:
+            config_payload.pop("upstream_gnn_output_dir", None)
         # Shadowed and disabled evidence is not consumed and cannot invalidate
         # an otherwise identical analysis. Effective paths and presence live
         # with the content digests, not in a second config-path convention.
@@ -454,6 +477,7 @@ class PipelineRunner:
         since ``config.incremental_since``.
         """
         from cogant.cache.store import CacheStore
+        from cogant.ingest.files import FileEnumerator
         from cogant.ingest.incremental import IncrementalIngester
 
         repo_path = Path(target).expanduser().resolve()
@@ -476,21 +500,37 @@ class PipelineRunner:
             stats["reason"] = "target is not a git repository"
             return "miss"
 
-        # Count total Python files (used to compute the "reparsed ratio"
-        # and to drive the content-hash key for the cache).
-        all_py = [
-            p
-            for p in repo_path.rglob("*.py")
-            if not any(part in {".git", ".venv", "__pycache__", "node_modules"} for part in p.parts)
-        ]
-        stats["files_total"] = len(all_py)
+        if config.dry_run:
+            stats["reason"] = "dry run skips cache reuse"
+            return "miss"
+
+        # Match the ingest inventory, including mixed languages and ignore rules.
+        stats["files_total"] = len(FileEnumerator(repo_path).enumerate())
+        stats["files_reparsed"] = stats["files_total"]
+        changes = ingester.source_changes_since(config.incremental_since or "HEAD")
+        if not ingester.diff_succeeded:
+            stats["reason"] = "git diff unavailable; re-analysing the full snapshot"
+            return "miss"
+        stats["files_changed"] = len(changes)
+
+        # Installed source and the external worker receipts must be qualified
+        # on each requested upstream run, even when local inputs are unchanged.
+        if config.upstream_gnn_pipeline or config.upstream_gnn_validation:
+            stats["reason"] = "requested upstream checks require fresh execution"
+            return "miss"
 
         evidence = bundle.metadata["dynamic_evidence"]
         if any(record["state"] == "unavailable" for record in evidence.values()):
             stats["reason"] = "dynamic evidence is unavailable"
-            stats["files_reparsed"] = stats["files_total"]
             return "miss"
-        key = self._cache_key(target, config, evidence)
+        try:
+            key = self._cache_key(target, config, evidence)
+        except (OSError, ValueError):
+            stats["reason"] = "source digest unavailable"
+            return "miss"
+        if key.content_hash != bundle.metadata.get("source_content_digest"):
+            stats["reason"] = "source changed during cache lookup"
+            return "miss"
 
         cache_dir = Path(config.cache_dir) if config.cache_dir else None
         store = CacheStore(cache_dir=cache_dir)
@@ -506,24 +546,13 @@ class PipelineRunner:
                 rule_digest=key.rule_digest,
             )
 
-        changes = ingester.source_changes_since(config.incremental_since)
-        changed = [
-            change.path for change in changes if change.change_type != "D" and change.path.exists()
-        ]
-        stats["files_changed"] = len(changes)
-
         if entry is None:
             stats["reason"] = "no cached bundle"
-            stats["files_reparsed"] = stats["files_total"]
             return "miss"
 
         if not changes and entry.key.content_hash == key.content_hash:
-            # Full hit: the user asked "what changed since <ref>?" and
-            # the answer is "nothing". Restore the cached stage_results
-            # onto the bundle and return it as-is. Artifacts are *not*
-            # restored (they contain live Python objects that would not
-            # round-trip through JSON), but stage_results carry every
-            # piece of information the CLI actually displays to the user.
+            # A full hit can reproduce a saved bundle without deserializing
+            # arbitrary Python types into the live artifact API.
             cached = entry.stage_results
             stale_reason = self._cached_bundle_stale_reason(cached, config)
             if stale_reason is not None:
@@ -531,15 +560,18 @@ class PipelineRunner:
                 # reusable when its outputs are where this run wants them
                 # and it did not record stage exceptions.
                 stats["reason"] = stale_reason
-                stats["files_reparsed"] = stats["files_total"]
                 return "miss"
-            bundle.stage_results.update(cached.get("stage_results") or {})
-            bundle.errors = list(cached.get("errors") or [])
-            for name, outcome in (cached.get("stage_outcomes") or {}).items():
-                try:
-                    bundle.stage_outcomes[name] = StageOutcome(outcome)
-                except ValueError:
-                    bundle.stage_outcomes[name] = StageOutcome.PARTIAL
+            bundle._cached_artifacts = cached["artifacts"]
+            bundle._cached_records = cached["artifact_digests"]
+            bundle.stage_results.update(cached["stage_results"])
+            if "ingest" in bundle.stage_results:
+                # A prior run may have reported a delta against a different ref.
+                bundle.stage_results["ingest"].pop("incremental", None)
+                bundle.stage_results["ingest"]["target"] = target
+            bundle.stage_outcomes.update(
+                {name: StageOutcome(value) for name, value in cached["stage_outcomes"].items()}
+            )
+            stats["files_reparsed"] = 0
             stats["cache_hit"] = True
             return "full_hit"
 
@@ -549,14 +581,17 @@ class PipelineRunner:
         # cached stage results, errors, and outcomes are deliberately not
         # restored (they describe the old sources). The change records are
         # kept for reporting only.
+        changed = [
+            change.path for change in changes if change.change_type != "D" and change.path.exists()
+        ]
         bundle.metadata["_incremental"] = {
             "changed_files": [str(p) for p in changed],
-            "changed_count": len(changed),
+            # Only existing paths can be opened, but removals count too.
+            "changed_count": len(changes),
             "change_records": [
                 {"path": str(change.path), "change_type": change.change_type} for change in changes
             ],
         }
-        stats["files_reparsed"] = stats["files_total"]
         stats["reason"] = (
             f"{len(changes)} source change(s) detected; re-analysing the full snapshot"
             if changes
@@ -568,7 +603,7 @@ class PipelineRunner:
     def _cached_bundle_stale_reason(cached: dict[str, Any], config: PipelineConfig) -> str | None:
         """Return why a no-change cached bundle cannot be returned as-is.
 
-        ``output_dir`` (and the upstream pipeline directory) are excluded
+        ``output_dir`` is excluded
         from the cache key, and a full hit runs no stage, so the cached
         bundle is only valid when its export already wrote every artifact
         into this run's output directory. A cached run that recorded stage
@@ -576,17 +611,34 @@ class PipelineRunner:
         may be environmental (for example an unwritable output path).
         Returns ``None`` when the cached bundle can be reused.
         """
-        if cached.get("errors"):
+        if cached.get("errors") != []:
             return "cached bundle recorded stage errors; recomputing"
-        if any(
-            value not in {StageOutcome.SUCCESS.value, StageOutcome.SKIPPED.value}
-            for value in (cached.get("stage_outcomes") or {}).values()
+        artifacts = cached.get("artifacts")
+        digests = cached.get("artifact_digests")
+        if (
+            not isinstance(artifacts, dict)
+            or not isinstance(digests, list)
+            or any(not isinstance(r, dict) or not isinstance(r.get("key"), str) for r in digests)
+            or {r["key"] for r in digests} != set(artifacts)
+        ):
+            return "cached bundle lacks serialized artifact evidence; recomputing"
+        outcomes = cached.get("stage_outcomes")
+        stage_results = cached.get("stage_results")
+        runs = set(config.stages) - set(config.skip_stages)
+        if config.skip_dynamic:
+            runs.discard("dynamic")
+        if (
+            not isinstance(outcomes, dict)
+            or set(outcomes) != set(config.stages)
+            or not isinstance(stage_results, dict)
+            or not runs <= stage_results.keys() <= outcomes.keys()
+            or any(not isinstance(result, dict) for result in stage_results.values())
+            or any(
+                value not in (StageOutcome.SUCCESS.value, StageOutcome.SKIPPED.value)
+                for value in outcomes.values()
+            )
         ):
             return "cached bundle recorded incomplete stages; recomputing"
-        if config.dry_run:
-            return None
-        stage_results = cached.get("stage_results") or {}
-        runs = set(config.stages) - set(config.skip_stages)
         if "export" in runs:
             out = Path(config.output_dir).expanduser().resolve()
             export = stage_results.get("export")
@@ -601,47 +653,28 @@ class PipelineRunner:
             current = PipelineRunner._export_snapshot(stage_results, config)
             if current is None or current != cached.get("export_snapshot"):
                 return "cached export artifacts changed or are missing; recomputing"
-        if "validate" in runs and "export" in runs and config.upstream_gnn_pipeline:
-            upstream_dir = (
-                Path(config.upstream_gnn_output_dir)
-                if config.upstream_gnn_output_dir
-                else Path(config.output_dir) / "upstream_pipeline"
-            )
-            if not upstream_dir.expanduser().is_dir():
-                return f"upstream pipeline outputs are missing from {upstream_dir}; recomputing"
         return None
 
-    @classmethod
+    @staticmethod
     def _export_snapshot(
-        cls, stage_results: dict[str, Any], config: PipelineConfig
+        stage_results: dict[str, Any], config: PipelineConfig
     ) -> dict[str, Any] | None:
-        """Bind exported bytes, including outputs overwritten by another key."""
+        """Recheck the same final files and directory trees bound by the manifest."""
+        paths = (stage_results.get("export") or {}).get("artifacts")
+        if not isinstance(paths, list) or not paths:
+            return None
         out = Path(config.output_dir).expanduser().resolve()
-        snapshot: dict[str, Any] = {}
-        for raw_path in (stage_results.get("export") or {}).get("artifacts", []):
-            artifact = Path(raw_path)
-            if not artifact.exists() and config.layout_output:
-                from cogant.tools.organize_example_outputs import _dest_for_file
-
-                destination = _dest_for_file(artifact.name)
-                if artifact.parent.resolve() != out or destination is None:
-                    return None
-                artifact = out / destination / artifact.name
-            if artifact.is_dir():
-                files = sorted(path for path in artifact.rglob("*") if path.is_file())
-                records = {
-                    path.relative_to(artifact).as_posix(): cls._file_observation(path)
-                    for path in files
-                }
-                if any(record["state"] != "present" for record in records.values()):
-                    return None
-                snapshot[str(raw_path)] = records
-            else:
-                record = cls._file_observation(artifact)
-                if record["state"] != "present":
-                    return None
-                snapshot[str(raw_path)] = record
-        return snapshot
+        try:
+            if any(
+                not isinstance(raw, str) or out not in Path(raw).resolve().parents for raw in paths
+            ):
+                return None
+        except (OSError, RuntimeError, ValueError):
+            return None
+        records = _export_digests(paths)
+        if any("error" in record for record in records.values()):
+            return None
+        return records
 
     def _incremental_cache_save(self, target: str, bundle: Bundle, config: PipelineConfig) -> None:
         """Persist the bundle's stage_results into the incremental cache.
@@ -650,10 +683,8 @@ class PipelineRunner:
         entry for the same key survives and a transient failure is retried
         on the next run instead of being replayed from the cache.
 
-        Only JSON-serialisable content is stored (``stage_results`` +
-        ``errors``). Live artifacts such as the ``ProgramGraph`` live
-        on ``bundle.artifacts`` and are rebuilt from ``stage_results``
-        on the next run via the normal pipeline re-execution.
+        Preserve the serialized artifacts and their manifest records for
+        CLI consumers. Only normal pipeline execution builds live objects.
 
         ``stage_results`` can contain datetimes and other rich types
         that plain ``json.dump`` rejects. We round-trip through the
@@ -696,8 +727,10 @@ class PipelineRunner:
             key,
             {
                 "stage_results": safe_results,
+                "artifacts": _json.loads(_json.dumps(bundle.artifacts, default=_json_default)),
+                "artifact_digests": bundle.metadata["artifact_manifest"]["artifact_digests"],
                 "errors": safe_errors,
-                "export_snapshot": self._export_snapshot(bundle.stage_results, config),
+                "export_snapshot": bundle.metadata["artifact_manifest"]["export_digests"],
                 "stage_outcomes": {
                     name: outcome.value for name, outcome in bundle.stage_outcomes.items()
                 },

@@ -129,9 +129,96 @@ def test_no_change_run_accepts_outputs_relocated_by_layout_output(
     runner = PipelineRunner()
     out = tmp_path / "out"
     config = _config(tmp_path, out).model_copy(update={"layout_output": True})
-    runner.run(str(repo), config)
-    assert (out / "data" / "program_graph.json").is_file()
+    first = runner.run(str(repo), config)
+    graph = out / "data" / "program_graph.json"
+    assert graph.is_file()
 
     second = runner.run(str(repo), config)
 
     assert second.metadata["incremental_stats"]["cache_hit"] is True
+    digests = second.metadata["artifact_manifest"]["export_digests"]
+    assert digests == first.metadata["artifact_manifest"]["export_digests"]
+    assert str(graph) in digests
+    assert str(out / "gnn_package") in digests
+
+    # A same-named file in the run root cannot substitute for the organized file.
+    graph.replace(out / graph.name)
+    third = runner.run(str(repo), config)
+    assert third.metadata["incremental_stats"]["cache_hit"] is False
+    assert graph.is_file()
+
+
+def test_layout_change_in_same_directory_requires_new_export(repo: Path, tmp_path: Path) -> None:
+    runner = PipelineRunner()
+    out = tmp_path / "out"
+    config = _config(tmp_path, out)
+    runner.run(str(repo), config)
+    assert (out / "program_graph.json").is_file()
+
+    organized = runner.run(str(repo), config.model_copy(update={"layout_output": True}))
+    assert organized.metadata["incremental_stats"]["cache_hit"] is False
+    assert str(out / "data/program_graph.json") in organized.stage_results["export"]["artifacts"]
+    assert (out / "data/program_graph.json").is_file()
+
+    flat = runner.run(str(repo), config)
+    assert flat.metadata["incremental_stats"]["cache_hit"] is False
+    assert (out / "program_graph.json").is_file()
+
+
+def test_translate_cache_hit_preserves_reviewable_bundle_and_verified_files(
+    repo: Path, tmp_path: Path
+) -> None:
+    import json
+
+    from typer.testing import CliRunner
+
+    from cogant.cli.main import app
+
+    out = tmp_path / "out"
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps({"pipeline": {"render_visualizations": False}}))
+    args = [
+        "translate",
+        str(repo),
+        "--layout-output",
+        "--no-dynamic",
+        "--incremental",
+        "HEAD",
+        "--cache-dir",
+        str(tmp_path / "cache"),
+        "-o",
+        str(out),
+        "-c",
+        str(config),
+    ]
+    cli = CliRunner()
+    first = cli.invoke(app, args)
+    assert first.exit_code == 0, first.output
+    saved = out / "data/bundle.json"
+    graph = out / "data/program_graph.json"
+    original = json.loads(saved.read_text())
+    expected = graph.read_bytes()
+    unrelated = out / "program_graph.json"
+    unrelated.write_text("unrelated")
+    second = cli.invoke(app, args)
+    assert second.exit_code == 0, second.output
+    restored = json.loads(saved.read_text())
+    assert restored["metadata"]["incremental_stats"]["cache_hit"]
+    assert restored["artifacts"] == original["artifacts"]
+    assert restored["artifacts"]["_program_graph"]
+    assert graph.read_bytes() == expected
+    assert unrelated.read_text() == "unrelated"
+    assert cli.invoke(app, ["validate", str(saved)]).exit_code == 0
+
+
+@pytest.mark.parametrize("flag", ["upstream_gnn_pipeline", "upstream_gnn_validation"])
+def test_requested_upstream_checks_are_never_short_circuited(
+    repo: Path, tmp_path: Path, flag: str
+) -> None:
+    from cogant.api.bundle import Bundle
+
+    # Exercise preflight without launching the external pipeline.
+    config = _config(tmp_path, tmp_path / "out").model_copy(update={flag: True})
+    bundle = Bundle(target=str(repo))
+    assert PipelineRunner()._incremental_preflight(str(repo), bundle, config) == "miss"
+    assert "fresh execution" in bundle.metadata["incremental_stats"]["reason"]

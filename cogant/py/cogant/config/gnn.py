@@ -34,4 +34,4 @@ class GNNConfig(BaseModel):
         default="dense", description="Matrix serialization format"
     )
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")

@@ -145,6 +145,7 @@ def test_full_hit_after_partial_change_returns_whole_model(
 
     assert warm.metadata["incremental_stats"]["cache_hit"] is True
     assert warm.stage_results["ingest"]["file_count"] == 4
+    assert "incremental" not in warm.stage_results["ingest"]
     assert _graph_paths(warm) == {f"agent{index}.py" for index in range(4)}
 
 

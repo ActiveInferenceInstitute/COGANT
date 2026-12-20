@@ -99,8 +99,11 @@ class ValidationConfig(CogantBaseConfig):
     large_graph_threshold: int
     generate_report: bool
     fail_on_error: bool
+    use_upstream_gnn_validator: bool
     auto_fix_warnings: bool
     model_config: ClassVar[Incomplete]
+
+class _MissingServerAuth(ValueError): ...
 
 class ServerConfig(CogantBaseConfig):
     host: str

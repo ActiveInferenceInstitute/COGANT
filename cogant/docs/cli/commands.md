@@ -110,17 +110,18 @@ cogant translate ./my_repo --output output/ --skip dynamic,export
 - `target`: Path to repository (default: current directory)
 
 **Options:**
+- `--preset` selects a starting profile from the [configuration guide](configuration_file.md#choosing-a-preset).
 - `--config, -c`: YAML or JSON project config file (`pipeline`, `export`, `validation`, ... sections; see `configuration_file.md`). Values sit below `COGANT_<SECTION>__<FIELD>` environment variables and CLI flags. The per-stage `pipeline.ingest` / `graph` / `translate` / `statespace` / `gnn` / `reverse` sections are reserved and only emit a `ReservedConfigWarning`.
 - `--skip`: Comma-separated list of stages to skip (e.g. `'dynamic,validate'`). Whitespace around names is trimmed.
 - `--output, -o`: Directory where `bundle.json` and derived artifacts are written. Default: `pipeline.output_dir` from `--config` / `COGANT_PIPELINE__OUTPUT_DIR`, else `output`. A relative path containing `..` is resolved to an absolute path.
-- `--layout-output`: After export, move artifacts into `data/`, `diagrams/`, `site/`, `reports/`, `figures/` subdirectories. Default: `pipeline.layout_output` from `--config` / the environment, else off.
+- `--layout-output` / `--no-layout-output`: Select organized or flat output. Default: `pipeline.layout_output` from `--config` / the environment, else off.
 - `--no-dynamic`: Skip the dynamic-analysis enrichment stage (coverage + trace). Faster but less accurate.
 - `--coverage`: Path to a coverage database (`.coverage`) or Cobertura `coverage.xml`.
 - `--trace`: Path to a Chrome DevTools trace JSON file for dynamic analysis.
 - `--incremental`: Git ref (e.g. `HEAD~1`, a commit hash, or a tag) to use as the incremental baseline. An unchanged snapshot can reuse complete cached outputs; source changes trigger full-snapshot analysis. See `analyze` below for the cache contract.
 - `--cache-dir`: Override the incremental cache directory. Defaults to `~/.cache/cogant`. Useful for tests and benchmarks that need an isolated cache state.
 
-**Artifacts:** Writes **`bundle.json`** in the output directory (full pipeline `Bundle` snapshot for `cogant render` / `cogant validate`) plus stage exports from the `export` stage when run.
+**Artifacts:** Writes **`bundle.json`** in the output directory or its `data/` subdirectory (full pipeline `Bundle` snapshot for `cogant render` / `cogant validate`) plus stage exports from the `export` stage when run.
 
 **Exit status:** The results table shows each stage's recorded outcome (success, partial, skipped, unavailable, failed). The command exits `1` when any stage failed or errors were recorded; the bundle is still written for inspection.
 
@@ -128,7 +129,7 @@ cogant translate ./my_repo --output output/ --skip dynamic,export
 
 ### analyze
 
-Canonical entry point for running the COGANT pipeline on a codebase, with first-class incremental support. In its default form it is equivalent to `cogant translate`. With `--incremental <commit>` it resolves `git diff --name-only <commit> HEAD` and looks up a cached run in `~/.cache/cogant`. When nothing changed and the cached run's exported outputs exist in the current output directory, the cached bundle is returned without re-parsing (the fast path). Any source change, cache miss, or stale cached output re-analyses the full snapshot and refreshes the cache; per-file patching of cached graphs is not implemented, so a changed-files-only run never drops unchanged files.
+Canonical entry point for running the COGANT pipeline on a codebase, with first-class incremental support. In its default form it is equivalent to `cogant translate`. With `--incremental <commit>` it checks Git changes and compares a content hash against a cache entry. A full hit requires matching inputs and verified exports in the requested layout. The saved JSON bundle retains its artifacts on a hit. Requested upstream validation and pipeline runs always execute afresh. Any source change, cache miss, or stale cached output re-analyses the full snapshot and refreshes the cache; per-file patching of cached graphs is not implemented, so a changed-files-only run never drops unchanged files.
 
 ```bash
 cogant analyze <target>
@@ -249,19 +250,25 @@ diagram and graph artifacts to PNG files and also writes the artifact-first
 inspection dashboard plus graphical abstract.
 
 ```bash
-cogant viz <run_dir>
-cogant viz output/my_repo_run/
+cogant viz <run_dir> [--layout-output | --no-layout-output]
+cogant viz output/my_repo_run/ --layout-output
 ```
 
 **Arguments:**
 
 - `run_dir`: Directory containing `program_graph.json`, `.mermaid`, `.dot`, `.svg`, or other assets produced by analysis (walks recursively).
 
+When the same directory contains multiple runs, use `--layout-output` to
+read the graph and inference trace under `data/`, or `--no-layout-output`
+to read those files at the run root. The batch runner passes the producing
+layout to visualization and inspection. Without either flag, the CLI uses
+automatic discovery for existing runs.
+
 Uses [`cogant.viz.png.render_all_pngs`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/py/cogant/viz/png/orchestrator.py). Safe to re-run; overwrites existing PNGs.
 
 ### validate
 
-Run validation checks on a bundle file or on a directory (run output, `gnn_package`, or hybrid). Implementation: [`py/cogant/cli/main.py`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/py/cogant/cli/main.py).
+Run validation checks on a bundle file or on a directory (run output, `gnn_package`, or hybrid). Implementation: [`py/cogant/cli/commands/export_validate.py`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/py/cogant/cli/commands/export_validate.py).
 
 ```bash
 cogant validate <bundle_or_dir>
@@ -275,7 +282,7 @@ cogant validate output/gnn_package/            # directory that *is* a package
 | Input | Behavior |
 |-------|----------|
 | **File** (e.g. `…/bundle.json`) | Lightweight JSON checks: `target`, `artifacts`, `stage_results`, empty `errors`. |
-| **Directory** whose path **is** a GNN package (`manifest.json` + `model.gnn.md` at that path) | Full [`GNNValidator`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/py/cogant/gnn/validator.py): score, errors, warnings (18-section contract). |
+| **Directory** whose path **is** a GNN package (`manifest.json` + `model.gnn.md` at that path) | Full [`GNNValidator`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/py/cogant/gnn/validator.py): score, errors, warnings. |
 | **Directory** containing `gnn_package/manifest.json` | Same GNN validator on `…/gnn_package/`. |
 | **Directory** with **`bundle.json`** but no resolvable GNN package above | Same lightweight checks on `dir/bundle.json` (run-directory fallback). |
 | **Directory** with neither `gnn_package/` nor `bundle.json` | Exit **2** with an error message. |
@@ -289,7 +296,9 @@ cogant validate output/gnn_package/            # directory that *is* a package
 - Bundle has `stage_results`
 - No entries in `errors`
 
-**GNN package path:** prints validation score, errors, and warnings from the 18-section contract.
+**GNN package checks** include upstream headers and COGANT-specific sections.
+The validator prints its score, errors and warnings. For an organized run
+without a GNN package, pass `data/bundle.json` directly to check its structure.
 
 **Troubleshooting:** Validating a **run directory** after `cogant translate` expects `gnn_package/` once the export stage built it (requires program graph, state-space model, process model, and semantic mappings dict on the bundle). If `gnn_package/` is missing, inspect `bundle.json` / stage artifacts for `export_warnings` and see [SPEC § Implementation status](../reference/README.md).
 

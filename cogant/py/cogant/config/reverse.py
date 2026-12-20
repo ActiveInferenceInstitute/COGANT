@@ -39,4 +39,4 @@ class ReverseConfig(BaseModel):
         description="Minimum role-binding confidence",
     )
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")

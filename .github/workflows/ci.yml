@@ -23,6 +23,10 @@ defaults:
   run:
     working-directory: cogant
 
+env:
+  UV_PYTHON: "3.12"
+  UV_LOCKED: "1"
+
 jobs:
   # One job, one environment install: every repository fact gate that only
   # needs the dev environment runs through ``../run_gate.py``, which is also
@@ -85,6 +89,8 @@ jobs:
         run: python ../run_gate.py --prepare types
 
   test:
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
     # No explicit ``name:``: matrix context in ``jobs.<job_id>.name`` only
     # expands for jobs that actually RUN — while the job is skipped (e.g.
     # ``needs: static`` failing) GitHub renders the raw ``${{ matrix.* }}``
@@ -265,7 +271,7 @@ jobs:
       - name: Run pre-commit
         # Ruff hooks were removed from the config: ``run_gate.py lint`` is the
         # single ruff invocation for both CI and local runs. metrics-freshness
-        # needs uv and is enforced by the content arm.
+        # runs separately in metrics-fresh.yml.
         env:
           SKIP: metrics-freshness
         run: pre-commit run --config cogant/.pre-commit-config.yaml --all-files --show-diff-on-failure

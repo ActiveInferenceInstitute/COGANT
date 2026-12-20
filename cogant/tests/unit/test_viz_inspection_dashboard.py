@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -327,3 +328,41 @@ def test_render_detail_pngs_omits_inference_without_an_executed_trace(tmp_path):
         sidecar = json.loads(written[key].with_suffix(".figure.json").read_text())
         assert sidecar["render_backend"] == "matplotlib_native"
         assert sidecar["degraded_renderer"] is False
+
+
+def test_flat_graph_counts_as_run_data_only_in_selected_layout(tmp_path: Path) -> None:
+    _write_json(tmp_path / "program_graph.json", {"nodes": [{"id": "flat"}]})
+    assert build_inspection_model(tmp_path)["program"]["nodes"] == 1
+    assert build_inspection_model(tmp_path, layout_output=False)["no_run_data"] is False
+    assert build_inspection_model(tmp_path, layout_output=True)["no_run_data"] is True
+    _write_json(tmp_path / "data" / "program_graph.json", {"nodes": [1, 2]})
+    assert build_inspection_model(tmp_path)["program"]["nodes"] == 2
+    assert build_inspection_model(tmp_path, layout_output=False)["program"]["nodes"] == 1
+
+
+def test_flat_inspection_ignores_old_organized_evidence(tmp_path: Path) -> None:
+    pytest.importorskip("matplotlib")
+    from cogant.runtime.inference import write_inference_trace_artifact
+    from tests.gnn_execution_fixture import package
+
+    package(tmp_path / "gnn_package")
+    _write_json(tmp_path / "data" / "program_graph.json", {"nodes": [1, 2]})
+    _write_json(tmp_path / "data" / "rule_evidence_trace.json", {"conflict_events": []})
+    _write_json(tmp_path / "data" / "inference_trace.json", {"stale": True})
+    _write_json(tmp_path / "program_graph.json", {"nodes": [{"id": "current"}]})
+    _write_json(tmp_path / "rule_evidence_trace.json", {"conflict_events": [{"id": "current"}]})
+    trace = write_inference_trace_artifact(tmp_path, steps=2, layout_output=False)
+
+    written = write_inspection_artifacts(tmp_path, layout_output=False)
+
+    def metadata(name: str) -> dict:
+        return json.loads(written[name].with_suffix(".figure.json").read_text())
+
+    assert 'class="metric-value">1</div>' in written["inspection_dashboard_html"].read_text()
+    assert "Program Graph: 1 nodes" in written["graphical_abstract_svg"].read_text()
+    assert metadata("graphical_abstract_png")["displayed_counts"]["nodes_count"] == 1
+    assert metadata("rule_trace_png")["displayed_counts"]["conflict_events"] == 1
+    assert (
+        metadata("inference_trace_png")["trace_sha256"]
+        == hashlib.sha256(trace.read_bytes()).hexdigest()
+    )

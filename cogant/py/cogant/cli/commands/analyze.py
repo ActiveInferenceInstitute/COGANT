@@ -509,6 +509,11 @@ def render(
 @app.command()
 def viz(
     run_dir: str = typer.Argument(..., help="Run/output directory to rasterize"),
+    layout_output: bool | None = typer.Option(
+        None,
+        "--layout-output/--no-layout-output",
+        help="Read organized inputs from data/ or flat inputs from the run root. Omit to auto-detect.",
+    ),
 ) -> None:
     """Generate review visualizations for a run directory.
 
@@ -529,7 +534,11 @@ def viz(
         raise typer.Exit(code=2)
 
     console.print(f"[bold blue]Rasterizing visualizations[/bold blue] in {target}")
-    result = render_all_pngs(target)
+    result = (
+        render_all_pngs(target)
+        if layout_output is None
+        else render_all_pngs(target, layout_output=layout_output)
+    )
     total = sum(len(v) for v in result.values())
     table = Table(title="Visualization output summary")
     table.add_column("Category", style="cyan")

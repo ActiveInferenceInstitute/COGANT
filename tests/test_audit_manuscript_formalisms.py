@@ -135,3 +135,26 @@ def test_generated_output_with_raw_formal_reference_fails_strict_audit(
 
     assert any("source-style formal heading leaked" in finding for finding in findings)
     assert any("unresolved generated formal reference" in finding for finding in findings)
+
+
+def test_retained_render_input_is_a_separate_copy_of_the_chapters(tmp_path: Path) -> None:
+    manuscript_dir, _ = _write_source(
+        tmp_path,
+        "### Definition: Foo {#def:foo}\n\n### Definition: Bar {#def:bar}\n",
+    )
+    generated, registry = _write_generated(tmp_path, manuscript_dir)
+    original = (generated / "01_body.md").read_text(encoding="utf-8")
+    combined = generated / "_render_combined.md"
+
+    def check(text: str) -> list[str]:
+        combined.write_text(text, encoding="utf-8")
+        return formalism_audit.audit(
+            manuscript_dir, registry_path=registry, generated_dir=generated, strict=True
+        )
+
+    assert check(original) == []
+    assert any("differ from chapters" in item for item in check(original.replace("Foo", "Baz")))
+    assert any("not contiguous" in item for item in check(original + original))
+    assert any("unresolved" in item for item in check(original + "\nSee @def:foo.\n"))
+    (generated / "02_duplicate.md").write_text(original, encoding="utf-8")
+    assert any("not contiguous" in item for item in check(original))

@@ -50,6 +50,7 @@ INJECTED_DIR = OUTPUT_DIR / "manuscript"
 FIGURES_DIR = OUTPUT_DIR / "figures"
 GENERATOR = ROOT / "scripts" / "z_generate_manuscript_variables.py"
 FIGURE_CHECK = ROOT / "tools" / "manuscript_figures.py"
+CODE_FILTER = ROOT / "scripts" / "wrap_code.lua"
 COMBINED_NAME = "_render_combined.md"
 PREAMBLE_TEX_NAME = "_render_preamble.tex"
 DEFAULT_PDF = INJECTED_DIR / "COGANT.pdf"
@@ -256,6 +257,7 @@ def pandoc_command(
         command.append(f"--include-in-header={preamble_tex}")
     if crossref:
         command.extend(["--filter", crossref])
+    command.extend(["--lua-filter", str(CODE_FILTER)])
     bibliography = INJECTED_DIR / "references.bib"
     if bibliography.is_file():
         # Match the parent template's natbib and BibTeX route. Latexmk
@@ -437,7 +439,7 @@ def main(argv: list[str] | None = None) -> int:
 
     pdf = args.pdf.resolve()
     pdf.parent.mkdir(parents=True, exist_ok=True)
-    inputs = [*ordered, combined, INJECTED_DIR / "config.yaml"]
+    inputs = [*ordered, combined, INJECTED_DIR / "config.yaml", CODE_FILTER]
     if cover is not None:
         inputs.append(cover)
     for optional in (INJECTED_DIR / "references.bib", INJECTED_DIR / "preamble.md"):

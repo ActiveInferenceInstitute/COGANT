@@ -29,4 +29,4 @@ class GraphConfig(BaseModel):
     prune_isolated: bool = Field(default=True, description="Drop nodes with no edges")
     include_builtins: bool = Field(default=False, description="Keep language builtins in the graph")
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")

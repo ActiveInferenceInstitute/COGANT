@@ -392,6 +392,14 @@ class TestRunExport:
         assert out.exists()
         # No artifacts to write
         assert result["artifacts"] == []
+        assert not list(out.iterdir())
+
+        # Even if a previous export exists, an empty run cannot claim its files.
+        previous = out / "program_graph.json"
+        previous.write_bytes(b"old graph")
+        assert run_export(bundle, str(out))["artifacts"] == []
+        assert list(out.iterdir()) == [previous]
+        assert previous.read_bytes() == b"old graph"
 
 
 class TestRunValidate:

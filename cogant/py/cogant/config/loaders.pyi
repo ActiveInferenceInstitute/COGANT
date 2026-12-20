@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Any
 
 from .pipeline import PipelineConfig as PipelineConfig
+from .presets import PRESETS as PRESETS
 from .schema import CogantConfig as CogantConfig
 from .schema import ExportConfig as ExportConfig
 from .schema import ProjectConfig as ProjectConfig

@@ -63,6 +63,9 @@ def _local_step(step: Step, root: Path, *, env_filter: bool) -> Step:
     ]
     environment = {
         "PYTHONPATH": str(root),
+        # The parent measures branches. Keep the child statement database
+        # separate even when the parent exports an absolute COVERAGE_FILE.
+        "COVERAGE_FILE": str(root.resolve() / ".gate-coverage"),
         "PYTEST_ADDOPTS": '-m "not slow"' if env_filter else "",
     }
     return replace(
@@ -107,6 +110,7 @@ def test_full_passing_suite_meets_coverage_gate(tmp_path):
         _local_step(ARMS["test-full"].steps[0], tmp_path, env_filter=True)
     )
     assert result.returncode == 0, result.stdout + result.stderr
+    assert (tmp_path / ".gate-coverage").is_file()
     coverage = json.loads((tmp_path / "coverage.json").read_text())
     assert coverage["totals"]["percent_covered"] == 100
     assert (tmp_path / "slow-ran").is_file()

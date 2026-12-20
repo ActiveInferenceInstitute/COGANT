@@ -150,10 +150,10 @@ def _hotspots(run: Path, graph: Any) -> list[dict[str, Any]]:
     return output
 
 
-def _has_run_data(run: Path) -> bool:
+def _has_run_data(run: Path, data: Path) -> bool:
     candidates = (
-        run / "data" / "bundle.json",
-        run / "data" / "program_graph.json",
+        data / "bundle.json",
+        data / "program_graph.json",
         run / "gnn_package" / "model.gnn.json",
         run / "gnn_package" / "state_space.json",
         run / "roundtrip" / "metrics.json",
@@ -161,11 +161,17 @@ def _has_run_data(run: Path) -> bool:
     return any(path.is_file() for path in candidates)
 
 
-def build_inspection_model(run_dir: Path | str) -> dict[str, Any]:
+def build_inspection_model(
+    run_dir: Path | str, *, layout_output: bool | None = None
+) -> dict[str, Any]:
     """Build a serialisable inspection model from emitted run artifacts."""
 
     run = _path(run_dir)
-    graph = _json(run, "data/program_graph.json")
+    # A reused output directory may contain both layouts. Only standalone
+    # callers that omit the producer's choice should infer it from disk.
+    organized = (run / "data").is_dir() if layout_output is None else layout_output
+    data = run / "data" if organized else run
+    graph = _json(data, "program_graph.json")
     package = _json(run, "gnn_package/model.gnn.json")
     state_space = _json(run, "gnn_package/state_space.json")
     manifest = _json(run, "gnn_package/manifest.json")
@@ -179,7 +185,7 @@ def build_inspection_model(run_dir: Path | str) -> dict[str, Any]:
     coverage = package.get("source_coverage", {}) if isinstance(package, dict) else {}
     roundtrip = _json(run, "roundtrip/metrics.json")
     roundtrip = roundtrip if isinstance(roundtrip, dict) else {}
-    trace = _json(run, "data/rule_evidence_trace.json")
+    trace = _json(data, "rule_evidence_trace.json")
     trace = trace if isinstance(trace, dict) else {}
     calibration = trace.get("calibration", {})
     calibration = calibration if isinstance(calibration, dict) else {}
@@ -205,7 +211,7 @@ def build_inspection_model(run_dir: Path | str) -> dict[str, Any]:
     generated_code = generated_code if isinstance(generated_code, dict) else {}
     return {
         "run_dir": str(run),
-        "no_run_data": not _has_run_data(run),
+        "no_run_data": not _has_run_data(run, data),
         "program": {"nodes": nodes, "edges": edges},
         "semantic": {
             "total": max(total, 0),
@@ -320,13 +326,13 @@ def _native_png(path: Path, title: str, lines: list[str], counts: dict[str, Any]
 
 
 def render_graphical_abstract_svg(
-    run_dir: Path | str, output_svg: Path | str | None = None
+    run_dir: Path | str, output_svg: Path | str | None = None, *, layout_output: bool | None = None
 ) -> Path:
     run = _path(run_dir)
     output = (
         Path(output_svg) if output_svg is not None else run / "figures" / "graphical_abstract.svg"
     )
-    model = build_inspection_model(run)
+    model = build_inspection_model(run, layout_output=layout_output)
     coverage = model["coverage"]["percentage"]
     coverage_text = f"{coverage:g}%" if isinstance(coverage, (int, float)) else "—"
     return _write_svg(
@@ -347,11 +353,12 @@ def render_graphical_abstract_png(
     output_png: Path | str | None = None,
     *,
     output_svg: Path | str | None = None,
+    layout_output: bool | None = None,
 ) -> Path | None:
     run = _path(run_dir)
-    model = build_inspection_model(run)
+    model = build_inspection_model(run, layout_output=layout_output)
     svg = Path(output_svg) if output_svg is not None else run / "figures" / "graphical_abstract.svg"
-    render_graphical_abstract_svg(run, svg)
+    render_graphical_abstract_svg(run, svg, layout_output=layout_output)
     output = (
         Path(output_png) if output_png is not None else run / "figures" / "graphical_abstract.png"
     )
@@ -371,9 +378,11 @@ def render_graphical_abstract_png(
     )
 
 
-def render_interpretability_detail_pngs(run_dir: Path | str) -> dict[str, Path]:
+def render_interpretability_detail_pngs(
+    run_dir: Path | str, *, layout_output: bool | None = None
+) -> dict[str, Path]:
     run = _path(run_dir)
-    model = build_inspection_model(run)
+    model = build_inspection_model(run, layout_output=layout_output)
     figures = run / "figures"
     trace = model["evidence"]
     panels = {
@@ -421,11 +430,11 @@ def render_interpretability_detail_pngs(run_dir: Path | str) -> dict[str, Path]:
             written[name] = png
         else:
             written[name] = svg
+    from cogant.runtime.inference import inference_trace_path
     from cogant.viz.inference_view import render_inference_trace_png
 
-    data = run / "data" if (run / "data").is_dir() else run
-    if (data / "inference_trace.json").is_file():
-        inference = render_inference_trace_png(run)
+    if inference_trace_path(run, layout_output=layout_output).is_file():
+        inference = render_inference_trace_png(run, layout_output=layout_output)
         if inference is not None:
             written["inference_trace"] = inference
     return written
@@ -440,9 +449,10 @@ def render_inspection_dashboard_html(
     output_html: Path | str | None = None,
     *,
     embed_assets: bool = True,
+    layout_output: bool | None = None,
 ) -> Path:
     run = _path(run_dir)
-    model = build_inspection_model(run)
+    model = build_inspection_model(run, layout_output=layout_output)
     output = (
         Path(output_html) if output_html is not None else run / "site" / "inspection_dashboard.html"
     )
@@ -493,12 +503,17 @@ def write_inspection_artifacts(
     graphical_abstract_svg: Path | str | None = None,
     graphical_abstract_png: Path | str | None = None,
     embed_assets: bool = True,
+    layout_output: bool | None = None,
 ) -> dict[str, Path]:
     run = _path(run_dir)
-    dashboard = render_inspection_dashboard_html(run, dashboard_html, embed_assets=embed_assets)
-    svg = render_graphical_abstract_svg(run, graphical_abstract_svg)
-    png = render_graphical_abstract_png(run, graphical_abstract_png, output_svg=svg)
-    details = render_interpretability_detail_pngs(run)
+    dashboard = render_inspection_dashboard_html(
+        run, dashboard_html, embed_assets=embed_assets, layout_output=layout_output
+    )
+    svg = render_graphical_abstract_svg(run, graphical_abstract_svg, layout_output=layout_output)
+    png = render_graphical_abstract_png(
+        run, graphical_abstract_png, output_svg=svg, layout_output=layout_output
+    )
+    details = render_interpretability_detail_pngs(run, layout_output=layout_output)
     written: dict[str, Path] = {
         "inspection_dashboard_html": dashboard,
         "graphical_abstract_svg": svg,
