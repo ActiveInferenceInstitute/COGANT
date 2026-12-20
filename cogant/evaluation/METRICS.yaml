@@ -3,33 +3,33 @@
 # DO NOT EDIT BY HAND. Run: cd cogant && uv run python ../tools/regenerate_metrics.py
 
 schema_version: '1.0'
-generated_at: '2026-12-20T21:15:57.305190Z'
-generator_git_sha: 0175ae748a682eb02f547eb3e1048de78af46d09
+generated_at: '2026-12-20T22:56:30.880667Z'
+generator_git_sha: cdf61af3240e2a82c7c02e2d4cee35b32965727c
 cogant_version: 0.8.0
 package:
   name: cogant
   version: 0.8.0
   python_min: '3.12'
 testing:
-  test_count_total: 10497
-  test_count_passing: 10445
+  test_count_total: 10583
+  test_count_passing: 10531
   test_count_failing: 0
   test_count_skipped: 52
   test_count_xfailed: 0
   test_count_xpassed: 0
-  test_files_unit: 399
+  test_files_unit: 403
   test_files_integration: 30
   test_files_property: 11
   test_files_fuzz: 1
-  coverage_percent: 93.5
+  coverage_percent: 93.54
   mypy_strict_errors: 0
   ruff_violations: 0
 codebase:
-  python_source_files: 276
-  python_loc: 89236
-  public_modules: 217
-  public_classes: 448
-  public_functions: 1315
+  python_source_files: 281
+  python_loc: 90098
+  public_modules: 222
+  public_classes: 450
+  public_functions: 1326
 pipeline:
   stage_count: 10
   translation_rules: 22
@@ -53,14 +53,14 @@ evaluation:
     threshold_drift: 0.5
     total_targets: 24
     role_preserved_count: 24
-    strict_isomorphism_count: 0
+    strict_isomorphism_count: 22
     drift_count: 0
     failed_count: 0
     non_native_count: 0
     role_preservation_score_source: current_native
-    mean_role_preservation_score: 0.9819
+    mean_role_preservation_score: 1.0
     median_role_preservation_score: 1.0
-    min_role_preservation_score: 0.8667
+    min_role_preservation_score: 1.0
     max_role_preservation_score: 1.0
     per_target:
     - name: async_service
@@ -68,8 +68,8 @@ evaluation:
       role_preservation_score: 1.0
       role_preservation_score_source: current_native
       scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
       role_preserved: true
       fixture_group: control_positive
       file_count: 1
@@ -80,14 +80,14 @@ evaluation:
       skipped_file_count: 0
       unsupported_construct_count: 0
       dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.106
+      elapsed_s: 0.05
     - name: calculator
       group: control_positive
       role_preservation_score: 1.0
       role_preservation_score_source: current_native
       scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
       role_preserved: true
       fixture_group: control_positive
       file_count: 1
@@ -98,14 +98,14 @@ evaluation:
       skipped_file_count: 0
       unsupported_construct_count: 0
       dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.113
+      elapsed_s: 0.054
     - name: cli_tool
       group: control_positive
       role_preservation_score: 1.0
       role_preservation_score_source: current_native
       scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
       role_preserved: true
       fixture_group: control_positive
       file_count: 1
@@ -116,7 +116,7 @@ evaluation:
       skipped_file_count: 0
       unsupported_construct_count: 0
       dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.103
+      elapsed_s: 0.05
     - name: data_pipeline
       group: control_positive
       role_preservation_score: 1.0
@@ -134,7 +134,43 @@ evaluation:
       skipped_file_count: 0
       unsupported_construct_count: 0
       dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.098
+      elapsed_s: 0.048
+    - name: event_pipeline
+      group: control_positive
+      role_preservation_score: 1.0
+      role_preservation_score_source: current_native
+      scaffolding_fraction: 0.0
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
+      role_preserved: true
+      fixture_group: control_positive
+      file_count: 1
+      loc: 150
+      node_count: 24
+      edge_count: 59
+      parser_fallback_count: 0
+      skipped_file_count: 0
+      unsupported_construct_count: 0
+      dashboard_artifact_completeness: 0.0
+      elapsed_s: 0.061
+    - name: flask_mini
+      group: control_positive
+      role_preservation_score: 1.0
+      role_preservation_score_source: current_native
+      scaffolding_fraction: 0.0
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
+      role_preserved: true
+      fixture_group: control_positive
+      file_count: 1
+      loc: 172
+      node_count: 26
+      edge_count: 60
+      parser_fallback_count: 0
+      skipped_file_count: 0
+      unsupported_construct_count: 0
+      dashboard_artifact_completeness: 0.0
+      elapsed_s: 0.061
     - name: multi_package_workspace
       group: control_positive
       role_preservation_score: 1.0
@@ -152,14 +188,14 @@ evaluation:
       skipped_file_count: 0
       unsupported_construct_count: 0
       dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.118
+      elapsed_s: 0.053
     - name: notebook_module
       group: control_positive
       role_preservation_score: 1.0
       role_preservation_score_source: current_native
       scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
       role_preserved: true
       fixture_group: control_positive
       file_count: 1
@@ -170,32 +206,50 @@ evaluation:
       skipped_file_count: 0
       unsupported_construct_count: 0
       dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.118
+      elapsed_s: 0.049
     - name: plugin_architecture
       group: control_positive
       role_preservation_score: 1.0
       role_preservation_score_source: current_native
       scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
       role_preserved: true
       fixture_group: control_positive
       file_count: 1
       loc: 40
       node_count: 11
-      edge_count: 14
+      edge_count: 17
       parser_fallback_count: 0
       skipped_file_count: 0
       unsupported_construct_count: 0
       dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.095
+      elapsed_s: 0.051
+    - name: flask_app
+      group: real_world
+      role_preservation_score: 1.0
+      role_preservation_score_source: current_native
+      scaffolding_fraction: 0.0
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
+      role_preserved: true
+      fixture_group: real_world
+      file_count: 6
+      loc: 866
+      node_count: 101
+      edge_count: 226
+      parser_fallback_count: 0
+      skipped_file_count: 0
+      unsupported_construct_count: 0
+      dashboard_artifact_completeness: 0.0
+      elapsed_s: 0.117
     - name: json_stdlib
       group: real_world
       role_preservation_score: 1.0
       role_preservation_score_source: current_native
       scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
       role_preserved: true
       fixture_group: real_world
       file_count: 4
@@ -206,14 +260,32 @@ evaluation:
       skipped_file_count: 0
       unsupported_construct_count: 0
       dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.128
+      elapsed_s: 0.082
+    - name: requests_lib
+      group: real_world
+      role_preservation_score: 1.0
+      role_preservation_score_source: current_native
+      scaffolding_fraction: 0.0
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
+      role_preserved: true
+      fixture_group: real_world
+      file_count: 6
+      loc: 745
+      node_count: 100
+      edge_count: 227
+      parser_fallback_count: 0
+      skipped_file_count: 0
+      unsupported_construct_count: 0
+      dashboard_artifact_completeness: 0.0
+      elapsed_s: 0.11
     - name: 01_simple_state
       group: zoo
       role_preservation_score: 1.0
       role_preservation_score_source: current_native
       scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
       role_preserved: true
       fixture_group: zoo
       file_count: 1
@@ -224,14 +296,14 @@ evaluation:
       skipped_file_count: 0
       unsupported_construct_count: 0
       dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.137
+      elapsed_s: 0.059
     - name: 02_observer
       group: zoo
       role_preservation_score: 1.0
       role_preservation_score_source: current_native
       scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
       role_preserved: true
       fixture_group: zoo
       file_count: 1
@@ -242,14 +314,14 @@ evaluation:
       skipped_file_count: 0
       unsupported_construct_count: 0
       dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.099
+      elapsed_s: 0.049
     - name: 03_actor
       group: zoo
       role_preservation_score: 1.0
       role_preservation_score_source: current_native
       scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
       role_preserved: true
       fixture_group: zoo
       file_count: 1
@@ -260,14 +332,14 @@ evaluation:
       skipped_file_count: 0
       unsupported_construct_count: 0
       dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.097
+      elapsed_s: 0.05
     - name: 04_pomdp_minimal
       group: zoo
       role_preservation_score: 1.0
       role_preservation_score_source: current_native
       scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
       role_preserved: true
       fixture_group: zoo
       file_count: 1
@@ -278,14 +350,14 @@ evaluation:
       skipped_file_count: 0
       unsupported_construct_count: 0
       dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.102
+      elapsed_s: 0.057
     - name: 05_multi_factor
       group: zoo
       role_preservation_score: 1.0
       role_preservation_score_source: current_native
       scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
       role_preserved: true
       fixture_group: zoo
       file_count: 1
@@ -296,194 +368,32 @@ evaluation:
       skipped_file_count: 0
       unsupported_construct_count: 0
       dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.099
+      elapsed_s: 0.05
     - name: 06_hierarchical
       group: zoo
       role_preservation_score: 1.0
       role_preservation_score_source: current_native
       scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
       role_preserved: true
       fixture_group: zoo
       file_count: 1
       loc: 69
       node_count: 9
-      edge_count: 18
+      edge_count: 19
       parser_fallback_count: 0
       skipped_file_count: 0
       unsupported_construct_count: 0
       dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.099
-    - name: 08_preferences
-      group: zoo
-      role_preservation_score: 1.0
-      role_preservation_score_source: current_native
-      scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
-      role_preserved: true
-      fixture_group: zoo
-      file_count: 1
-      loc: 76
-      node_count: 7
-      edge_count: 10
-      parser_fallback_count: 0
-      skipped_file_count: 0
-      unsupported_construct_count: 0
-      dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.1
-    - name: 10_constraint
-      group: zoo
-      role_preservation_score: 1.0
-      role_preservation_score_source: current_native
-      scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
-      role_preserved: true
-      fixture_group: zoo
-      file_count: 1
-      loc: 93
-      node_count: 8
-      edge_count: 12
-      parser_fallback_count: 0
-      skipped_file_count: 0
-      unsupported_construct_count: 0
-      dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.101
-    - name: 11_sensor_fusion
-      group: zoo
-      role_preservation_score: 1.0
-      role_preservation_score_source: current_native
-      scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
-      role_preserved: true
-      fixture_group: zoo
-      file_count: 1
-      loc: 82
-      node_count: 13
-      edge_count: 23
-      parser_fallback_count: 0
-      skipped_file_count: 0
-      unsupported_construct_count: 0
-      dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.112
-    - name: 12_full_pomdp
-      group: zoo
-      role_preservation_score: 1.0
-      role_preservation_score_source: current_native
-      scaffolding_fraction: 0.0
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
-      role_preserved: true
-      fixture_group: zoo
-      file_count: 1
-      loc: 179
-      node_count: 20
-      edge_count: 36
-      parser_fallback_count: 0
-      skipped_file_count: 0
-      unsupported_construct_count: 0
-      dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.119
-    - name: flask_app
-      group: real_world
-      role_preservation_score: 0.9602
-      role_preservation_score_source: current_native
-      scaffolding_fraction: 0.0725
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
-      role_preserved: true
-      fixture_group: real_world
-      file_count: 6
-      loc: 866
-      node_count: 101
-      edge_count: 182
-      parser_fallback_count: 0
-      skipped_file_count: 0
-      unsupported_construct_count: 0
-      dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.225
-    - name: event_pipeline
-      group: control_positive
-      role_preservation_score: 0.9545
-      role_preservation_score_source: current_native
-      scaffolding_fraction: 0.0909
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
-      role_preserved: true
-      fixture_group: control_positive
-      file_count: 1
-      loc: 150
-      node_count: 24
-      edge_count: 44
-      parser_fallback_count: 0
-      skipped_file_count: 0
-      unsupported_construct_count: 0
-      dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.122
-    - name: 09_policy
-      group: zoo
-      role_preservation_score: 0.9375
-      role_preservation_score_source: current_native
-      scaffolding_fraction: 0.1667
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
-      role_preserved: true
-      fixture_group: zoo
-      file_count: 1
-      loc: 73
-      node_count: 7
-      edge_count: 14
-      parser_fallback_count: 0
-      skipped_file_count: 0
-      unsupported_construct_count: 0
-      dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.1
-    - name: flask_mini
-      group: control_positive
-      role_preservation_score: 0.9265
-      role_preservation_score_source: current_native
-      scaffolding_fraction: 0.2083
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
-      role_preserved: true
-      fixture_group: control_positive
-      file_count: 1
-      loc: 172
-      node_count: 26
-      edge_count: 46
-      parser_fallback_count: 0
-      skipped_file_count: 0
-      unsupported_construct_count: 0
-      dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.143
-    - name: requests_lib
-      group: real_world
-      role_preservation_score: 0.9206
-      role_preservation_score_source: current_native
-      scaffolding_fraction: 0.0563
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
-      role_preserved: true
-      fixture_group: real_world
-      file_count: 6
-      loc: 745
-      node_count: 100
-      edge_count: 190
-      parser_fallback_count: 0
-      skipped_file_count: 0
-      unsupported_construct_count: 0
-      dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.212
+      elapsed_s: 0.054
     - name: 07_event_driven
       group: zoo
-      role_preservation_score: 0.8667
+      role_preservation_score: 1.0
       role_preservation_score_source: current_native
-      scaffolding_fraction: 0.2222
-      roundtrip_status: ROLE_PRESERVED
-      strict_structural: false
+      scaffolding_fraction: 0.0
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
       role_preserved: true
       fixture_group: zoo
       file_count: 1
@@ -494,12 +404,102 @@ evaluation:
       skipped_file_count: 0
       unsupported_construct_count: 0
       dashboard_artifact_completeness: 0.0
-      elapsed_s: 0.093
+      elapsed_s: 0.052
+    - name: 08_preferences
+      group: zoo
+      role_preservation_score: 1.0
+      role_preservation_score_source: current_native
+      scaffolding_fraction: 0.0
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
+      role_preserved: true
+      fixture_group: zoo
+      file_count: 1
+      loc: 76
+      node_count: 7
+      edge_count: 10
+      parser_fallback_count: 0
+      skipped_file_count: 0
+      unsupported_construct_count: 0
+      dashboard_artifact_completeness: 0.0
+      elapsed_s: 0.053
+    - name: 09_policy
+      group: zoo
+      role_preservation_score: 1.0
+      role_preservation_score_source: current_native
+      scaffolding_fraction: 0.0
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
+      role_preserved: true
+      fixture_group: zoo
+      file_count: 1
+      loc: 73
+      node_count: 7
+      edge_count: 14
+      parser_fallback_count: 0
+      skipped_file_count: 0
+      unsupported_construct_count: 0
+      dashboard_artifact_completeness: 0.0
+      elapsed_s: 0.052
+    - name: 10_constraint
+      group: zoo
+      role_preservation_score: 1.0
+      role_preservation_score_source: current_native
+      scaffolding_fraction: 0.0
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
+      role_preserved: true
+      fixture_group: zoo
+      file_count: 1
+      loc: 93
+      node_count: 8
+      edge_count: 12
+      parser_fallback_count: 0
+      skipped_file_count: 0
+      unsupported_construct_count: 0
+      dashboard_artifact_completeness: 0.0
+      elapsed_s: 0.052
+    - name: 11_sensor_fusion
+      group: zoo
+      role_preservation_score: 1.0
+      role_preservation_score_source: current_native
+      scaffolding_fraction: 0.0
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
+      role_preserved: true
+      fixture_group: zoo
+      file_count: 1
+      loc: 82
+      node_count: 13
+      edge_count: 23
+      parser_fallback_count: 0
+      skipped_file_count: 0
+      unsupported_construct_count: 0
+      dashboard_artifact_completeness: 0.0
+      elapsed_s: 0.055
+    - name: 12_full_pomdp
+      group: zoo
+      role_preservation_score: 1.0
+      role_preservation_score_source: current_native
+      scaffolding_fraction: 0.0
+      roundtrip_status: STRUCTURALLY_ISOMORPHIC
+      strict_structural: true
+      role_preserved: true
+      fixture_group: zoo
+      file_count: 1
+      loc: 179
+      node_count: 20
+      edge_count: 36
+      parser_fallback_count: 0
+      skipped_file_count: 0
+      unsupported_construct_count: 0
+      dashboard_artifact_completeness: 0.0
+      elapsed_s: 0.058
 literature:
   source: cogant/docs/evaluation/LITERATURE.md
   bibliography_entries: 104
 benchmark:
-  suite_runtime_s: 580.61
+  suite_runtime_s: 513.91
   shipped_fixture_count: 12
   benchmark_suite_file: suite_20261015.md
   benchmark_python_version: 3.12.13
@@ -546,7 +546,7 @@ ablation:
       structural_delta: 1
       behavioral_delta: 1
       control_delta: 0
-      semantic_delta: 17
+      semantic_delta: 18
       resilience_delta: 0
     flask_mini:
       baseline_mappings_total: 24
@@ -572,19 +572,19 @@ ablation:
       structural_delta: 8
       behavioral_delta: 3
       control_delta: 0
-      semantic_delta: 52
+      semantic_delta: 53
       resilience_delta: 1
     requests_lib:
-      baseline_mappings_total: 69
+      baseline_mappings_total: 68
       baseline_by_mapping_kind:
         ACTION: 15
-        HIDDEN_STATE: 8
+        HIDDEN_STATE: 7
         OBSERVATION: 44
         POLICY: 2
-      structural_delta: 4
+      structural_delta: 3
       behavioral_delta: 2
       control_delta: 0
-      semantic_delta: 56
+      semantic_delta: 57
       resilience_delta: 0
     json_stdlib:
       baseline_mappings_total: 16
@@ -666,7 +666,7 @@ ablation:
         ACTION: 9
         HIDDEN_STATE: 0
         OBSERVATION: 7
-        POLICY: 1
+        POLICY: 2
       resilience:
         ACTION: 0
         HIDDEN_STATE: 0
@@ -724,7 +724,7 @@ ablation:
         ACTION: 22
         CONSTRAINT: 1
         CONTEXT: 0
-        HIDDEN_STATE: -1
+        HIDDEN_STATE: 0
         OBSERVATION: 28
         ORCHESTRATION: -1
         POLICY: 3
@@ -738,7 +738,7 @@ ablation:
     requests_lib:
       structural:
         ACTION: 0
-        HIDDEN_STATE: 8
+        HIDDEN_STATE: 7
         OBSERVATION: 0
         POLICY: -4
       behavioral:
@@ -753,7 +753,7 @@ ablation:
         POLICY: 0
       semantic:
         ACTION: 15
-        HIDDEN_STATE: -3
+        HIDDEN_STATE: -2
         OBSERVATION: 42
         POLICY: 2
       resilience:
@@ -809,10 +809,10 @@ ablation:
       k5: 74
       k10: 74
     requests_lib:
-      k1: 69
-      k2: 69
-      k5: 69
-      k10: 69
+      k1: 68
+      k2: 68
+      k5: 68
+      k10: 68
     json_stdlib:
       k1: 16
       k2: 16
@@ -861,7 +861,7 @@ ablation:
       d_uniform: false
     requests_lib:
       a_cols_uniform: 0
-      a_cols_total: 10
+      a_cols_total: 8
       b_actions_identity: 9
       b_actions_total: 17
       c_entries_zero: 44
