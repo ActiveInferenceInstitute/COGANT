@@ -57,7 +57,7 @@ Handwired is MIT licensed, copyright 2026 Cheng Lou. Reusing code or substantial
 
 ## Checks performed for this note
 
-The pinned checkout was clean before and after validation. Bun 1.4.3 ran the actual CPU suite without installing dependencies; all task cache and temporary bindings remained on GitVault. No Python environment, GPU benchmark, browser, full lab suite, or end-to-end COGANT implementation was exercised by this research task.
+The pinned checkout was clean before and after validation. Bun 1.4.3 ran the actual CPU suite without installing dependencies; all task cache and temporary bindings used external storage. No Python environment, GPU benchmark, browser, full lab suite, or end-to-end COGANT implementation was exercised by this research task.
 
 | Scenario | Invocation from pinned Handwired checkout | Binary observable | Captured artifact in the COGANT project root |
 | --- | --- | --- | --- |

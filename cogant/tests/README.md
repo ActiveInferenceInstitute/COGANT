@@ -29,8 +29,7 @@ uv run pytest tests/unit/test_foo.py --no-cov
 
 Full-suite runs should omit `--no-cov` so CI and local defaults stay aligned.
 
-If the temporary directory sits below an unrelated Git repository (for example,
-a GitVault volume-root repository), bound Git discovery at that temporary root:
+If the temporary directory sits below an unrelated Git repository, bound Git discovery at that temporary root:
 
 ```bash
 GIT_CEILING_DIRECTORIES="${TMPDIR%/}" uv run pytest tests/ -q
