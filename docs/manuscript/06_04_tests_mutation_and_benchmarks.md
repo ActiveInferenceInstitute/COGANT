@@ -2,14 +2,11 @@
 
 ## Test matrix and coverage
 
-The v{{VERSION}} Python implementation ships a test suite that, on the recorded offline `python -m pytest tests/ --cov=py/cogant` run (the gate in [`../cogant/pyproject.toml`](../../cogant/pyproject.toml) measures the `py/cogant/` source tree for the import package `cogant`), reports **{{TEST_COUNT_PASSING}} passing**, **{{TEST_COUNT_FAILING}} failing**, and **{{TEST_COUNT_SKIPPED}} skipped** tests, plus **{{TEST_COUNT_XFAILED}} expected `xfail`** and **{{TEST_COUNT_XPASSED}} `xpass`** case. Any non-zero failing count is a release-blocking evidence gap, not a hidden denominator; the pass/skip/coverage figures below must be read together with that failure count. The recorded suite wall time is **{{SUITE_RUNTIME_S}}** s and depends on the machine and workload; it is not a portable performance benchmark. The overall line coverage of the instrumented package is **{{COVERAGE_PCT}}%** on that run, measured over the instrumented statements in **{{PYTHON_SOURCE_FILES}}** source files. The package contains **{{PYTHON_LOC}}** total source lines, including comments and blanks (see `METRICS.yaml`, generated **{{METRICS_GENERATED_AT}}**). `mypy --strict` on `py/cogant/` reports **{{MYPY_STRICT_ERRORS}}** remaining
-errors. The pydantic v2 mypy plugin is enabled in
-`cogant/pyproject.toml:[tool.mypy].plugins = ["pydantic.mypy"]`, and PyYAML
-is in the `ignore_missing_imports` overrides. The figure is *errors among reported
-diagnostics*, not a completeness certificate; `--strict` does not enable
-`--disallow-any-unimported`, so consumers using unstubbed third-party
-packages remain a separate audit class documented in the package scope-of-record
-under `../cogant/docs/reference/`.
+The offline Python 3.12 suite for v{{VERSION}} recorded **{{TEST_COUNT_PASSING}} passing**, **{{TEST_COUNT_FAILING}} failing**, and **{{TEST_COUNT_SKIPPED}} skipped** tests, with **{{TEST_COUNT_XFAILED}} expected failures** and **{{TEST_COUNT_XPASSED}} unexpected passes**. Any failing test blocks release. The suite took **{{SUITE_RUNTIME_S}}** s on the measurement host. Runtime depends on the hardware and concurrent workload.
+
+The package contains **{{PYTHON_SOURCE_FILES}}** Python source files and **{{PYTHON_LOC}}** lines including comments and blanks. The run measured **{{COVERAGE_PCT}}%** statement coverage across the instrumented package. The [coverage configuration](../../cogant/pyproject.toml) excludes the optional Tree-sitter front end in `static/treesitter_parser.py` from the coverage denominator.
+
+Strict mypy checking of `py/cogant/` reported **{{MYPY_STRICT_ERRORS}}** errors. The configuration enables the Pydantic v2 plugin and ignores missing PyYAML imports. Strict mode leaves `--disallow-any-unimported` disabled, so imports from unstubbed dependencies can still introduce untyped values.
 
 | Python version | `pyproject.toml` classifier | Status |
 |---|---|---|
@@ -21,7 +18,7 @@ under `../cogant/docs/reference/`.
 
 The interpreters in @tbl:python-interpreter-matrix are listed in the `classifiers` block of `../cogant/pyproject.toml`. The declared minimum is Python 3.12, the oldest interpreter in the CI test matrix, so the pattern-matching front end in `cogant.static.parser.PythonASTParser` can use `match`/`case` statements without a compatibility shim, and the benchmark suite recorded in `benchmarks/results/{{BENCHMARK_SUITE_FILE}}` was executed on CPython {{BENCHMARK_PYTHON_VERSION}} under {{BENCHMARK_OS}}.
 
-@tbl:coverage-stmt-modules reports the number of executable statements and the percentage exercised for each selected module. It covers translation, state-space compilation, Markov blanket extraction, GNN matrices, validation, simulation and visualization. The underlying coverage report and the counts of {{TEST_COUNT}} passes and {{TEST_COUNT_SKIPPED}} skips in `METRICS.yaml` come from the same test run on {{METRICS_GENERATED_AT}}. The suite includes the **{{SHIPPED_FIXTURE_COUNT}}** packaged fixtures. This run used Python 3.12 with external Mermaid rendering and network access disabled. Optional native and upstream tests without their prerequisites were skipped.
+@tbl:coverage-stmt-modules reports executable statements and coverage by module. The metrics generator ran `uv run pytest tests/ -k '' -m '' --cov=py/cogant` from the package root with external network access and external Mermaid rendering disabled. The test counts in `METRICS.yaml` and the statement data in `coverage.json` come from that same run on {{METRICS_GENERATED_AT}}. The suite includes **{{SHIPPED_FIXTURE_COUNT}}** packaged fixtures. Tests that need unavailable native or upstream dependencies were skipped.
 
 | Module | Stmts | Cover |
 |---|---:|---:|
