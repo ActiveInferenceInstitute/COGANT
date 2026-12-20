@@ -623,6 +623,7 @@ def _prepare_source_figures(
         strict
         or (inference_root / "data" / "inference_trace.json").exists()
         or (inference_root / "review/figures/inference_trace.png").exists()
+        or (inference_root / "figures/inference_trace.png").exists()
     ):
         run_dir = root / "cogant" / "output" / "calculator"
         try:
@@ -702,8 +703,6 @@ def _prepare_source_figures(
         if figure.key != "forward_abcd_matrices":
             continue
         run_dir = root / Path(figure.source).parent
-        if run_dir.name == "review":
-            run_dir = run_dir.parent
         if not run_dir.is_dir():
             continue
         rendered = False
