@@ -40,36 +40,32 @@ program graph, semantic mappings, state-space model, and matrix defaults.
 
 ## Reverse: GNN to code
 
-The reverse pipeline reads a GNN package and synthesizes a Python package that, when analyzed by a forward run, is compared against the original GNN through the v0.6 invariant ledger. The implementation in `py/cogant/reverse/` is exposed through the `cogant reverse` and `cogant roundtrip` CLI subcommands and emits POLICY / CONTEXT scaffolding proportional to the origin GNN's role counts:
+There are two useful outputs. The ordinary reverse synthesizer builds the
+matrix runtime for simulation. Its helper functions, methods and modules
+can give it a different graph from the source. Repository verification also
+reconstructs a **structural projection** when the saved GNN contains enough
+information. These Python declarations model the observed static
+relationships. They do not implement the original algorithms.
 
-```python
-# doctest: +SKIP  # requires a pre-generated GNN package on disk
-from pathlib import Path
-from cogant.gnn.runner import load_gnn_package
-from cogant.simulate.runner import SimulationRunner
+For a single module with unique names, `gnn-tables` can recover declarations
+directly from the existing coverage and connection tables. If display
+truncation, homonyms, asynchronous code or multiple modules require more
+information, a supported repository roundtrip adds a bounded
+`cogant-structure-v1` record. It carries scoped names and relationships,
+without source bodies or semantic assignments. Unsupported inputs follow
+the ordinary runtime path.
 
-# Load a forward-produced GNN package
-gnn = load_gnn_package(Path("output/calculator/gnn_package"))
-
-# The matrices define the synthesized package's behavior
-print("Hidden states:", [s.name for s in gnn.state_space.variables.values()])
-# ['display', 'accumulator', 'history_len']
-
-print("Observations:", [o.name for o in gnn.state_space.observations.values()])
-# ['get_display', 'get_history', 'assert_display']
-
-print("Actions:", [a.name for a in gnn.state_space.actions.values()])
-# ['_execute_operation']
+```bash
+uv run cogant roundtrip examples/control_positive/calculator --output output/shape --json --require-strict
+uv run cogant roundtrip examples/control_positive/calculator --output output/runtime --json --runtime-only
 ```
 
-The synthesized `code'` has:
-
-- One class per hidden-state cluster (each mutable attribute group becomes a class)
-- One method per action (each ACTION mapping becomes a method that writes to the state variables it is connected to in the B matrix)
-- One getter per observation (each OBSERVATION mapping becomes a read-only method)
-- Module-level constants for preferences and priors (C and D vectors)
-
-The synthesized code is not a copy of the original -- it is a **minimal implementation** that preserves the generative model structure. Variable names come from the GNN labels, not the original source.
+Check `synthesis_mode` first. In structural modes, `projection_path` identifies
+the Python tree that was independently analyzed. The runnable package
+remains at `package_path`. The runtime-only option measures the package itself.
+The mode is selected before scoring. Normal CLI success uses the configured
+role threshold. The strict option also requires structural success and
+successful generated-code checks. See the [paired evaluation](../evaluation/ROUNDTRIP_EVAL.md).
 
 ## The roundtrip measure
 
@@ -86,9 +82,9 @@ The v0.6 invariant ledger separately checks stronger properties:
 
 1. **State-space shape preservation** — same hidden-state, observation, and action dimensions.
 2. **A/B/C/D matrix preservation** — same matrix shapes and value deltas within tolerance.
-3. **GNN-section preservation** — same required section coverage and comparable section content.
-4. **Program-graph preservation** — same node/edge counts and edge-kind distributions.
-5. **Generated-code health** — synthesized package imports, compiles, and passes smoke checks.
+3. **GNN-section preservation** — matching section inventories and preserved factor parameters.
+4. **Program-graph preservation** — a bijection preserving node types, directed endpoints, edge types and multiplicities.
+5. **Generated-code health** — compile the synthesized code and report available runtime smoke checks separately.
 
 Strict `STRUCTURALLY_ISOMORPHIC` status requires those ledger checks in addition to role preservation (canonical source `cogant/evaluation/METRICS.yaml`).
 

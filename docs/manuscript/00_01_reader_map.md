@@ -124,7 +124,7 @@
 \vspace{3mm}\hrule\vspace{11mm}
 {\fontsize{27}{31}\selectfont\bfseries Which properties survive the return trip?\par}
 \vspace{7mm}
-{\large The first comparison asks whether a reconstructed program retains the original roles. Strict isomorphism requires additional structural agreement. The software checks below use different denominators.\par}
+{\large The first bars compare roles and structure after reconstruction from COGANT tables or a structural record. Strict matches count toward both bars. The software checks use different denominators.\par}
 \vfill
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\sffamily}]

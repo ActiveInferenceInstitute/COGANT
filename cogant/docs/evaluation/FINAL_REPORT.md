@@ -6,14 +6,17 @@ Current version: v0.8.0
 
 ## Executive Summary
 
-COGANT provides a reproducible pipeline for turning supported Python code into
-GNN-style Active Inference artifacts, then synthesizing a Python package from
-that emitted GNN and measuring what survives a second forward pass.
+COGANT translates Python repositories into GNN-style Active Inference
+artifacts. For supported static graphs, the repository roundtrip uses the
+existing Markdown tables for unambiguous single modules and a bounded
+structural record where the tables lose information. It reconstructs a
+Python projection and measures the graph and model obtained by independently
+analysing that projection.
 
-The current evidence supports a **scoped artifact-generation and role-preservation
-claim**. No current native ledger row meets the strict structural contract.
-It does not support broad strict graph isomorphism, semantic equivalence for
-arbitrary programs, or calibrated behavioral modeling.
+The [native results](ROUNDTRIP_EVAL.md) support a claim about preservation of
+measured structure on the named fixtures. The separate runtime package also
+has to compile. Program behaviour, recovery from plain GNN alone and
+probability calibration require different evidence.
 
 ## Current Headline Metrics
 
@@ -25,15 +28,15 @@ score distribution and per-fixture results.
 
 ## Evidence Chain
 
-The primary measured path is:
+For the structural profile, the measured path follows these stages.
 
 ```text
 source repository
 -> ingest/static/normalize/graph
 -> semantic-role translation
--> state-space and GNN package generation
--> reverse package synthesis
--> second forward COGANT bundle
+-> state-space compilation and GNN Markdown with tables or a structural record
+-> structural Python projection, with separate runtime synthesis
+-> second forward COGANT bundle from the projection
 -> roundtrip metric comparison
 ```
 
@@ -43,18 +46,11 @@ aggregates those measurements under `evaluation.roundtrip`.
 
 ## What The Result Means
 
-`ROLE_PRESERVED` means the semantic-role population survives the roundtrip at
-the configured public threshold. It is a symmetric per-role multiset-overlap
-measure, not a recall estimate: extra synthesized roles and dropped original
-roles both reduce the score.
-
-It does not imply:
-
-- identical program graphs;
-- identical A/B/C/D matrix values;
-- identical emitted GNN sections;
-- executable semantic equivalence between source and synthesized package; or
-- probability calibration against runtime behavior.
+A fixture reaches the role threshold when the symmetric multiset score
+is high enough. Extra and missing roles both reduce the score. The aggregate
+includes strict successes. A row with the status `ROLE_PRESERVED` falls
+short of at least one strict check. Even identical role totals can hide
+calls attached to different functions.
 
 The [validation contract](ROUNDTRIP_VALIDATION.md) lists the additional
 checks required for strict structural preservation.
@@ -64,27 +60,18 @@ checks required for strict structural preservation.
 | Failure mode | Current status | Required improvement |
 | --- | --- | --- |
 | Scaffold-introduced roles on degenerate inputs | All measured fixtures meet the threshold | Keep zero-origin controls rejected by freshness checks and promote the held-out pilot into metrics/claim gates |
-| Strict graph/matrix/section deltas | No strict successes in the current native ledger | Preserve node/edge counts, edge-kind distributions, GNN sections, and matrix values on ordinary fixtures |
+| Incomplete structural evidence | A matching graph can still lack comparable matrix entries | Track per-invariant failures alongside the [native rows](ROUNDTRIP_EVAL.md) |
 | Dynamic enrichment workflow | Implemented but operator-dependent | Add a complete trace-collection tutorial and fixture |
 | Held-out generalization | Not established | Freeze an unseen repository corpus and rerun the ledger |
 | Probability calibration | Not established | Build a reviewed gold corpus and calibrate confidence/matrix defaults |
 
 ## Release Claim
 
-Use this wording:
-
-> COGANT maps supported Python repositories into GNN-style Active Inference
-> artifacts and meets the configured role-preservation threshold on each
-> fixture in the native Python ledger. No current fixture meets the
-> strict structural-isomorphism contract.
-
-Avoid wording that says or implies:
-
-- "strictly isomorphic";
-- "semantically equivalent";
-- "validated on arbitrary real-world code";
-- "calibrated generative model"; or
-- "reference-quality runtime behavior."
+> The native Python evaluation measures role preservation and strict
+> structural agreement separately. On supported inputs, a fresh extraction
+> from the structural Python projection tests what survived the tables or
+> structural record. The results apply to the measured fixtures. They leave
+> executable equivalence and generalization to unseen repositories open.
 
 ## Reproducibility Commands
 
@@ -103,8 +90,8 @@ uv run --directory cogant python docs/verify_manuscript_links.py
 
 1. The existing held-out pilot promoted into a frozen Python corpus with no rule tuning after selection.
 2. Native JS/TS roundtrip rows or a clearly separate cross-language claim.
-3. A strict-fidelity workstream that reduces graph, section, matrix, and
-   generated-code deltas.
+3. A paired evaluation of the structural and runtime-only profiles on
+   that frozen corpus, with per-invariant failure analysis.
 4. A calibration dataset with reviewer labels for confidence thresholds and
    matrix defaults.
 5. End-to-end dynamic enrichment documentation with expected trace artifacts.

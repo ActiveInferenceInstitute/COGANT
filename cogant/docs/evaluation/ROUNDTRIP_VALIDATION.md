@@ -4,14 +4,31 @@
 
 ## Claim Under Test
 
-For each supported Python fixture, COGANT measures whether semantic roles survive:
+A repository roundtrip asks how much of an extracted Python program graph
+survives a write, synthesis and fresh analysis cycle. The verifier selects
+a reconstruction method before scoring and never retries based on the result.
+
+- `gnn-tables` uses the existing Source Coverage and Program Graph Connections
+  tables for an unambiguous single Python module. No extra record is needed.
+- `gnn-structure-v1` uses a bounded `cogant-structure-v1` fence when the
+  tables are ambiguous, span modules or omit rows. It carries relative
+  module paths, declaration kinds and names, async flags and typed links.
+  It contains no function bodies, source expressions, role verdicts or scores.
 
 ```text
-source repo -> forward bundle -> reverse synthesized package -> forward bundle
+repository -> first extraction -> GNN Markdown
+                                  |-- runtime package -> compile
+                                  |-- structural Python projection -> compile
+                                      -> fresh extraction -> compare with first extraction
 ```
 
-The primary release metric is `role_preservation_score`, classified by
-`roundtrip_status`.
+Read `synthesis_mode` to identify what the second pass analysed. Both
+structural modes measure the **projection** at `projection_path`.
+The runtime package at `package_path` must compile separately.
+The `runtime` and `minimal` modes analyse their generated package directly.
+For unsupported structures the verifier retains the runtime synthesis path.
+See [how the profiles differ](ROUNDTRIP_IMPROVEMENT.md) before comparing
+results from repository, runtime-only and standalone GNN runs.
 
 ## Current Classification
 
@@ -30,9 +47,30 @@ role in the union of the two multisets. A role that appears on only one
 side contributes zero. The scorer flags an empty union as vacuous. The
 freshness gate rejects control-positive rows with no original role evidence.
 
-Strict structural checks cover state-space shapes, graph node and edge
-counts, edge-kind counts, matrix preservation, GNN sections, generated code
-and a successful second forward pass.
+For a repository to reach the strict tier, the following checks must all pass.
+
+1. Both extractions succeed and the generated Python compiles. When the
+   projection is present, the runtime code must also compile.
+2. The compared role multisets agree exactly and contain evidence. On the
+   structural path the verifier uses raw roles from both extractions,
+   without a semantic-target filter. The assigned roles must also agree
+   for each symbol. Swapping roles could preserve their totals.
+3. The state, observation and action dimensions agree exactly.
+4. Node and edge totals and edge-kind counts agree. A bijection between
+   nodes must preserve node kinds, edge directions, endpoints, kinds and
+   multiplicities. Two call graphs can have the same counts and still
+   connect different functions.
+5. Both parsed models contain comparable, finite numerical evidence. The
+   verifier checks matrix source, declarations, shapes and values within
+   its absolute tolerance. Empty axes can make a matrix inapplicable, but
+   a run with no comparable arrays or degraded parsing cannot pass.
+6. The regenerated GNN preserves the section headings and their multiplicities.
+   The verifier also compares the ordered `InitialParameterization` tokens,
+   ignoring intervening whitespace.
+
+The aggregate `role_preserved_count` includes strict rows. The status
+`ROLE_PRESERVED` on a single row means that the role score passed while
+at least one strict check did not.
 
 ## Current Result
 
@@ -57,21 +95,37 @@ The generated JSONL rows must contain:
 - graph node and edge counts
 - generated-code status
 - strict structural flags
+- the synthesis mode, named invariant results and graph and matrix deltas
+  for completed comparisons
 
 `tools/check_metrics_fresh.py` re-derives the aggregate counts from the JSONL
 and fails if `METRICS.yaml` reports incompatible values.
 
+For a paired check from the package root, use separate output directories.
+
+```bash
+uv run cogant roundtrip examples/control_positive/calculator --json -o output/paired/default
+uv run cogant roundtrip examples/control_positive/calculator --runtime-only --json -o output/paired/runtime
+```
+
+Compare `synthesis_mode`, `roundtrip_status`, `graph_delta` and `invariants`
+in the two `metrics.json` files. The command's success exit code checks
+role preservation. A strict requirement needs the explicit
+`STRUCTURALLY_ISOMORPHIC` status.
+
 ## Interpretation Boundaries
 
-Roundtrip validation is evidence for role-population preservation on the measured
-fixtures. It is not evidence for arbitrary-program semantic equivalence,
-reference-device runtime behavior, calibrated probabilities, or strict graph
-identity on the current fixture set.
+A strict match applies to the static graph and observed model data at the
+recorded revision. Both structural modes use COGANT-specific information. The score cannot establish that the plain GNN recovers the
+graph, that the runtime package has the same topology, or that executing
+either generated artifact reproduces the original program's behaviour.
+Matrix agreement measures consistency of the derivation. Calibration
+requires independent observations.
 
 ## Required Extensions
 
 - Promote the existing held-out pilot into a frozen metrics/claim pipeline selected before any further rule changes.
 - Add native JS/TS roundtrip rows or keep cross-language evidence in a separate
   table.
-- Track strict graph, matrix, GNN-section, and generated-code deltas as release
-  criteria rather than relying on role counts alone.
+- Compare the projection and runtime-only profiles on the same unseen inputs
+  and retain the failed invariants for each profile.

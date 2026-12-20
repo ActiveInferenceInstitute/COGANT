@@ -19,10 +19,14 @@ a semantics-preserving compiler. Each IR layer writes a material artifact
 GNN Markdown, validation report, and optional dashboard figures). Later stages may
 consume earlier artifacts, but they do not erase them: a low-confidence mapping,
 parser alternate path, skipped file, or matrix degraded-output default stays inspectable in the run
-directory and in the dashboard. This is the practical reason the manuscript
-separates role preservation from strict structural isomorphism: the reverse
-synthesizer can preserve the semantic-role population while still adding scaffold
-nodes, normalizing matrices, or changing graph surface form.
+directory and in the dashboard. The repository roundtrip uses the existing Markdown
+tables for unambiguous single modules. A bounded record can retain
+declarations and typed links when the tables lose information. The runtime
+package may introduce helper nodes even when the role counts agree. A
+separate structural projection reconstructs the declarations and links
+for independent analysis. Both outputs must compile when the projection
+is present. The appendix in @sec:S01-appendix-roundtrip-epsilon
+describes the distinct evidence each output supplies.
 
 ## Translation rules
 

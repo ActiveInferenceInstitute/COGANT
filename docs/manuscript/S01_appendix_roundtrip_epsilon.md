@@ -11,7 +11,7 @@ per-target rows are checked in at
 | Metric | Value |
 |---|---:|
 | Total targets | {{TOTAL_TARGETS}} |
-| `ROLE_PRESERVED` targets | {{ROLE_PRESERVED_COUNT}} |
+| Targets meeting the role threshold, including strict matches | {{ROLE_PRESERVED_COUNT}} |
 | `DRIFT` targets | {{DRIFT_COUNT}} |
 | `FAILED` targets | {{FAILED_COUNT}} |
 | `STRUCTURALLY_ISOMORPHIC` targets | {{STRICT_ISOMORPHISM_COUNT}} |
@@ -23,11 +23,10 @@ per-target rows are checked in at
 
 : Native v{{VERSION}} roundtrip aggregate ledger. {#tbl:fresh-v06-roundtrip}
 
-The current ledger supports a role-preservation claim for
-{{ROLE_PRESERVED_COUNT}} of {{TOTAL_TARGETS}} targets at the configured threshold.
-The strict structural-isomorphism count is {{STRICT_ISOMORPHISM_COUNT}}; no
-current native ledger row meets that stronger contract. Threshold acceptance
-does not imply identical role counts.
+Of {{TOTAL_TARGETS}} fixtures, {{ROLE_PRESERVED_COUNT}} meet the role
+threshold. The {{STRICT_ISOMORPHISM_COUNT}} strict matches form a subset
+of that total. Each row below has exactly one status. Its strict flag
+provides a second way to find the subset.
 
 ## A.2 Per-target status
 
@@ -37,25 +36,54 @@ does not imply identical role counts.
 
 : Native v{{VERSION}} per-target roundtrip status. {#tbl:roundtrip-per-target-current}
 
-The previous drift rows, `cli_tool` and `notebook_module`, now carry source
-roles and roundtrip as `ROLE_PRESERVED`. They should still be treated as
-controls for metric laundering: `tools/check_metrics_fresh.py` rejects
-zero-origin control-positive rows before generated scaffolding can be counted
-as recovered evidence.
+The control-positive fixtures `cli_tool` and `notebook_module` carry source
+roles. The freshness gate rejects control-positive rows without original
+hidden-state, observation or action evidence.
 
 ## A.3 Status definitions
 
 | Status | Meaning in this manuscript |
 |---|---|
-| `STRUCTURALLY_ISOMORPHIC` | Role population, graph size, edge-kind distribution, matrices, GNN sections, and generated-code checks all pass. |
-| `ROLE_PRESERVED` | The Active Inference role-overlap score meets the public threshold, while one or more stricter invariants may drift. |
-| `DRIFT` | The roundtrip completed, but role preservation is below threshold or non-fatal invariants diverge. |
-| `FAILED` | The roundtrip did not complete successfully. |
+| `STRUCTURALLY_ISOMORPHIC` | The role threshold and all strict checks described below pass. |
+| `ROLE_PRESERVED` | The role threshold passes while at least one strict condition fails. |
+| `DRIFT` | The roundtrip completes below the role threshold. |
+| `FAILED` | An error prevents a successful roundtrip. |
 
-The public role-preservation threshold is
-`s_role >= {{THRESHOLD_ROLE_PRESERVED}}`. Strict structural isomorphism is
-reported separately because role preservation alone does not imply equal node
-counts, edge counts, matrix values, or generated source.
+The public role threshold is `s_role >= {{THRESHOLD_ROLE_PRESERVED}}`.
+Strict verification additionally requires nonempty, equal role multisets,
+matching roles by symbol, exact state, observation and action dimensions,
+and a node bijection
+that preserves node kinds and every directed edge's kind, endpoints and
+multiplicity. Identical totals alone would miss a call redirected from one
+function to another. The verifier compares the observed matrices, checks
+the GNN sections and initial parameters, and requires generated Python to
+compile. Missing numerical evidence cannot count as agreement.
+
+**What the second pass measures.** The verifier selects a mode before
+scoring and never retries based on the verdict. For an unambiguous single
+module, `gnn-tables` reads the existing Source Coverage and Program Graph
+Connections tables without additional metadata. Multiple modules,
+ambiguous names or truncated tables can require the `gnn-structure-v1`
+mode. Its bounded `cogant-structure-v1` fence retains relative module
+paths, names, declaration kinds, async flags and typed links. It contains
+no function bodies, role decisions or scores.
+
+Both modes synthesize a Python projection and extract its graph and model
+afresh. The verifier compares raw roles without a semantic-target filter.
+The separately generated runtime package must also compile. Unsupported
+inputs retain the runtime synthesis path. The
+[per-target results](../../cogant/docs/evaluation/ROUNDTRIP_EVAL.md)
+distinguish the modes. In each, an action-only fixture preserves its
+roles but lacks observed matrices and therefore misses the strict tier.
+
+**Paired comparison.** With `--runtime-only` the verifier skips the
+projection and any added record. The
+[runtime-only ledger](../../cogant/evaluation/dataset/roundtrip_runtime_only.jsonl)
+covers the same fixtures and records no strict successes. Match rows by
+group and target, since ranks can change. This comparison changes the
+artifact under test and, for the fenced mode, the available information.
+The result describes static reconstruction on the measured inputs. It
+cannot establish behavioural equivalence or recovery from ordinary GNN.
 
 ## A.4 Reproducibility
 

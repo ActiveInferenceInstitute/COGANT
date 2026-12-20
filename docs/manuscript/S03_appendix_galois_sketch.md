@@ -13,30 +13,36 @@ and edge labels. Let **GNN** be the analogous comparison category whose objects 
 `InitialParameterization`, `Equations`, `ActInfOntologyAnnotation`, plus the
 A/B/C/D matrices) and whose morphisms are role-preserving bundle embeddings.
 
-The approximate statement below uses preorder quotients of these categories rather than the full homomorphism categories. Write `G ≤_Prog G'` iff `V ⊆ V'`, `E ⊆ E'`, and the labelings agree on the common subset; write `M ≤_GNN M'` iff each bundle section of `M` is included in the corresponding section of `M'` and the matrix dimensions/provenance records agree on shared entries. The maps below are therefore order-preserving maps on these quotients. Calling them "functors" is shorthand for the implemented structure-preserving maps after quotienting by stable identifiers and role labels, not a proof that every implementation detail is functorial.
+For repository roundtrips the comparison must also specify which structural
+evidence travels with the bundle. Existing COGANT Markdown tables can identify
+some simple modules. The optional `cogant-structure-v1` record preserves typed
+links and declaration identities when the display tables are insufficient.
+This extension belongs to the COGANT representation. Conclusions about that
+representation do not automatically apply to the upstream GNN sections alone.
+
+Write `G ≤_Prog G'` when the nodes and edges of `G` form a subset of those
+of `G'` and the shared labels agree. Write `M ≤_GNN M'` when each section
+of `M` is included in the corresponding section of `M'` and matrix dimensions
+and provenance match on shared entries. These orders let us state the
+conjecture below. Monotonicity of the full implementation remains open.
 
 ### Forward and reverse maps {#sec:S03-forward-reverse-functors}
 
-Define two order-preserving maps:
+For a fixed comparison profile, use the following maps.
 
-> **F : Prog → GNN** — the forward pipeline. `F(G)` is the GNN bundle
-> emitted by `cogant translate G`: it runs ingest → static → normalize →
-> graph → dynamic → translate → statespace → process → export → validate and returns
-> the `gnn_package/model.gnn.md` bundle together with the derived A/B/C/D
-> matrices.
+> **F : Prog → GNN** extracts the static graph, proposes roles and compiles
+> the model. In the repository experiment the resulting Markdown also
+> contains the structural evidence described above. The forward export
+> includes `gnn_package/model.gnn.md` and derived A/B/C/D matrices.
 >
-> **R : GNN → Prog** — the reverse pipeline. `R(M)` is the typed program
-> graph extracted by running `cogant reverse M` (which internally invokes
-> `parse_gnn → plan_package → synthesize_package`) and then re-parsing the
-> synthesized Python package through the static + graph stages of the
-> forward pipeline.
+> **R : GNN → Prog** synthesizes Python and extracts its graph afresh.
+> The structural profile analyses the projected declarations. The
+> runtime-only comparison analyses the runtime package produced by
+> `parse_gnn → plan_package → synthesize_package`.
 
-Before conflict resolution, the rule-application operator is monotone over the finite set of
-candidate mappings: adding a node or edge can only add candidates. The implemented pipeline
-then applies an anti-monotone pruning step (`_resolve_conflicts()`) that keeps the highest
-priority/confidence mapping over overlaps. The categorical sketch below therefore applies to
-the role-quotient after deterministic conflict resolution, not to arbitrary intermediate
-candidate sets.
+The two choices of `R` can produce different graphs from the same model.
+Conflict resolution can also replace a mapping when evidence changes.
+A score on one composition measures that composition only.
 
 ### Role multiset map {#sec:S03-role-multiset-functor}
 
@@ -47,9 +53,9 @@ nodes by the translate engine, where
 Extend `ρ` to **GNN → Mset(Roles)** by counting the declarations in each
 role-tagged section of a GNN bundle (`StateSpaceBlock` → HIDDEN\_STATE,
 observation modalities → OBSERVATION, control states → ACTION, etc.).
-Both extensions agree on the image of `F`: `ρ(F(G)) = ρ_GNN(F(G))` for every
-`G ∈ Prog`, because the forward pipeline emits one section entry per
-mapping in the translate output. The PREFERENCE role is included in `Roles`
+The measured comparison uses the roles that the forward extractor assigns
+on each pass. Counting Markdown rows is insufficient because compilation
+can expand a mapping or merge channels. The PREFERENCE role is included in `Roles`
 because the GNN `Preferences/Constraints` section can record explicit preferences while the
 shipped source-code rule set usually emits validator/test evidence as CONSTRAINT mappings;
 @def:translation-rule lists the mapping-kind alphabet that contains all Active Inference
@@ -68,159 +74,84 @@ canonical distance family for attributed relational graphs
 [@sanfeliu1983distance]; the distinction COGANT relies on between *exact*
 graph isomorphism and the weaker, role-level similarity that the `STRUCTURALLY_ISOMORPHIC` /
 `ROLE_PRESERVED` status vocabulary encodes lives within that space.
-In a standard Galois connection, $\gamma \circ \alpha$ is an inflationary closure
-(abstraction is lossy by construction). The COGANT comparison is weaker: this round-trip is an identity only on
-the normal-form sub-image the reverse synthesizer targets — not a global
-bijection over arbitrary program graphs, and not a faithfulness theorem over all
-Python. @sec:08-05-threats-to-validity states this construct-validity boundary
-in full.
+The program graph may omit distinctions that matter at runtime. An exact
+match after extraction therefore leaves behaviour outside the measured
+claim. @sec:08-05-threats-to-validity describes this boundary.
 
 ### Adjunction (approximate) {#sec:S03-approximate-adjunction}
 
 #### Conjecture: Approximate Galois-style comparison {#conj:approximate-galois}
 
-> **Status.** This is a **conjecture**, not a proposition. The "proof
-> sketch" that follows is a structural informal argument — *not* a
-> machine-checked proof, *not* a paper-and-pencil proof at the level
-> of rigor a theorem heading would imply. The argument explains why
-> we expect the approximate adjunction to hold on the restricted
-> role quotient used by the current evaluator, and identifies the
-> non-vacuity condition (`ε_worst < 1`) under which the conjecture
-> has empirical content. A formal proof is explicit future work.
+> **Status.** This remains a **conjecture** on a restricted role quotient.
+> The implementation measures a necessary consistency check on sampled
+> roundtrips. It does not evaluate both inequalities on arbitrary pairs.
 
-On the restricted role quotient used by the current evaluator, the forward/reverse
-pair `(F, R)` is conjectured to satisfy the approximate Galois-style condition
+The proposed comparison relates `F(G) ≤_GNN M` and `G ≤_Prog R(M)` up
+to a discrepancy in measured role counts. In the experiment `M = F(G)`,
+so only the roundtrip of that specific model is observed. One can summarize
+the empirical shortfall on a fixed set of nonempty role comparisons by
 
-> **F(G) ≤_GNN M ⟺_ε G ≤_Prog R(M)**
+> `ε_worst = max_G (1 − multiset_sim(ρ(G), ρ(R(F(G)))))`.
 
-where `⟺_ε` means "the two inequalities agree on at least the ε-fraction of
-the role multiset", i.e. on the canonical fixture/evaluation domain currently exercised by
-COGANT:
-
-> `multiset_sim(ρ(G), ρ(R(F(G)))) ≥ 1 − ε_worst`
-
-where `ε_worst` depends only on the rule table and the synthesizer.
-
-**Proof sketch.** The forward pipeline is the composition of a finite
-sequence of monotone rule applications (the {{TRANSLATION_RULES}} translation rules in the
-translate engine plus the A/B/C/D derivation in `statespace`), each of which
-emits exactly one mapping per triggering graph pattern. The reverse pipeline
-is the composition of `parse_gnn` (which is a right inverse of the GNN
-emitter by construction — the emitter's output is parseable by its own
-parser) and `synthesize_package` (which emits one Python function per
-planned node). Composing the two:
-
-1. Start with `G ∈ Prog`.
-2. `F(G)` emits one GNN declaration per mapping in `translate(G)`; the
-   number of declarations of role `r` equals `count_ρ(G, r)`.
-3. `parse_gnn(F(G))` recovers the full declaration list bijectively.
-4. `synthesize_package(plan)` emits one Python artefact per `NodePlan`; by
-   the CONSTRAINT-role synthesizer invariant recorded in
-   `../cogant/docs/evaluation/CONSTRAINT_FIX.md`, the mapping from `NodePlan` to emitted
-   artefact is injective on role multiplicity.
-5. Re‑running `F` on the synthesized package recovers the same role
-   multiset up to the **synthesizer gap**: extra OBSERVATION/CONSTRAINT
-   nodes produced by scaffolding, which inflate `count_ρ(R(F(G)), r)` for
-   those roles while preserving the origin role labels within the measured quotient.
-
-The multiset similarity `min(a,b) / max(a,b)` averaged over roles is
-therefore bounded below by `(count_origin) / (count_origin + scaffold_r)`
-for each role `r`, where `scaffold_r` is the additive contribution of the
-reverse synthesizer's **deficit-based** scaffolding for role `r` — the
-`check_*` (CONSTRAINT), POLICY, and CONTEXT scaffolds it emits to fill role
-deficits relative to the source bundle (`cogant.reverse.planner`,
-`scaffold_*` plans). Because the scaffolding is deficit-based rather than a
-fixed template, `scaffold_r` is target-dependent and bounded, not a constant;
-the current native ledger rows illustrate its magnitude on small fixtures. The
-large-program regime is the defensible asymptotic case: as origin role counts
-grow, this additive term becomes a smaller share of the role distribution. The small-program regime is
-diagnostic rather than theorem-friendly, because scaffolding can inflate a
-role score that would otherwise reveal weak preservation. The conjecture
-therefore has empirical content only when the reported score is read together
-with the `scaffolding_fraction` field described below. ∎
+The maximum depends on the corpus, profile, rule set and revision. A low
+value alone cannot verify an adjunction. For example, adding a runtime
+helper can change graph topology without adding a role. Conversely,
+preserving a typed edge can be insufficient to preserve a role if the rule
+also tests a name. The algorithm checks those dimensions independently.
 
 ### Role-preservation bound {#sec:S03-role-preservation-theorem}
 
 #### Empirical invariant: Bounded role-preservation gap {#inv:bounded-role-preservation-gap}
 
-> **Status.** This is an empirical invariant and analytic bound for the current
-> evaluator, not a fully formal theorem over all Python program graphs. It is
-> phrased as a falsifiable implementation claim: the role multiset emitted by
-> the current forward/reverse pair is measured by the metrics below and is
-> invalidated by any future fixture that violates the stated bound.
+> **Scope.** The count bound is a consequence of the score definition on
+> the measured multiset pair. It makes no prediction about an unseen program.
 
-For any `P ∈ Prog`, the roundtrip
-`P → F(P) → R(F(P))` preserves the role distribution up to
+For each role present in either multiset, write $a_r$ and $b_r$ for the
+respective counts. With $k$ roles in this union and $k>0$, the exact
+shortfall is
 
-> $\varepsilon(P, R(F(P))) = \operatorname{JS}(\rho_{\mathrm{norm}}(P) \parallel \rho_{\mathrm{norm}}(R(F(P))))$
+$$
+1-s_{\mathrm{role}} = \frac{1}{k}\sum_r
+\frac{|a_r-b_r|}{\max(a_r,b_r)}.
+$$
 
-where `ρ_norm` is the role multiset normalized to a probability distribution
-over `Roles`, and `JS` is the Jensen–Shannon distance [@lin1991divergence]. When the
-multiset-similarity implementation in
-`role_preservation_score` is substituted for `JS`, the same implemented
-bound is reported with the multiset-similarity metric in place of JS-distance
-and yields the values reported in @sec:S01-appendix-roundtrip-epsilon.
+Each summand is between zero and one. The shortfall vanishes precisely
+when all counts match. Under the special assumption that the generator
+only adds $\mathrm{scaffold}_r$ instances, this term reduces to
+$\mathrm{scaffold}_r/(a_r+\mathrm{scaffold}_r)$. In general the generator
+can lose roles too. There is no assumption of an error that vanishes
+with program size.
 
-**Proof sketch.** The translate engine emits one `SemanticMapping` per
-triggered rule, and each mapping carries exactly one role label. The forward
-GNN bundle's `StateSpaceBlock`, observation modalities, control states, and
-constraint annotations are in one-to-one correspondence with those mappings,
-so `ρ_norm(F(P)) = ρ_norm(P)` (the forward map is role-preserving up to
-normalization). The reverse map introduces scaffolding nodes that inflate
-the role counts additively: `count(R(F(P)), r) = count(P, r) + scaffold_r`
-for each role where the synthesizer emits fixed support code. The Jensen-Shannon distance between `P` and `R(F(P))` is
-therefore bounded by the JS distance between two distributions that differ
-only by a fixed additive shift, which in turn is bounded by a function of
-`sum_r scaffold_r / sum_r count(P, r)` when the additive model holds. In the
-limit of large programs (real-world libraries), this ratio vanishes and
-ε approaches 0. In small fixtures, however, scaffolding may dominate the
-role distribution; a high score in that regime is treated as a warning to
-inspect `scaffolding_fraction`, not as an asymptotic proof. The most
-informative cases fall at intermediate sizes where origin and scaffold are
-comparable; this is exactly where @sec:S01-appendix-roundtrip-epsilon now
-reports the drift fixtures and their high scaffolding fractions. ∎
+A different comparison uses the Jensen–Shannon distance between normalized
+role distributions [@lin1991divergence]. Doubling every role count leaves
+that distribution unchanged and lowers every per-role ratio. This shows
+why a bound on normalized distributions cannot substitute for the actual
+count comparison. The [per-target ledger](../../cogant/evaluation/dataset/roundtrip_results.jsonl)
+reports the latter.
 
 ### Role-preservation threshold and strict invariant tier {#sec:S03-role-preservation-threshold}
 
 #### Proposition: Role-preservation threshold {#prop:role-preservation-threshold}
 
-The threshold `s_role >= {{THRESHOLD_ROLE_PRESERVED}}` (as defined in
-`METRICS.yaml` `threshold_role_preserved`) to classify a target as
-ROLE_PRESERVED corresponds to the configured public multiset-similarity
-floor for preserving the origin role distribution in the roundtrip.
+For a completed comparison with a nonempty role union, meeting
+`s_role >= {{THRESHOLD_ROLE_PRESERVED}}` is equivalent to the mean
+fractional shortfall above being at most `1 − {{THRESHOLD_ROLE_PRESERVED}}`.
 
-**Proof.** The multiset similarity per role is
-`min(a,b) / max(a,b)`. Averaging over the `k` roles present on either side
-and requiring the mean ≥ `{{THRESHOLD_ROLE_PRESERVED}}` means that the
-weighted-average per-role ratio is at least the configured public threshold.
-For a single role, `min(a,b) / max(a,b) ≥ t` iff
-`max(a,b) ≤ min(a,b) / t`.
-When the reverse synthesizer only adds scaffolding, this is equivalent to
-requiring `count_origin ≥ t · count_synth`. Summing over roles, the
-ROLE_PRESERVED threshold corresponds to "enough of the origin role multiset
-survives the roundtrip without being drowned out by scaffolding" under the
-configured public threshold. The
-CONSTRAINT-role recovery mechanism and the POLICY/CONTEXT role-preservation
-mechanism are the transformations intended to make this true for constraint-heavy and policy-bearing
-real-world libraries: each raises the CONSTRAINT (or POLICY/CONTEXT) component
-of `count_synth` from a small scaffold constant toward `count_origin` (proportional),
-so `min = count_origin` and the per-role ratio jumps to 1.0.  ∎
+**Proof.** Subtract both sides of the score threshold from one and apply
+the preceding identity. The condition bounds the mean. Individual roles
+can still fall below the threshold. ∎
 
-A normal-form fixed point on a narrow reversible subset would demonstrate the
-strict invariant tier without promoting the unrestricted forward/reverse pair
-to an exact lens. The current native ledger contains no such strict match.
+The native ledger records **{{STRICT_ISOMORPHISM_COUNT}}** strict matches
+among **{{TOTAL_TARGETS}}** targets. The [status table](../../cogant/evaluation/dataset/roundtrip_results.jsonl)
+also records failure diagnostics. A strict repository match requires exact
+nonempty role counts, agreement by symbol and the graph and model checks in
+@sec:S01-appendix-roundtrip-epsilon. A match on these invariants does
+not establish an exact lens.
 
-**Scaffolding diagnostic emitted with every per-target row.** As of
-v{{VERSION}}, `tools/regenerate_metrics.py` emits a `scaffolding_fraction`
-field per `per_target` row of `METRICS.yaml.evaluation.roundtrip`,
-defined as `(sum(synth_n_*) − sum(orig_n_*)) / sum(synth_n_*)` over
-HIDDEN_STATE / OBSERVATION / ACTION role-count fields when present. A
-value near 0.0 means the synthesizer emitted ≈ the same role counts
-the origin graph had; values near 1.0 mean the synth side is dominated
-by scaffolding (newly-introduced roles that did not appear in the
-origin multiset). Pinned by `tests/test_scaffolding_fraction.py`. Read
-this alongside `role_preservation_score` to know how much of a
-saturated 1.0 RP score is measured role preservation versus scaffolding
-inflation that happens to clear the min/max similarity ceiling — the
-adversarial reading invited by the construct-validity bound in
-@sec:08-05-threats-to-validity.
+**Interpreting scaffolding.** The `scaffolding_fraction` field in
+`METRICS.yaml` is the difference between synthesized and original totals
+for hidden states, observations and actions, divided by the synthesized
+total when positive. With zero synthesized total it reports zero. That
+signed statistic can hide compensating changes and does not estimate how
+many individual roles came from scaffolding. Read the role deltas and
+`synthesis_mode` before interpreting it (@sec:08-05-threats-to-validity).

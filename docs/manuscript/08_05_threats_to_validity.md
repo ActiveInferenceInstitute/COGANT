@@ -11,47 +11,31 @@ fixes the *interpretation* of what those numbers do and do not establish.
 
 ## Construct validity: what role-preservation measures
 
-The single most important caveat. `s_role`
-(`cogant.reverse.idempotency.role_preservation_score`) is computed over a
-**forward → reverse → forward** loop in which the reverse synthesiser consumes
-the same provenance-bearing IR that the forward pass annotated. A round-trip
-score is therefore a measure of **encode/decode self-consistency**, not of
-agreement with an external semantic ground truth: there is no independent oracle
-that says which Active Inference role a given Python construct "should" carry.
-The ceiling case is explicit — a degenerate translator that merely echoed the
-roles it was handed would also score `s_role = 1.0`. Consequently
-`role_preservation_score` on its own is **not** evidence of faithful semantic
-translation, and the manuscript never rests the contribution on it alone. This
-is exactly why the v{{VERSION}} roundtrip contract (@sec:00-abstract) reports an
-**invariant ledger** rather than a single number: `structurally_isomorphic`
-additionally requires zero node/edge deltas, preserved edge-kind counts, matrix
-shape/value preservation, GNN-section preservation, **and generated-code compile
-success**, while `role_confusion`, `role_edit_distance`, and
-`graph_edit_distance` quantify *how far* a reconstruction deviates rather than
-collapsing to a pass/fail an identity map would saturate. The defensible reading
-is: `s_role` certifies that the IR is lossless **with respect to its own role
-vocabulary**; the strict-isomorphism and edit-distance fields are what
-distinguish a faithful reconstruction from a vacuous one, and only
-**{{STRICT_ISOMORPHISM_COUNT}}** of **{{TOTAL_TARGETS}}** targets clear that
-stricter bar.
+The roundtrip score measures **encode/decode self-consistency**. Both
+passes apply the same role rules. A translator that simply repeated the
+input role counts could score perfectly. A useful control therefore has to
+change something the count score cannot detect. The invariant ledger
+(@sec:00-abstract) reports `role_confusion`, `role_edit_distance` and
+`graph_edit_distance` alongside the status. These diagnostics help
+locate differences even when a single aggregate score hides them.
 
-That the metric is **not** identity-saturable is demonstrated, not merely
-asserted, by the shipped negative-control tests. `verify_repo_roundtrip` is
-exercised on uncurated repositories under a deliberately *lenient*
-`role_threshold = 0.5` precisely because, in the suite's own words, the
-GNN ↔ Python projection is "lossy" and the test must "catch catastrophic
-regressions (e.g. the synthesizer dropping every action)"
-(`tests/integration/test_reverse_roundtrip.py`); the contract model test pins a
-sub-unity `role_preservation_score == 0.85`
-(`tests/unit/test_server_models_contract.py`); stability-gap integration
-explicitly tolerates `s_role` below 1.0
-(`tests/integration/test_roundtrip_stability_gaps.py`); and role-dictionary
-corruption is caught by `tests/unit/test_markov_blanket_boundary_cases.py`. A
-degenerate echo cannot reach these scores when actions are dropped, so the
-canonical-set uniformity (`min = max = 1.0` over **{{TOTAL_TARGETS}}** targets in
-`METRICS.yaml`) reflects a deliberately curated **regression corpus**, not an
-unfalsifiable metric — the falsifying behaviour exists and is tested on
-uncurated input.
+Consider two distinct methods with different callers. Redirect a call from
+one method to the other, retaining the edge kind and the number of edges.
+The role counts could remain unchanged. A strict comparison must still find a
+node bijection preserving all the directed typed links under the same
+renaming. The topology tests in `tests/unit/test_roundtrip_topology.py`
+exercise this distinction. Even a valid bijection says nothing about the
+arithmetic inside the methods.
+
+The repository verifier reconstructs Python declarations from structural
+information that the forward pass emitted. A fresh pass over the projection
+gets the generated Python, without original mappings, matrix targets or
+a semantic-target filter. This is independent **extraction** using a shared
+algorithm. It cannot serve as an external oracle for the intended Active
+Inference roles. An error in the original extraction can recur on the
+projection, and a faithful projection can preserve a misleading method
+name. Independent labels and behavioural tests are needed to evaluate
+those cases.
 
 ## Degeneracy and the vacuity floor
 
@@ -62,14 +46,13 @@ degraded-output defaults is *structurally* valid yet *semantically* near-empty, 
 structure-only validator score of 100/100 does not by itself exclude this case
 (@sec:08-04-world-models-boundaries-and-compatibility already warns against
 "over-interpreting matrix defaults or high validator scores as end-to-end
-correctness"). The guard is the ledger, not the validator: the strict-isomorphism
-gate requires generated-code compile success and zero matrix/section deltas, and
-the per-target `s_role` denominator handling in
-@sec:S01-appendix-roundtrip-epsilon assigns the vacuous one-sided case
-`s_role = 0.0` rather than rewarding it. Readers auditing a *new* corpus should
-report the degraded-output fraction and the non-default role distribution alongside the
-validator score; the shipped fixtures expose these via the per-target
-`metrics.json` (`role_confusion`, `graph_delta`, `matrix_delta`).
+correctness"). The verifier requires a nonempty role multiset
+and comparable matrix data for strict success. A role present on one side
+alone contributes zero to the mean. A stateless action-only input may
+lack any comparable numerical entries. In that case the matrix check
+cannot pass, even if the directed graphs correspond exactly. For a new
+corpus, report the prevalence of defaults and the role distribution
+alongside the validator score.
 
 ## Lexical construct validity of forward role assignment
 
@@ -120,16 +103,14 @@ fixtures (see below).
 
 The canonical roundtrip result is measured on **{{TOTAL_TARGETS}}** targets
 weighted toward curated fixtures (stated in the @sec:10-conclusion Limitations
-paragraph). The {{TRANSLATION_RULES}} rules and keyword sets were authored with
-these fixtures visible, so in-sample scores upper-bound, and do not estimate,
-performance on never-tuned repositories; there is no held-out split and no
-confidence interval. The cross-language `13_js_observer` round-trip and the
-real-world `flask_app` / `requests_lib` / `json_stdlib` reductions are evidence
-that the pipeline *generalises mechanically* (the parser/IR/state-space layers
-run on unseen, non-Python input), not that role assignment is *accurate*
-out-of-distribution. Claims phrased as "generalises" should be read as
-"runs end-to-end on", and users are directed (@sec:10-conclusion) to validate
-exports on their own corpora before trusting downstream model metrics.
+paragraph). The developers saw these fixtures while designing
+the {{TRANSLATION_RULES}} rules and keyword sets. The reported scores have no
+held-out split or confidence interval. The reductions `flask_app`,
+`requests_lib` and `json_stdlib` exercise the Python front end. The
+`13_js_observer` demonstration is a separate cross-language example.
+Neither experiment estimates accuracy on unseen repositories. Readers
+should validate exports on their own corpora before using the downstream
+model metrics (@sec:10-conclusion).
 
 This is also a benchmark-design limitation, not just a corpus-size limitation.
 SIGPLAN empirical-evaluation guidance warns that empirical evidence should match
@@ -171,16 +152,14 @@ complexity claims, which hold by construction over whatever graph is built.
 
 ## Abstraction soundness (Galois)
 
-@sec:S03-appendix-galois-sketch frames the forward/reverse pair as a
-Galois-style preorder-quotient comparison, not as a proved adjunction for the
-whole implementation. In an ordinary Galois connection, $\gamma \circ \alpha$
-is an **inflationary closure**, i.e. abstraction is lossy by construction; the
-COGANT round-trip analogy is therefore an identity only on the
-**normal-form sub-image** the reverse synthesiser is designed to preserve, not
-a global bijection over arbitrary program graphs. S03 already states it is "not
-a replacement for label-preserving graph kernels"; the explicit consequence is
-that perfect role-preservation is expected *on the closed sub-image* and is not
-claimed to be a faithfulness theorem over all Python.
+@sec:S03-appendix-galois-sketch presents a conjecture about a restricted
+comparison of graphs and models. In an ordinary Galois connection, the
+composition $\gamma \circ \alpha$ is an inflationary closure. Agreement
+on its fixed points alone would tell us little about other inputs.
+Even if a specific projection preserves
+every measured invariant, other source programs can share its graph.
+The observed match therefore establishes neither a global inverse nor
+the lens laws for arbitrary input.
 
 ## Why a deterministic rule engine rather than an LLM mapper
 
@@ -209,40 +188,29 @@ with native mean/median **{{MEAN_ROLE_PRESERVATION_SCORE}}** /
 role-preserved, **{{STRICT_ISOMORPHISM_COUNT}}** strictly structurally
 isomorphic, and **{{DRIFT_COUNT}}** drift targets.
 
-Three caveats bound this result. First, **role preservation is symmetric
-role-overlap, not isomorphism and not recall**: the strict subset contains
-{{STRICT_ISOMORPHISM_COUNT}} of {{TOTAL_TARGETS}} targets that clear the strict bar (zero node/edge deltas,
-preserved edge-kind counts, matrix shape/value preservation, GNN-section
-preservation, generated-code compile success). No current native ledger row
-meets that strict contract. A role-preserved verdict on an application fixture
-means the synthesized package's role multiset meets the public threshold for per-role
-`min/max` overlap with the original's [@wu2018weightedMinhash] — not that the
-two program graphs are isomorphic. Graph edit distance and graph-similarity
-measures expose a much broader structural comparison space than this role
-quotient [@sanfeliu1983distance; @grohe2024similarity]. Second, the
-**{{DRIFT_COUNT}} drift targets** (role score below
-{{THRESHOLD_ROLE_PRESERVED}}) are reported alongside the successes rather than
-suppressed; the ledger records honest failures. Third, and most important,
-**the fixtures are in-sample**: the {{TRANSLATION_RULES}} translation rules and
-their keyword vocabularies were authored with these fixtures visible, so the
-native scores *upper-bound* role-overlap behavior and do **not** estimate
-performance on never-tuned repositories — the external-validity caveat above
-applies in full.
-Part of this circularity is *constructive*, not merely sample-tuned: the reverse
-synthesizer emits role-keyword-prefixed identifiers (e.g. `get_`/`read_` for
-observations, action-verb stems for actions) that the forward keyword rules are
-built to match, so a fraction of any role-preservation score reflects the
-synthesizer reproducing the cues the extractor keys on rather than independent
-recovery of the original program's roles. This token-level circularity is
-disclosed here qualitatively; it is *not* separately quantified, and the
-per-row `scaffolding_fraction` does **not** measure it. That generator-computed
-field (`tools/regenerate_metrics.py`) measures a different, dimensional kind of
-inflation — `(Σ synth_n − Σ orig_n) / Σ synth_n` over the state-space count
-fields — and is `0.0` on all {{TOTAL_TARGETS}} targets because the round-trip is
-state-space-dimension-preserving here; it therefore bounds *count* scaffolding
-to zero but says nothing about the keyword-token circularity above. Read the two
-caveats separately: role preservation is therefore
-necessary but not sufficient evidence of faithful structural capture.
+The structural profile makes the role score especially sensitive to
+the evidence carried forward. A simple module may expose enough detail in
+the existing Markdown tables. For more complex graphs the additional
+`cogant-structure-v1` record can retain relative paths, names, async flags
+and typed relationships. The verifier selects a mode before scoring. It
+does not try alternative profiles until a check passes. Read
+`synthesis_mode` when assessing what information each target used.
+
+The runtime-only comparison in @sec:S01-appendix-roundtrip-epsilon tests a
+different artifact on the same inputs. Matrix functions and policy helpers
+can add nodes. Generated names can trigger the same lexical rules as the
+original names. The structural projection deliberately retains declaration
+names, so it too shares lexical cues with the first pass. Neither approach
+tests whether a human reviewer would assign those roles.
+
+The per-target `scaffolding_fraction` measures the net change in total
+hidden-state, observation and action counts relative to the synthesized
+total. Changes in different roles can cancel. The statistic cannot tell
+whether the same declarations acquired those roles, whether a name
+triggered an incorrect match, or whether the same code would execute.
+The strict checks add per-symbol roles, directed topology and derived model
+evidence [@sanfeliu1983distance; @grohe2024similarity]. The role score
+alone still measures symmetric multiset overlap [@wu2018weightedMinhash].
 
 ## Semantics-preserving robustness suite
 
@@ -298,12 +266,10 @@ remains future work.
 
 ## Summary
 
-None of these threats refute the load-bearing, independently-checkable claims:
-fixpoint determinism, the $O(V+E)$ Markov-blanket bound, and the reported
-repeatability/provenance gates over fixed inputs. They do bound the *semantic*
-reading of the round-trip evidence: COGANT is best understood as a
-deterministic, provenance-bearing structural transducer and reproducible-research
-instrument whose round-trip ledger is a self-consistency and regression signal,
-with the strict-isomorphism subset (**{{STRICT_ISOMORPHISM_COUNT}}**/**{{TOTAL_TARGETS}}**)
-as the conservative fidelity claim and currently a deliberately minimal fixed
-point — not a semantic-equivalence oracle over arbitrary Python.
+The repeatability and provenance gates apply to fixed inputs. Fixpoint
+determinism and the $O(V+E)$ Markov-blanket bound concern the recovered
+graph. They leave the validity of the assigned roles open. The strict subset
+(**{{STRICT_ISOMORPHISM_COUNT}}** of **{{TOTAL_TARGETS}}**) documents
+which reconstructed representations preserved the tested invariants. The
+fixture selection, available structural evidence and shared extraction
+rules limit how far these observations extend to arbitrary Python.

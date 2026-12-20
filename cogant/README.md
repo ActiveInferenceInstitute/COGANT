@@ -229,6 +229,13 @@ Re-forward for Roundtrip Invariant Check
 
 **Forward-reverse-forward round-trip:** v0.8.0 reports role preservation separately from strict structural isomorphism. The reverse synthesizer emits POLICY and CONTEXT scaffolding proportional to origin GNN role counts, and `cogant roundtrip --json` includes `roundtrip_status`, `role_preservation_score`, `structurally_isomorphic`, matrix/GNN/generated-code booleans, and the underlying invariant ledger.
 
+Repository verification reports the measured artifact in `synthesis_mode`.
+Use `--require-strict` to gate on the structural verdict. When available,
+`projection_path` contains the declarations analyzed in the second pass.
+Use `--runtime-only` to compare the runnable matrix package separately.
+The [paired evaluation](docs/evaluation/ROUNDTRIP_EVAL.md) explains the
+two reconstruction inputs and the limits of the result.
+
 See [docs/architecture/README.md](docs/architecture/README.md) for per-module deep dives and [docs/theory/roundtrip.md](docs/theory/roundtrip.md) for round-trip validation details.
 
 ## Documentation
