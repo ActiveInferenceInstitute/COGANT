@@ -578,3 +578,44 @@ def test_dashboard_md_snapshot_shape(tmp_path: Path) -> None:
     assert "Total program-graph nodes" in md
     # Mermaid section title is the expected one
     assert "## Visualisations" in textwrap.dedent(md)
+
+
+@pytest.mark.parametrize("layout", [False, True, None])
+def test_manifest_selects_bundle_layout_and_legacy_prefers_organized(tmp_path: Path, layout):
+    run = tmp_path / "example"
+    flat = _write_bundle(run, nodes=1, edges=2, mappings=3, score=60)
+    flat.rename(run / "bundle.json")
+    organized = _write_bundle(run, nodes=7, edges=8, mappings=9, score=90)
+    entry = {"id": "example"}
+    if layout is not None:
+        entry["layout_output"] = layout
+    gen = BatchDashboardGenerator(tmp_path, manifest={"targets": [entry]})
+    [row] = gen.collect_target_metrics()
+    assert (row.node_count, row.score) == ((1, 60) if layout is False else (7, 90))
+
+    if layout is not None:
+        selected = organized if layout else run / "bundle.json"
+        selected.write_bytes(b"\xff")
+        [invalid] = gen.collect_target_metrics()
+        assert invalid.score is None and invalid.node_count == 0
+        selected.unlink()
+        [missing] = gen.collect_target_metrics()
+        assert missing.score is None and missing.node_count == 0
+        assert missing.failed_steps == ("bundle_missing",)
+
+
+@pytest.mark.parametrize(
+    "failure", [{"source_admitted": False}, {"failed_steps": ["translate:calculator"]}]
+)
+def test_failed_source_keeps_timing_without_stale_evidence(tmp_path: Path, failure):
+    root = _seed_output_tree(tmp_path)
+    gen = BatchDashboardGenerator(root)
+    entry = gen.load_manifest()["targets"][0]
+    entry.update(failure)
+    [row] = gen.collect_target_metrics({"targets": [entry]})
+    assert row.wall_time_s == 2.0
+    assert row.failed_steps
+    assert row.score is None
+    assert row.node_count == row.gnn_package_files == row.visual_artifact_count == 0
+    assert row.roundtrip_status == "not_present"
+    assert not any(row.presence.values())

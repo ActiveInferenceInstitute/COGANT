@@ -250,13 +250,19 @@ diagram and graph artifacts to PNG files and also writes the artifact-first
 inspection dashboard plus graphical abstract.
 
 ```bash
-cogant viz <run_dir>
-cogant viz output/my_repo_run/
+cogant viz <run_dir> [--layout-output | --no-layout-output]
+cogant viz output/my_repo_run/ --layout-output
 ```
 
 **Arguments:**
 
 - `run_dir`: Directory containing `program_graph.json`, `.mermaid`, `.dot`, `.svg`, or other assets produced by analysis (walks recursively).
+
+When the same directory contains multiple runs, use `--layout-output` to
+read the graph and inference trace under `data/`, or `--no-layout-output`
+to read those files at the run root. The batch runner passes the producing
+layout to visualization and inspection. Without either flag, the CLI uses
+automatic discovery for existing runs.
 
 Uses [`cogant.viz.png.render_all_pngs`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/py/cogant/viz/png/orchestrator.py). Safe to re-run; overwrites existing PNGs.
 

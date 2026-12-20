@@ -157,6 +157,9 @@ def test_batch_layout_wins_over_environment_and_old_files(
 ) -> None:
     root = tmp_path / "output"
     settings = config(tmp_path / "config.json", root, layout=layout)
+    options = json.loads(settings.read_text())
+    options["steps"]["inspection_artifacts"] = True
+    settings.write_text(json.dumps(options))
     target = root / "calculator"
     old, current = (target, target / "data") if layout else (target / "data", target)
     old.mkdir(parents=True)
@@ -171,3 +174,7 @@ def test_batch_layout_wins_over_environment_and_old_files(
     row = json.loads((root / "summary.json").read_text())["rows"][0]
     trace_hash = hashlib.sha256((current / "inference_trace.json").read_bytes()).hexdigest()
     assert row["inference"]["trace_sha256"] == trace_hash
+    assert (target / "site" / "inspection_dashboard.html").is_file()
+    sidecar = target / "figures" / "inference_trace.figure.json"
+    if sidecar.is_file():  # The PNG backend is optional.
+        assert json.loads(sidecar.read_text())["trace_sha256"] == trace_hash

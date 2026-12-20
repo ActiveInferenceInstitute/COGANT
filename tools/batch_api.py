@@ -48,6 +48,7 @@ def _cli() -> int:
 
     p_insp = sub.add_parser("inspection-artifacts")
     p_insp.add_argument("--run-dir", type=Path, required=True)
+    p_insp.add_argument("--layout-output", action=argparse.BooleanOptionalAction)
 
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -82,7 +83,7 @@ def _cli() -> int:
         _print_path(out)
         return 0
     if args.cmd == "inspection-artifacts":
-        written = write_inspection_artifacts(args.run_dir)
+        written = write_inspection_artifacts(args.run_dir, layout_output=args.layout_output)
         for path in written.values():
             _print_path(path)
         return 0

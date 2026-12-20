@@ -1562,6 +1562,8 @@ def run_export(
 
             png_result = render_all_pngs(
                 out,
+                # These files are still at the root until the organizer runs.
+                layout_output=False,
                 program_graph_path=out / "program_graph.json" if pg is not None else None,
                 state_space=ss,
                 process_model=pm,

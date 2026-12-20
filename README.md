@@ -99,6 +99,9 @@ uv run --directory cogant cogant infer output/calculator/gnn_package/model.gnn.m
 The [inference guide](cogant/docs/api/inference.md) describes supplied observations,
 source-bound traces, action scores, admission limits, and native trajectory figures.
 The batch runner performs this inference step for each enabled target.
+It passes the same layout to visualization and inspection. To regenerate
+the figures above, use `uv run --directory cogant cogant viz output/calculator --layout-output`.
+For a flat run, use `--no-layout-output` instead.
 
 ## Manuscript variables (madlib)
 
