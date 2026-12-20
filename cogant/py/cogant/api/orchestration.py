@@ -1604,17 +1604,19 @@ def _organize_exports(bundle: Bundle, out: Path) -> None:
     """Publish the organizer's final paths before validation and cache admission."""
     from cogant.tools.organize_example_outputs import _dest_for_file, organize_run_dir
 
-    if organize_run_dir(out, dry_run=False) is None:
+    paths = bundle.artifacts["export_paths"]
+    root = out.resolve()
+    produced = {path.name for path in map(Path, paths) if path.parent.resolve() == root}
+    if organize_run_dir(out, produced=produced) is None:
         raise RuntimeError("export layout failed")
 
     def relocated(raw: str) -> str:
         path = Path(raw)
         destination = _dest_for_file(path.name)
-        if destination and path.parent.resolve() == out.resolve():
+        if destination and path.parent.resolve() == root and path.name in produced:
             path = path.parent / destination / path.name
         return str(path)
 
-    paths = bundle.artifacts["export_paths"]
     paths[:] = [relocated(raw) for raw in paths]
     for key in ("visualization_paths", "png_paths"):
         for category, originals in bundle.artifacts.get(key, {}).items():

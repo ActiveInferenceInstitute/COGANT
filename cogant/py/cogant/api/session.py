@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
@@ -224,7 +225,15 @@ class Session:
         if layout:
             orchestration._organize_exports(b, output_path)
 
-        self.export_artifacts = {path.stem: path for path in map(Path, b.artifacts["export_paths"])}
+        # The exporter lists model files before derivatives. A plot named
+        # program_graph.png must not shadow the public program_graph JSON key.
+        artifacts: dict[str, Path] = {}
+        for path in map(Path, b.artifacts["export_paths"]):
+            key = path.stem
+            if key in artifacts and artifacts[key] != path:
+                key = os.path.relpath(path, output_path)
+            artifacts[key] = path
+        self.export_artifacts = artifacts
         logger.info(
             "Export complete: %d artifacts written to %s", len(self.export_artifacts), output_dir
         )
