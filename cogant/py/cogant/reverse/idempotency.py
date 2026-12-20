@@ -1465,7 +1465,9 @@ def verify_repo_roundtrip(
         # Preserve the old conjunction and require exact independent evidence.
         # Equivalent counts and edge-kind histograms alone allow rewiring.
         invariants.update(
-            typed_topology_preserved=typed_topology_preserved(original_graph, new_graph),
+            typed_topology_preserved=typed_topology_preserved(
+                original_graph, new_graph, require_names=projection is not None
+            ),
             roles_exact=bool(original_roles)
             and original_roles == synthesized_roles
             and original_roles == _role_multiset_from_mappings(forward.get("mappings")),

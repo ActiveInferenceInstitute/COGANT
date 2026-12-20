@@ -84,12 +84,13 @@ def _incidence_graph(graph: ProgramGraph) -> Any:
 
 
 def typed_topology_preserved(
-    original: ProgramGraph | None, regenerated: ProgramGraph | None
+    original: ProgramGraph | None, regenerated: ProgramGraph | None, *, require_names: bool = False
 ) -> bool:
     """Require a node-kind bijection preserving the full directed edge multiset.
 
-    Paths and names provide an inexpensive candidate when they survive. They
-    are allowed to change, as are source locations, IDs and evidence metadata.
+    Projection mode requires the same relative paths and qualified names for
+    the edge witness and the role check. General graph comparison permits
+    renaming. Both modes allow IDs, line numbers and evidence metadata to vary.
     A second, independent extraction must supply both nodes and their links.
     """
     if original is None or regenerated is None:
@@ -104,14 +105,17 @@ def typed_topology_preserved(
         e.kind for e in regenerated.edges.values()
     ):
         return False
-    if not original.edges:
-        return True  # For isolated vertices the node-kind counts suffice.
+    if not original.edges and not require_names:
+        return True  # Without names, isolated vertices need only the node-kind counts.
 
     left = _named_nodes(original)
     right = _named_nodes(regenerated)
     if len(left) == len(original.nodes) and left.keys() == right.keys():
         if _is_witness(original, regenerated, {node: right[key] for key, node in left.items()}):
             return True
+
+    if require_names:
+        return False
 
     # The iterative VF2++ search allows arbitrary renaming without adjusting
     # the process-wide Python recursion limit. Recheck its witness on raw edges.

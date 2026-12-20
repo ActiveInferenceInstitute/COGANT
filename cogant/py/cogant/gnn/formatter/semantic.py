@@ -178,7 +178,8 @@ class _SemanticSectionsMixin:
         lines.append(f"| External | η | {external_n} |")
         lines.append("")
 
-        # Top members per role (cap for readability).
+        # Cap by displayed label. IDs vary with checkout location, which
+        # would change both the visible members and the GNN byte delta.
         def _member_label(node_id: str) -> str:
             node = self.graph.nodes.get(node_id)
             if node is None:
@@ -189,10 +190,10 @@ class _SemanticSectionsMixin:
 
         max_members = 8
         role_sections: list[tuple[str, str, list[str]]] = [
-            ("Internal (μ)", "internal", sorted(blanket.internal_ids)),
-            ("Sensory (s)", "sensory", sorted(blanket.sensory_ids)),
-            ("Active (a)", "active", sorted(blanket.active_ids)),
-            ("External (η)", "external", sorted(blanket.external_ids)),
+            ("Internal (μ)", "internal", sorted(blanket.internal_ids, key=_member_label)),
+            ("Sensory (s)", "sensory", sorted(blanket.sensory_ids, key=_member_label)),
+            ("Active (a)", "active", sorted(blanket.active_ids, key=_member_label)),
+            ("External (η)", "external", sorted(blanket.external_ids, key=_member_label)),
         ]
         lines.append("### Role Members")
         lines.append("")
