@@ -64,7 +64,7 @@ The bundle API exposes stage summaries and convenience render/export helpers, in
 - `render_site` — static HTML site with graph and model views
 - `to_json` / `save_json`
 
-For canonical 19-section Generalized Notation Notation artifacts (`model.gnn.md` plus companion JSON), use the export outputs documented in `../cogant/docs/export/README.md`; `Bundle.gnn_markdown()` is intentionally a lightweight report surface.
+For Generalized Notation Notation artifacts with upstream headers and COGANT-specific sections (`model.gnn.md` plus companion JSON), use the export outputs documented in `../cogant/docs/export/README.md`; `Bundle.gnn_markdown()` is intentionally a lightweight report surface.
 
 ## Command-line interface
 
@@ -87,13 +87,17 @@ subcommand exercises all {{STAGE_COUNT}} runner stages. `cogant translate` and
 `statespace`, `process`, `export`, `validate`); this is documented in
 its CLI docstring (`py/cogant/cli/explain.py`). `cogant statespace`
 runs `static → graph → translate → statespace` and prints a count.
-`cogant validate` runs `ingest → static → normalize → graph → validate`
-and skips the in-between translate/statespace/process stages. A
-reviewer running a non-default subcommand and observing fewer than {{STAGE_COUNT}}
-recorded stages should consult the subcommand's docstring or
-`cli_reference.md`; the {{STAGE_COUNT}}-stage claim refers specifically to
-`cogant translate` (the default `cogant analyze` form), not to every
-subcommand.
+
+`cogant validate` operates on existing artifacts. A bundle file receives
+structural checks for its target, artifacts, stage results and errors. A GNN
+package, supplied directly or found inside a run directory, receives the
+package validator’s checks. Neither path requires a new source analysis.
+
+When a directory contains results from several runs, select the layout used
+for the current translation. The batch runner carries that choice into
+`cogant viz` and the inspection dashboard. To check a plotted trajectory,
+compare the source, matrix and trace digests in
+`figures/inference_trace.figure.json` with the run manifest.
 
 ## Review API
 

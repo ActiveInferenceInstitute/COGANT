@@ -268,7 +268,7 @@ Uses [`cogant.viz.png.render_all_pngs`](https://github.com/ActiveInferenceInstit
 
 ### validate
 
-Run validation checks on a bundle file or on a directory (run output, `gnn_package`, or hybrid). Implementation: [`py/cogant/cli/main.py`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/py/cogant/cli/main.py).
+Run validation checks on a bundle file or on a directory (run output, `gnn_package`, or hybrid). Implementation: [`py/cogant/cli/commands/export_validate.py`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/py/cogant/cli/commands/export_validate.py).
 
 ```bash
 cogant validate <bundle_or_dir>
@@ -282,7 +282,7 @@ cogant validate output/gnn_package/            # directory that *is* a package
 | Input | Behavior |
 |-------|----------|
 | **File** (e.g. `…/bundle.json`) | Lightweight JSON checks: `target`, `artifacts`, `stage_results`, empty `errors`. |
-| **Directory** whose path **is** a GNN package (`manifest.json` + `model.gnn.md` at that path) | Full [`GNNValidator`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/py/cogant/gnn/validator.py): score, errors, warnings (18-section contract). |
+| **Directory** whose path **is** a GNN package (`manifest.json` + `model.gnn.md` at that path) | Full [`GNNValidator`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/py/cogant/gnn/validator.py): score, errors, warnings. |
 | **Directory** containing `gnn_package/manifest.json` | Same GNN validator on `…/gnn_package/`. |
 | **Directory** with **`bundle.json`** but no resolvable GNN package above | Same lightweight checks on `dir/bundle.json` (run-directory fallback). |
 | **Directory** with neither `gnn_package/` nor `bundle.json` | Exit **2** with an error message. |
@@ -296,7 +296,9 @@ cogant validate output/gnn_package/            # directory that *is* a package
 - Bundle has `stage_results`
 - No entries in `errors`
 
-**GNN package path:** prints validation score, errors, and warnings from the 18-section contract.
+**GNN package checks** include upstream headers and COGANT-specific sections.
+The validator prints its score, errors and warnings. For an organized run
+without a GNN package, pass `data/bundle.json` directly to check its structure.
 
 **Troubleshooting:** Validating a **run directory** after `cogant translate` expects `gnn_package/` once the export stage built it (requires program graph, state-space model, process model, and semantic mappings dict on the bundle). If `gnn_package/` is missing, inspect `bundle.json` / stage artifacts for `export_warnings` and see [SPEC § Implementation status](../reference/README.md).
 
