@@ -497,3 +497,53 @@ def test_freshness_gate_detects_epsilon_proxy_scores_mislabeled_as_native(tmp_pa
     combined = result.stdout + result.stderr
     assert "role_preservation_score_source" in combined
     assert "mean_role_preservation_score" in combined
+
+
+def test_freshness_rejects_unrelated_generator_with_identical_tree(tmp_path: Path) -> None:
+    sandbox = _seed_sandbox(tmp_path)
+    other = _git(sandbox, "commit-tree", "HEAD^{tree}", "-m", "other root")
+    _write_metrics(sandbox, other)
+    result = _run_in(sandbox)
+    assert result.returncode == 1
+    assert "not an ancestor" in result.stderr
+
+
+@pytest.mark.parametrize("name", ["été.py", "literal -> arrow.py", "line\nbreak.py"])
+def test_freshness_detects_moved_and_unusual_source_names(tmp_path: Path, name: str) -> None:
+    sandbox = _seed_sandbox(tmp_path)
+    source = sandbox / "cogant" / "py" / "cogant" / name
+    source.write_text("value = 1\n")
+    _git(sandbox, "add", ".")
+    _git(sandbox, "commit", "-m", "add source")
+    _write_metrics(sandbox, _git(sandbox, "rev-parse", "HEAD"))
+    source.rename(sandbox / "manuscript" / "archived.txt")
+    _git(sandbox, "add", "-A")
+    _git(sandbox, "commit", "-m", "move source out of the package")
+    result = _run_in(sandbox)
+    assert result.returncode == 1
+    assert "metric-affecting source changed" in result.stderr
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -1, 101, True, "95", None])
+def test_freshness_rejects_invalid_coverage(tmp_path: Path, value: object) -> None:
+    sandbox = _seed_sandbox(tmp_path)
+    _write_metrics(sandbox, _git(sandbox, "rev-parse", "HEAD"))
+    (sandbox / "cogant/coverage.json").write_text(json.dumps({"totals": {"percent_covered": value}}))
+    result = _run_in(sandbox)
+    assert result.returncode == 1
+    assert "finite percentage" in result.stderr
+
+
+def test_strict_freshness_requires_coverage_even_on_clean_checkout(tmp_path: Path) -> None:
+    sandbox = _seed_sandbox(tmp_path)
+    _write_metrics(sandbox, _git(sandbox, "rev-parse", "HEAD"))
+    _git(sandbox, "rm", "cogant/coverage.json")
+    _git(sandbox, "add", ".")
+    _git(sandbox, "commit", "-m", "missing coverage")
+    assert _run_in(sandbox).returncode == 0
+    result = subprocess.run(
+        [sys.executable, "tools/check_metrics_fresh.py", "--fail-on-dirty"],
+        cwd=sandbox, capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 1
+    assert "requires cogant/coverage.json" in result.stderr

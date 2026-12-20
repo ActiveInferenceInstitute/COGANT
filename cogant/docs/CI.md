@@ -39,10 +39,12 @@ On pushes to `main`, after a successful `CI` workflow, or through manual dispatc
 `.github/workflows/docs.yml` runs `python ../run_gate.py --prepare docs` (one
 `uv sync`, then the strict build and link check) and deploys `site/` with
 `peaceiris/actions-gh-pages` pinned at v4.1.0 (a
-Node 24 release, so no runtime override is needed). The job uses
-`actions/checkout` pinned at v7.0.1, `actions/setup-python` pinned at v7.1.0, and
-`astral-sh/setup-uv` pinned at v10.4.2; every action reference in this
-repository's workflows is a full commit SHA.
+Node 24 release). Each Python workflow uses the Institute's
+`setup-python-uv` action at commit
+`7159e67315330aac8e414aebae0ad1e999a41448`. The workflows bind
+`UV_PYTHON` to the requested interpreter and set `UV_LOCKED=1` so that
+uv checks the committed lockfile. The deploy job disables the dependency
+cache, including for runs triggered by `workflow_run`.
 The workflow defaults to `contents: read`; only the deploy job grants
 `contents: write`, because the action publishes the generated site to the
 `gh-pages` branch. Deploys are serialized with a job-level
