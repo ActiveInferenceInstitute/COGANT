@@ -333,16 +333,82 @@ def _target_identity(row: dict, name_key: str) -> tuple[str, str]:
     return row["group"], row[name_key]
 
 
+def _validate_strict_matrices(matrix: object) -> None:
+    """Cross-check each observed slot. Empty axes can leave other slots absent."""
+    if not isinstance(matrix, dict) or not matrix:
+        raise ValueError("missing strict matrix deltas")
+    slots = matrix.get("matrices")
+    if not isinstance(slots, dict) or set(slots) != set("ABCD"):
+        raise ValueError("missing strict A/B/C/D evidence")
+    errors = []
+    for key, rank in (("A", 2), ("B", 3), ("C", 1), ("D", 1)):
+        slot = slots[key]
+        if not isinstance(slot, dict) or slot.get("length_mismatch") is not False:
+            raise ValueError(f"invalid matrix slot {key}")
+        shape = slot.get("original_shape")
+        new_shape = slot.get("synthesized_shape")
+        if (
+            not isinstance(shape, list)
+            or shape != new_shape
+            or (
+                shape
+                and (
+                    len(shape) != rank
+                    or any(type(n) is not int or n <= 0 for n in shape + new_shape)
+                )
+            )
+        ):
+            raise ValueError(f"invalid strict matrix shape for {key}")
+        size = math.prod(shape) if shape else 0
+        counts = (slot.get("original_values"), slot.get("synthesized_values"))
+        if slot.get("shape_match") is not bool(shape) or any(
+            type(n) is not int or n != size for n in counts
+        ):
+            raise ValueError(f"invalid strict matrix dimensions for {key}")
+        delta = slot.get("max_abs_delta")
+        if shape:
+            # Match MATRIX_VALUE_TOLERANCE without importing the package in this gate.
+            if type(delta) not in (int, float) or not 0 <= delta <= 1e-9:
+                raise ValueError(f"invalid strict matrix delta for {key}")
+            errors.append(delta)
+        elif delta is not None:
+            raise ValueError(f"unexpected value delta for absent matrix {key}")
+    if (
+        not errors
+        or matrix.get("length_mismatch") is not False
+        or matrix.get("finite_values") is not True
+        or any(
+            type(matrix.get(k)) is not int or matrix[k] != len(errors)
+            for k in ("compared_count", "shape_match_count")
+        )
+        or type(matrix.get("shape_score")) not in (int, float)
+        or matrix["shape_score"] != 1
+        or type(matrix.get("max_abs_delta")) not in (int, float)
+        or matrix["max_abs_delta"] != max(errors)
+    ):
+        raise ValueError("strict matrix summary contradicts observed values")
+
+
 def _validate_strict_evidence(row: dict) -> None:
     """Reject unsupported strict claims on rows carrying synthesis diagnostics."""
     required = {
-        "role_preserved", "state_space_shape_preserved", "graph_node_edge_preserved",
-        "edge_kinds_preserved", "matrix_preserved", "matrix_shape_preserved",
-        "matrix_values_preserved", "gnn_sections_preserved", "generated_code_ok",
-        "forward_rerun_success", "typed_topology_preserved", "roles_exact",
-        "states_observed", "parsed_matrices_preserved", "initial_parameters_preserved",
+        "role_preserved",
+        "state_space_shape_preserved",
+        "graph_node_edge_preserved",
+        "edge_kinds_preserved",
+        "matrix_preserved",
+        "matrix_shape_preserved",
+        "matrix_values_preserved",
+        "gnn_sections_preserved",
+        "generated_code_ok",
+        "forward_rerun_success",
+        "typed_topology_preserved",
+        "roles_exact",
+        "states_observed",
+        "parsed_matrices_preserved",
+        "initial_parameters_preserved",
     }
-    mode = row["synthesis_mode"]
+    mode = row.get("synthesis_mode")
     if mode in ("gnn-tables", "gnn-structure-v1"):
         required.add("roles_aligned")
     elif mode not in ("runtime", "minimal"):
@@ -350,11 +416,15 @@ def _validate_strict_evidence(row: dict) -> None:
 
     checks = row.get("invariants")
     failed = row.get("failed_invariants")
-    if not isinstance(checks, dict) or not isinstance(failed, list) or not all(
-        isinstance(name, str) for name in failed
+    if (
+        not isinstance(checks, dict)
+        or not isinstance(failed, list)
+        or not all(isinstance(name, str) for name in failed)
     ):
         raise ValueError("missing or malformed strict invariant evidence")
-    invalid = {key for key in required if checks.get(key) is not True} | required.intersection(failed)
+    invalid = {key for key in required if checks.get(key) is not True} | required.intersection(
+        failed
+    )
     if invalid:
         raise ValueError(f"unverified strict invariants: {', '.join(sorted(invalid))}")
     if row.get("errors") or row.get("error"):
@@ -363,19 +433,43 @@ def _validate_strict_evidence(row: dict) -> None:
         raise ValueError("strict result lacks successful synthesis and compilation")
     if row.get("role_preservation_score") != 1.0 or row.get("role_delta") != {}:
         raise ValueError("strict result contradicts exact role counts")
+    shape = row.get("shape_match")
+    if not isinstance(shape, dict) or any(
+        shape.get(axis) is not True
+        or f"orig_n_{role}" not in row
+        or row[f"orig_n_{role}"] != row.get(f"synth_n_{role}")
+        for axis, role in (("n_states", "hidden"), ("n_obs", "obs"), ("n_actions", "actions"))
+    ):
+        raise ValueError("strict result contradicts state-space or role counts")
 
     graph = row.get("graph_delta")
-    if not isinstance(graph, dict) or not isinstance(graph.get("edge_kind_delta"), dict):
+    if not isinstance(graph, dict) or not all(
+        isinstance(graph.get(k), dict) for k in ("node_kind_delta", "edge_kind_delta")
+    ):
         raise ValueError("missing strict graph deltas")
-    deltas = (graph.get("node_delta"), graph.get("edge_delta"), *graph["edge_kind_delta"].values())
+    deltas = (
+        graph.get("node_delta"),
+        graph.get("edge_delta"),
+        *graph["node_kind_delta"].values(),
+        *graph["edge_kind_delta"].values(),
+    )
     if any(type(value) is not int or value != 0 for value in deltas):
-        raise ValueError("strict result requires zero node, edge and edge-kind deltas")
-    matrix = row.get("matrix_delta")
-    if not isinstance(matrix, dict):
-        raise ValueError("missing strict matrix deltas")
-    compared = matrix.get("compared_count")
-    if type(compared) is not int or compared <= 0 or matrix.get("length_mismatch") is not False:
-        raise ValueError("strict result requires comparable matrix evidence")
+        raise ValueError("strict result requires zero graph deltas")
+    diff = row.get("gnn_diff")
+    if (
+        not isinstance(diff, dict)
+        or diff.get("section_score") != 1
+        or diff.get("missing_sections") != []
+        or diff.get("extra_sections") != []
+        or type(diff.get("common_section_count")) is not int
+        or diff["common_section_count"] <= 0
+        or any(
+            type(diff.get(k)) is not int or diff[k] != diff["common_section_count"]
+            for k in ("original_section_count", "synthesized_section_count")
+        )
+    ):
+        raise ValueError("strict result contradicts GNN section counts")
+    _validate_strict_matrices(row.get("matrix_delta"))
 
 
 def _validate_roundtrip_row(row: dict, *, strict: bool) -> None:
@@ -402,7 +496,9 @@ def _validate_roundtrip_row(row: dict, *, strict: bool) -> None:
     ):
         raise ValueError("structurally_isomorphic disagrees with roundtrip_status")
 
-    if status == "STRUCTURALLY_ISOMORPHIC" and "synthesis_mode" in row:
+    if status == "STRUCTURALLY_ISOMORPHIC" and any(
+        k in row for k in ("synthesis_mode", "runtime_only", "invariants", "graph_delta", "matrix_delta")
+    ):
         _validate_strict_evidence(row)
 
     source_roles = 0
@@ -446,7 +542,62 @@ def read_roundtrip_ledger(path: Path, *, strict: bool = True) -> list[dict]:
             rows.append(row)
     if strict and not rows:
         raise ValueError("strict metrics require a nonempty roundtrip ledger")
+    # Both metrics regeneration and release verification enter here. Keep
+    # standalone legacy ledgers readable outside the shipped example tree.
+    if path == COGANT_DIR / "evaluation/dataset/roundtrip_results.jsonl" and (
+        (COGANT_DIR / "examples").is_dir() or any("runtime_only" in row for row in rows)
+    ):
+        _check_paired_ledgers(rows, path.with_name("roundtrip_runtime_only.jsonl"))
     return rows
+
+
+def _check_paired_ledgers(rows: list[dict], companion: Path) -> None:
+    """Require two independent modes over the same shipped Python fixtures."""
+    expected = {
+        (group, repo.name)
+        for group in ("zoo", "control_positive", "real_world")
+        for repo in (COGANT_DIR / "examples" / group).iterdir()
+        if repo.is_dir()
+        and any(p.is_file() for p in repo.rglob("*.py") if "__pycache__" not in p.parts)
+    }
+    sources = {}
+    for runtime_only, records in ((False, rows), (True, read_roundtrip_ledger(companion))):
+        actual = {_target_identity(row, "repo") for row in records}
+        if not expected or actual != expected or len(records) != len(expected):
+            raise ValueError(
+                f"roundtrip cohort differs from shipped fixtures: {sorted(expected ^ actual)}"
+            )
+        for row in records:
+            key = _target_identity(row, "repo")
+            if row.get("runtime_only") is not runtime_only or row.get("fixture_group") != key[0]:
+                raise ValueError(f"wrong roundtrip mode or group for {key}")
+            if row.get("roundtrip_status") == "FAILED" and (row.get("error") or row.get("errors")):
+                continue  # A failed forward pass may not have produced graph evidence.
+            mode = row.get("synthesis_mode")
+            projected = mode in ("gnn-tables", "gnn-structure-v1")
+            checks = row.get("invariants")
+            if (
+                not isinstance(checks, dict)
+                or ("roles_aligned" in checks) != projected
+                or (projected and runtime_only)
+                or (not projected and mode not in ("runtime", "minimal"))
+            ):
+                raise ValueError(f"invalid paired synthesis_mode for {key}")
+            fields = (
+                "file_count",
+                "loc",
+                "node_count",
+                "edge_count",
+                "orig_n_hidden",
+                "orig_n_obs",
+                "orig_n_actions",
+            )
+            counts = tuple(row.get(field) for field in fields)
+            if (
+                any(type(n) is not int or n < 0 for n in counts)
+                or sources.setdefault(key, counts) != counts
+            ):
+                raise ValueError(f"paired source counts missing or inconsistent for {key}")
 
 
 def _scaffolding_fraction(row: dict) -> float | None:

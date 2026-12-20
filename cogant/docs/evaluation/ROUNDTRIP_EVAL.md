@@ -108,8 +108,10 @@ uv run python ../tools/regenerate_metrics.py
 For a single fixture, `--only calculator` prints JSONL without replacing the
 full ledger. Inspect `synthesis_mode`, `invariants`, `failed_invariants`,
 `graph_delta`, `matrix_delta` and `role_delta` in each row. Timings vary by run.
-The freshness gate verifies the aggregate and checks supporting evidence
-for strict verdicts in the new format.
+The freshness gate reconciles both shipped ledgers against the Python
+fixtures and each other. It checks the original measurement counts and
+the mode of each row. Strict rows must also substantiate their graph,
+role, GNN section and matrix claims with matching recorded deltas.
 
 ## Scope Limits
 
