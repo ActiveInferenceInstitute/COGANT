@@ -1,6 +1,6 @@
 # COGANT TODO
 
-- Status: Active (P0–P5 roadmap below).
+- Status: Active (P1–P5 roadmap below).
 - Owner: DAF.
 - Reviewed in December 2026. The earlier review log is available with
   `git show f8d78cd1:TODO.md`.
@@ -25,18 +25,6 @@ Source-of-truth rules:
   substitutes for source validation.
 - [`tasks.yaml`](tasks.yaml) mirrors the active workstreams and aliases below;
   Git history and task records retain completed work outside this file.
-
-## P0 — Stabilize the current refactor
-
-- [~] **cog-p0 / cog-p0-02 — Make developer and CI environments hermetic.**
-  - Priority: P0.
-  - Depends on: none.
-  - Deliverable: tests use repository-local imports, routine installation is
-    independent of the optional upstream GNN checkout, and the upstream smoke
-    job is separate and resource-bounded.
-  - Acceptance: a clean offline environment collects and runs the documented
-    core suite without an unrelated installed `tests` package or upstream
-    network access.
 
 ## P1 — Canonical public contracts and reliability
 
@@ -226,9 +214,8 @@ Source-of-truth rules:
 
 ## Execution order
 
-1. Verify offline core execution.
-2. Complete pipeline, cache and server contracts.
-3. Complete language and graph fixtures and capability-aware reporting.
-4. Finish robustness and held-out evidence gates without widening claims.
-5. Qualify scale and upstream integration independently.
-6. Regenerate publication artifacts and run the aggregate gate for the release candidate.
+1. Complete pipeline, cache and server contracts.
+2. Complete language and graph fixtures and capability-aware reporting.
+3. Finish robustness and held-out evidence gates without widening claims.
+4. Qualify scale and upstream integration independently.
+5. Regenerate publication artifacts and run the aggregate gate for the release candidate.

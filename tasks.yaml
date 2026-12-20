@@ -11,10 +11,10 @@ project:
 tasks:
 - id: cog-p0
   title: Restore green baseline after parser/config/server refactor
-  status: in_progress
+  status: done
   start: '2026-07-17'
   end: '2026-07-24'
-  progress: 75
+  progress: 100
   milestone: false
   deps: []
   tags:
@@ -26,7 +26,10 @@ tasks:
     cog-p0-03 passed folder, packaging and Rust checks, with public exports and
     stubs verified separately. cog-p0-04 passed metrics freshness, manuscript,
     visual QA and publication readiness for the measured package at 4c1f81e0.
-    cog-p0-02 remains open for full offline core execution.'
+    cog-p0-02 passed the full core suite on Python 3.12 with external network
+    access denied, a locked install from a warm cache, repository-local
+    imports and no upstream GNN package. The package and tests were unchanged
+    from f8d78cd1. The run recorded 10,207 passes and 57 skips.'
 - id: cog-p1-01
   title: Canonical typed configuration and migration contract
   status: done
