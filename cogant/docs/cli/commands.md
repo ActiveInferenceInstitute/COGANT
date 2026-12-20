@@ -110,6 +110,7 @@ cogant translate ./my_repo --output output/ --skip dynamic,export
 - `target`: Path to repository (default: current directory)
 
 **Options:**
+- `--preset` selects a starting profile from the [configuration guide](configuration_file.md#choosing-a-preset).
 - `--config, -c`: YAML or JSON project config file (`pipeline`, `export`, `validation`, ... sections; see `configuration_file.md`). Values sit below `COGANT_<SECTION>__<FIELD>` environment variables and CLI flags. The per-stage `pipeline.ingest` / `graph` / `translate` / `statespace` / `gnn` / `reverse` sections are reserved and only emit a `ReservedConfigWarning`.
 - `--skip`: Comma-separated list of stages to skip (e.g. `'dynamic,validate'`). Whitespace around names is trimmed.
 - `--output, -o`: Directory where `bundle.json` and derived artifacts are written. Default: `pipeline.output_dir` from `--config` / `COGANT_PIPELINE__OUTPUT_DIR`, else `output`. A relative path containing `..` is resolved to an absolute path.
@@ -128,7 +129,7 @@ cogant translate ./my_repo --output output/ --skip dynamic,export
 
 ### analyze
 
-Canonical entry point for running the COGANT pipeline on a codebase, with first-class incremental support. In its default form it is equivalent to `cogant translate`. With `--incremental <commit>` it resolves `git diff --name-only <commit> HEAD` and looks up a cached run in `~/.cache/cogant`. When nothing changed and the cached run's exported outputs exist in the current output directory, the cached bundle is returned without re-parsing (the fast path). Any source change, cache miss, or stale cached output re-analyses the full snapshot and refreshes the cache; per-file patching of cached graphs is not implemented, so a changed-files-only run never drops unchanged files.
+Canonical entry point for running the COGANT pipeline on a codebase, with first-class incremental support. In its default form it is equivalent to `cogant translate`. With `--incremental <commit>` it checks Git changes and compares a content hash against a cache entry. A full hit requires matching inputs and verified exports in the requested layout. The saved JSON bundle retains its artifacts on a hit. Requested upstream validation and pipeline runs always execute afresh. Any source change, cache miss, or stale cached output re-analyses the full snapshot and refreshes the cache; per-file patching of cached graphs is not implemented, so a changed-files-only run never drops unchanged files.
 
 ```bash
 cogant analyze <target>
