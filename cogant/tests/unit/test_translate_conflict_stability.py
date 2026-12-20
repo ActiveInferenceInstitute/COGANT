@@ -37,9 +37,9 @@ def test_inheritance_tie_uses_qualified_subject_across_relocations(
             graph.add_edge(Edge(f"edge_{identifier}", identifier, "parent", EdgeKind.INHERITS))
         engine = TranslationEngine()
         engine.register_rule(InheritanceRule())
-        winner, = engine.translate(graph)
+        (winner,) = engine.translate(graph)
         assert graph.nodes[winner.graph_fragment_node_ids[0]].qualified_name == siblings[0]
-        resolution, = winner.metadata["conflict_resolution"]
+        (resolution,) = winner.metadata["conflict_resolution"]
         assert resolution["kept"] == winner.id
         assert resolution["overlap_node_ids"] == ["parent"]
         assert resolution["winner_priority"] == resolution["loser_priority"]
