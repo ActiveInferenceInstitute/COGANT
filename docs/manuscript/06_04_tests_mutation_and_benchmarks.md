@@ -32,7 +32,7 @@ The interpreters in @tbl:python-interpreter-matrix are listed in the `classifier
 | `cogant.translate.rules.control` | 79 | 100% |
 | `cogant.translate.rules.resilience` | 164 | 93% |
 | `cogant.translate.confidence` | 98 | 100% |
-| `cogant.statespace.compiler` | 471 | 99% |
+| `cogant.statespace.compiler` | 471 | 100% |
 | `cogant.statespace.variables` | 263 | 99% |
 | `cogant.statespace.temporal` | 217 | 100% |
 | `cogant.markov.blanket` | 166 | 100% |
@@ -48,7 +48,7 @@ The interpreters in @tbl:python-interpreter-matrix are listed in the `classifier
 | `cogant.validate.integrity` | 140 | 96% |
 | `cogant.validate.schema_check` | 103 | 96% |
 | `cogant.validate.provenance_check` | 73 | 100% |
-| `cogant.viz.png.mermaid` | 505 | 88% |
+| `cogant.viz.png.mermaid` | 505 | 78% |
 | `cogant.viz.png.program_graph` | 284 | 87% |
 | `cogant.viz.png.state_space` | 452 | 92% |
 | `cogant.viz.matrix_view` | 324 | 92% |
