@@ -2,24 +2,11 @@
 
 **Current source of truth:** [`evaluation/METRICS.yaml`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/METRICS.yaml) and [`evaluation/dataset/roundtrip_results.jsonl`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/dataset/roundtrip_results.jsonl).
 
-This page describes the current reverse-synthesis status, not a dated change log.
-
 ## Current Result
 
-| Metric | Value |
-| --- | ---: |
-| Targets | 24 |
-| ROLE_PRESERVED | 24 |
-| DRIFT | 0 |
-| FAILED | 0 |
-| Strict structural isomorphism | 0 |
-| Mean role-preservation score | 0.9819 |
-| Median role-preservation score | 1.0000 |
-
-The current native ledger meets the role-preservation threshold for all measured
-fixtures. Six rows score below 1.0, so this does not imply identical role counts.
-No current row clears the stricter structural-isomorphism contract. Release-facing
-language should report threshold acceptance and the remaining structural deltas.
+The [native target table](ROUNDTRIP_EVAL.md) shows that each measured
+fixture reaches the role-preservation threshold. Some role counts still
+differ, and no row satisfies all the strict structural checks.
 
 ## Current Reverse-Synthesis Mechanism
 
@@ -71,6 +58,6 @@ uv run pytest tests/unit/test_metrics_api.py -q --no-cov
 - Promote the existing held-out pilot into a frozen metrics/claim pipeline with no rule tuning after selection.
 - Add JS/TS targets to the native roundtrip ledger, or keep cross-language
   evidence separate from Python-front-end release claims.
-- Add one more small permissively licensed held-out fixture to stress the now-saturated in-sample ledger.
+- Add one more small permissively licensed held-out fixture to test the limits of the in-sample result.
 - Establish strict structural fidelity on the current fixtures without weakening
   the invariant definition.

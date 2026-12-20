@@ -15,30 +15,30 @@ The primary release metric is `role_preservation_score`, classified by
 
 ## Current Classification
 
+`cogant.reverse.idempotency` checks the following conditions in order.
+The first match determines the public status.
+
 | Status | Rule |
 | --- | --- |
-| `ROLE_PRESERVED` | `role_preservation_score >= 0.5` |
-| `DRIFT` | `role_preservation_score < 0.5` or role introduction/loss dominates |
-| `FAILED` | roundtrip execution fails |
+| `FAILED` | The roundtrip reports errors. |
+| `STRUCTURALLY_ISOMORPHIC` | The role threshold and every strict structural check pass. |
+| `ROLE_PRESERVED` | The symmetric score meets the configured threshold, which defaults to 0.5. |
+| `DRIFT` | The score falls below the threshold. |
 
-Strict structural isomorphism is tracked separately. It requires zero graph
-deltas, preserved edge-kind counts, preserved matrix shapes and values,
-preserved GNN sections, and generated-code success.
+The score averages the smaller count divided by the larger count for each
+role in the union of the two multisets. A role that appears on only one
+side contributes zero. The scorer flags an empty union as vacuous. The
+freshness gate rejects control-positive rows with no original role evidence.
+
+Strict structural checks cover state-space shapes, graph node and edge
+counts, edge-kind counts, matrix preservation, GNN sections, generated code
+and a successful second forward pass.
 
 ## Current Result
 
-| Metric | Value |
-| --- | ---: |
-| Targets | 24 |
-| ROLE_PRESERVED | 24 |
-| DRIFT | 0 |
-| FAILED | 0 |
-| Strict structural isomorphism | 0 |
-| Mean role-preservation score | 0.9819 |
-
-No current ledger row meets the strict structural-isomorphism contract.
-Role-preservation scores below 1.0 reflect differences in role counts even when
-the public threshold is met.
+The [native target table](ROUNDTRIP_EVAL.md) reports scores, statuses and
+role counts for the Python fixtures. A passing score can coexist with
+different role counts or a failed structural check.
 
 ## Validation Procedure
 

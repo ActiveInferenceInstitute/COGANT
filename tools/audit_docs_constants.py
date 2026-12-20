@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from collections.abc import Callable
@@ -60,6 +61,8 @@ def _roundtrip_current_count_doc(path: Path) -> bool:
         "PROMOTION.md",
         "cogant/README.md",
         "cogant/AGENTS.md",
+        "cogant/docs/evaluation/README.md",
+        "cogant/docs/evaluation/CROSS_LANG_ROUNDTRIP.md",
         "cogant/docs/evaluation/BENCHMARK_VS_PRIOR.md",
         "cogant/docs/evaluation/FINAL_REPORT.md",
         "cogant/docs/evaluation/R&D_LOG.md",
@@ -76,8 +79,7 @@ def _roundtrip_current_count_doc(path: Path) -> bool:
     }
     return (
         rel in current_count_docs
-        or rel.startswith("docs/manuscript/")
-        or rel.startswith("output/manuscript/")
+        or rel.startswith(("docs/manuscript/", "output/manuscript/"))
     )
 
 
@@ -166,7 +168,9 @@ ROUNDTRIP_ROLE_THRESHOLD_08_QUALIFIER_WINDOW = 240
 
 ROUNDTRIP_STATUS_COUNT_RE = re.compile(
     r"\b(?P<fraction_count>\d+)\s*/\s*(?P<fraction_total>\d+)\s*"
-    r"(?P<fraction_status>ROLE_PRESERVED|DRIFT|FAILED)\b"
+    r"(?P<fraction_status>role[-_ ]preserved|DRIFT|FAILED)\b"
+    r"|\bnative\s+(?P<native_total>\d+)[- ]targets?\b"
+    r"|\b(?P<strict_count>\d+)\s+strict\s+(?:rows?|matches?|fixed points?)\b"
     r"|\b(?P<of_count>\d+)\s+of\s+(?P<of_total>\d+)\s+(?:native\s+)?"
     r"(?:roundtrip\s+)?(?:fixtures?|targets?|rows?)?\s*"
     r"(?P<of_status>role[- ]preserved|drift|failed)\b"
@@ -327,6 +331,10 @@ def _normalize_roundtrip_status(raw: str) -> str:
 
 
 def _roundtrip_status_count_match(match: re.Match[str]) -> tuple[str, int, int | None]:
+    if match.group("native_total"):
+        return "TOTAL", int(match.group("native_total")), None
+    if match.group("strict_count"):
+        return "STRICT_ISOMORPHISM", int(match.group("strict_count")), None
     if match.group("fraction_status"):
         return (
             _normalize_roundtrip_status(match.group("fraction_status")),
@@ -393,6 +401,59 @@ def audit_roundtrip_current_counts(file_paths: set[Path], findings: list[str]) -
             findings.append(
                 f"{rel}:{line_no}: out-of-sync-roundtrip-current-count: {snippet!r}. "
                 f"METRICS.yaml currently has {expected_count} {status}{suffix}"
+            )
+
+
+def audit_native_table(report: Path, ledger: Path, findings: list[str]) -> None:
+    """Compare the visible target rows as well as the aggregate counts."""
+
+    def counts(row: dict, prefix: str) -> str:
+        return " / ".join(
+            str(row[f"{prefix}_n_{role}"]) for role in ("hidden", "obs", "actions")
+        )
+
+    try:
+        text = report.read_text(encoding="utf-8")
+        rows = [
+            json.loads(line)
+            for line in ledger.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        expected = [
+            [
+                str(row["rank"]),
+                row["group"],
+                f"`{row['repo']}`",
+                f"{row['role_preservation_score']:.4f}",
+                row["roundtrip_status"],
+                counts(row, "orig"),
+                counts(row, "synth"),
+            ]
+            for row in rows
+        ]
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        findings.append(f"{report.name}: cannot check native roundtrip evidence: {exc}")
+        return
+    summary, _, section = text.partition("## Current Native Target Table")
+    totals = re.findall(r"^\|\s*Targets\s*\|\s*(\d+)\s*\|", summary, re.MULTILINE)
+    if totals != [str(len(expected))]:
+        findings.append(
+            f"{report.name}: the summary must report {len(expected)} native targets"
+        )
+    table = section.partition("\n## ")[0]
+    actual = [
+        [cell.strip() for cell in line.strip().strip("|").split("|")]
+        for line in table.splitlines()
+        if re.match(r"^\s*\|\s*\d+\s*\|", line)
+    ]
+    if not expected or len(actual) != len(expected):
+        findings.append(
+            f"{report.name}: expected {len(expected)} native target rows, found {len(actual)}"
+        )
+    for rank, (observed, recorded) in enumerate(zip(actual, expected, strict=False), 1):
+        if observed != recorded:
+            findings.append(
+                f"{report.name}: native row {rank} differs from {ledger.name} for {recorded[2]}"
             )
 
 
@@ -690,6 +751,9 @@ def main(argv: list[str] | None = None) -> int:
     audit_roundtrip_threshold_claims(file_paths, findings)
     audit_roundtrip_current_counts(file_paths, findings)
     audit_roundtrip_mean_score(file_paths, findings)
+    report = ROOT / "cogant/docs/evaluation/ROUNDTRIP_EVAL.md"
+    if not args.paths or report in file_paths:
+        audit_native_table(report, ROOT / "cogant/evaluation/dataset/roundtrip_results.jsonl", findings)
     audit_ir_expansion(findings)
 
     if findings:

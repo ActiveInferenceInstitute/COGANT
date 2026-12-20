@@ -4,20 +4,11 @@ This page records the current evaluation posture for release-facing readers.
 
 ## Current Metrics
 
-| Metric | Value |
-| --- | ---: |
-| Version | 0.8.0 |
-| Tests | `testing.test_count_*` in [METRICS.yaml](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/METRICS.yaml) |
-| Coverage | `testing.coverage_percent` in METRICS.yaml |
-| mypy strict errors | 0 |
-| ruff violations | 0 |
-| Runner stages | 10 |
-| Translation rules | 22 |
-| Roundtrip targets | 24 |
-| ROLE_PRESERVED | 24 |
-| DRIFT | 0 |
-| FAILED | 0 |
-| Strict structural isomorphism | 0 |
+[`METRICS.yaml`](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/METRICS.yaml)
+records the package version, source revision, tests, coverage, lint,
+typing and pipeline configuration for the measured run. See the
+[roundtrip report](ROUNDTRIP_EVAL.md) for native fixture scores and
+strict structural results.
 
 ## Current Gate Status
 
@@ -29,8 +20,8 @@ This page records the current evaluation posture for release-facing readers.
 | Strict structural roundtrip | No current ledger row meets the strict contract |
 | Dynamic enrichment | Implemented, operator workflow needs documentation |
 | Rust backend | Partial acceleration path, not full parity |
-| Documentation link integrity | Verified by `docs/verify_doc_links.py` |
-| Manuscript number/citation/crossref checks | Verified by project tools |
+| Documentation link integrity | Check with `docs/verify_doc_links.py` for the candidate |
+| Manuscript number/citation/crossref checks | Check the candidate release report |
 
 ## Active Work Needed
 
