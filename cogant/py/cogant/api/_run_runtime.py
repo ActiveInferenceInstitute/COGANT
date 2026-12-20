@@ -13,19 +13,44 @@ type Record = dict[str, Any]
 type Result = Literal["pass", "fail", "missing"]
 
 
+def cache_evidence(meta: Record, config: Record) -> Result:
+    """A miss reparses the full inventory. Deleted files can outnumber survivors."""
+    since = config.get("incremental_since")
+    if not since:
+        return "fail" if "incremental_stats" in meta else "pass"
+    stats = obj(meta.get("incremental_stats"))
+    if not {"enabled", "since", "cache_hit", "files_total", "files_reparsed"} <= stats.keys():
+        return "missing"
+    if (
+        stats["enabled"] is not True
+        or stats["since"] != since
+        or type(stats["cache_hit"]) is not bool
+    ):
+        return "fail"
+    for key in ("files_total", "files_reparsed", "files_changed"):
+        if key in stats and (type(stats[key]) is not int or stats[key] < 0):
+            return "fail"
+    if stats["cache_hit"]:
+        if "files_changed" not in stats:
+            return "missing"
+        if (
+            stats["files_changed"]
+            or stats["files_reparsed"]
+            or stats.get("reason")
+            or config.get("upstream_gnn_pipeline")
+            or config.get("upstream_gnn_validation")
+        ):
+            return "fail"
+    elif stats["files_reparsed"] != stats["files_total"]:
+        return "fail"
+    return "pass"
+
+
 def full_cache_hit(meta: Record, config: Record) -> bool:
     """A full hit restores saved stages but never runs graph extraction again."""
-    stats = obj(meta.get("incremental_stats"))
     return (
-        isinstance(config.get("incremental_since"), str)
-        and bool(config["incremental_since"])
-        and stats.get("since") == config["incremental_since"]
-        and stats.get("enabled") is True
-        and stats.get("cache_hit") is True
-        and type(stats.get("files_reparsed")) is int
-        and stats["files_reparsed"] == 0
-        and type(stats.get("files_changed")) is int
-        and stats["files_changed"] == 0
+        obj(meta.get("incremental_stats")).get("cache_hit") is True
+        and cache_evidence(meta, config) == "pass"
     )
 
 
