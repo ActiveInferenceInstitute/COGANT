@@ -118,7 +118,7 @@ class PipelineRunner:
         # when the caller opted in and a cached bundle is available. On a
         # full cache hit we return the cached bundle unmodified. When
         # sources changed, every stage re-runs over the full snapshot (the
-        # cache holds JSON stage results only, with no per-file merge), and
+        # cache holds JSON snapshots, with no per-file merge), and
         # the change records are kept under ``bundle.metadata['_incremental']``
         # for reporting.
         if config.incremental_since:
@@ -205,7 +205,12 @@ class PipelineRunner:
         # run that touched real stages. This is the "save" half of the
         # incremental round trip: the very next run against the same
         # target will see this bundle via ``_incremental_preflight``.
-        if config.incremental_since is not None and not config.dry_run:
+        if (
+            config.incremental_since
+            and not config.dry_run
+            and not config.upstream_gnn_pipeline
+            and not config.upstream_gnn_validation
+        ):
             try:
                 self._incremental_cache_save(target, bundle, config)
             except Exception as e:  # pragma: no cover - defensive
@@ -508,6 +513,12 @@ class PipelineRunner:
             return "miss"
         stats["files_changed"] = len(changes)
 
+        # Installed source and the external worker receipts must be qualified
+        # on each requested upstream run, even when local inputs are unchanged.
+        if config.upstream_gnn_pipeline or config.upstream_gnn_validation:
+            stats["reason"] = "requested upstream checks require fresh execution"
+            return "miss"
+
         evidence = bundle.metadata["dynamic_evidence"]
         if any(record["state"] == "unavailable" for record in evidence.values()):
             stats["reason"] = "dynamic evidence is unavailable"
@@ -540,12 +551,8 @@ class PipelineRunner:
             return "miss"
 
         if not changes and entry.key.content_hash == key.content_hash:
-            # Full hit: the user asked "what changed since <ref>?" and
-            # the answer is "nothing". Restore the cached stage_results
-            # onto the bundle and return it as-is. Artifacts are *not*
-            # restored (they contain live Python objects that would not
-            # round-trip through JSON), but stage_results carry every
-            # piece of information the CLI actually displays to the user.
+            # A full hit can reproduce a saved bundle without deserializing
+            # arbitrary Python types into the live artifact API.
             cached = entry.stage_results
             stale_reason = self._cached_bundle_stale_reason(cached, config)
             if stale_reason is not None:
@@ -554,6 +561,8 @@ class PipelineRunner:
                 # and it did not record stage exceptions.
                 stats["reason"] = stale_reason
                 return "miss"
+            bundle._cached_artifacts = cached["artifacts"]
+            bundle._cached_records = cached["artifact_digests"]
             bundle.stage_results.update(cached["stage_results"])
             if "ingest" in bundle.stage_results:
                 # A prior run may have reported a delta against a different ref.
@@ -594,7 +603,7 @@ class PipelineRunner:
     def _cached_bundle_stale_reason(cached: dict[str, Any], config: PipelineConfig) -> str | None:
         """Return why a no-change cached bundle cannot be returned as-is.
 
-        ``output_dir`` (and the upstream pipeline directory) are excluded
+        ``output_dir`` is excluded
         from the cache key, and a full hit runs no stage, so the cached
         bundle is only valid when its export already wrote every artifact
         into this run's output directory. A cached run that recorded stage
@@ -604,6 +613,15 @@ class PipelineRunner:
         """
         if cached.get("errors") != []:
             return "cached bundle recorded stage errors; recomputing"
+        artifacts = cached.get("artifacts")
+        digests = cached.get("artifact_digests")
+        if (
+            not isinstance(artifacts, dict)
+            or not isinstance(digests, list)
+            or any(not isinstance(r, dict) or not isinstance(r.get("key"), str) for r in digests)
+            or {r["key"] for r in digests} != set(artifacts)
+        ):
+            return "cached bundle lacks serialized artifact evidence; recomputing"
         outcomes = cached.get("stage_outcomes")
         stage_results = cached.get("stage_results")
         runs = set(config.stages) - set(config.skip_stages)
@@ -635,14 +653,6 @@ class PipelineRunner:
             current = PipelineRunner._export_snapshot(stage_results, config)
             if current is None or current != cached.get("export_snapshot"):
                 return "cached export artifacts changed or are missing; recomputing"
-        if "validate" in runs and "export" in runs and config.upstream_gnn_pipeline:
-            upstream_dir = (
-                Path(config.upstream_gnn_output_dir)
-                if config.upstream_gnn_output_dir
-                else Path(config.output_dir) / "upstream_pipeline"
-            )
-            if not upstream_dir.expanduser().is_dir():
-                return f"upstream pipeline outputs are missing from {upstream_dir}; recomputing"
         return None
 
     @staticmethod
@@ -673,10 +683,8 @@ class PipelineRunner:
         entry for the same key survives and a transient failure is retried
         on the next run instead of being replayed from the cache.
 
-        Only JSON-serialisable content is stored (``stage_results`` +
-        ``errors``). Live artifacts such as the ``ProgramGraph`` live
-        on ``bundle.artifacts`` and are rebuilt from ``stage_results``
-        on the next run via the normal pipeline re-execution.
+        Preserve the serialized artifacts and their manifest records for
+        CLI consumers. Only normal pipeline execution builds live objects.
 
         ``stage_results`` can contain datetimes and other rich types
         that plain ``json.dump`` rejects. We round-trip through the
@@ -719,6 +727,8 @@ class PipelineRunner:
             key,
             {
                 "stage_results": safe_results,
+                "artifacts": _json.loads(_json.dumps(bundle.artifacts, default=_json_default)),
+                "artifact_digests": bundle.metadata["artifact_manifest"]["artifact_digests"],
                 "errors": safe_errors,
                 "export_snapshot": bundle.metadata["artifact_manifest"]["export_digests"],
                 "stage_outcomes": {

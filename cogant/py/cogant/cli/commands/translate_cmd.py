@@ -297,15 +297,17 @@ def translate(
             console.print(f"[dim]  {inc_stats['reason']}[/dim]")
 
     out = Path(config.output_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    bundle_path = out / "bundle.json"
+    # Export owns layout. A second directory-wide move could replace a
+    # verified cache hit with an unrelated file left in the run root.
+    bundle_dir = out / "data" if config.layout_output else out
+    bundle_dir.mkdir(parents=True, exist_ok=True)
+    bundle_path = bundle_dir / "bundle.json"
     bundle.save_json(str(bundle_path))
 
     if config.layout_output:
-        from cogant.tools.organize_example_outputs import organize_run_dir
+        from cogant.tools.organize_example_outputs import refresh_run_summary
 
-        organize_run_dir(out, dry_run=False)
-        bundle_path = out / "data" / "bundle.json"
+        refresh_run_summary(out)
 
     if _pipeline_run_failed(bundle):
         console.print("\n[red bold]✗ Translation failed[/red bold] — see the errors above")

@@ -1560,10 +1560,24 @@ def run_export(
         try:
             from cogant.viz.png import render_all_pngs
 
-            png_result = render_all_pngs(out, state_space=ss, process_model=pm)
+            png_result = render_all_pngs(
+                out,
+                program_graph_path=out / "program_graph.json" if pg is not None else None,
+                state_space=ss,
+                process_model=pm,
+            )
             visualization_paths = {
                 cat: [str(p) for p in paths] for cat, paths in png_result.items()
             }
+            # Only reported outputs belong to this run. The GNN tree is
+            # already covered recursively by its own directory digest.
+            for outputs in visualization_paths.values():
+                for path in outputs:
+                    if path not in written and not (
+                        str(out / "gnn_package") in written
+                        and Path(path).is_relative_to(out / "gnn_package")
+                    ):
+                        written.append(path)
             bundle.artifacts["visualization_paths"] = visualization_paths
             bundle.artifacts["png_paths"] = {
                 cat: [path for path in paths if Path(path).suffix.lower() == ".png"]

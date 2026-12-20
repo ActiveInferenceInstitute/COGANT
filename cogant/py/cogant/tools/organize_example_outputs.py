@@ -178,6 +178,13 @@ def _populate_reports(run_dir: Path) -> None:
         except OSError as exc:
             logger.warning("could not copy %s -> reports/: %s", gnn_md, exc)
 
+    refresh_run_summary(run_dir)
+
+
+def refresh_run_summary(run_dir: Path) -> None:
+    """Update the late-written bundle summary without moving existing files."""
+    reports = run_dir / "reports"
+    reports.mkdir(exist_ok=True)
     summary_path = reports / "run_summary.md"
     try:
         summary_path.write_text(_render_run_summary(run_dir), encoding="utf-8")
