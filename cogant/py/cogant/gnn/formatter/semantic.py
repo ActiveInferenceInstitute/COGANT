@@ -188,12 +188,16 @@ class _SemanticSectionsMixin:
             kind = getattr(getattr(node, "kind", None), "value", "")
             return f"`{name}`" + (f" ({kind})" if kind else "")
 
+        def _member_order(node_id: str) -> tuple[bool, str]:
+            # Expose unresolved references before truncating the preview.
+            return node_id in self.graph.nodes, _member_label(node_id)
+
         max_members = 8
         role_sections: list[tuple[str, str, list[str]]] = [
-            ("Internal (μ)", "internal", sorted(blanket.internal_ids, key=_member_label)),
-            ("Sensory (s)", "sensory", sorted(blanket.sensory_ids, key=_member_label)),
-            ("Active (a)", "active", sorted(blanket.active_ids, key=_member_label)),
-            ("External (η)", "external", sorted(blanket.external_ids, key=_member_label)),
+            ("Internal (μ)", "internal", sorted(blanket.internal_ids, key=_member_order)),
+            ("Sensory (s)", "sensory", sorted(blanket.sensory_ids, key=_member_order)),
+            ("Active (a)", "active", sorted(blanket.active_ids, key=_member_order)),
+            ("External (η)", "external", sorted(blanket.external_ids, key=_member_order)),
         ]
         lines.append("### Role Members")
         lines.append("")
