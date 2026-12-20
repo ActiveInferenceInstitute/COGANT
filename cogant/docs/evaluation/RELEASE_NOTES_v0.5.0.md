@@ -10,19 +10,10 @@ in:
 
 ## Current Release Metrics
 
-| Metric | Value |
-| --- | ---: |
-| Version | 0.6.0 |
-| Tests | 9,687 passing / 0 failing / 4 skipped |
-| Coverage | 95.55% |
-| mypy strict errors | 0 |
-| ruff violations | 0 |
-| Translation rules | 22 |
-| Roundtrip targets | 24 |
-| ROLE_PRESERVED | 24 |
-| DRIFT | 0 |
-| FAILED | 0 |
-| Strict structural isomorphism | 0 |
+Use `package.version`, `testing` and `pipeline` in the linked `METRICS.yaml`
+for the revision identified by `generator_git_sha`. See the
+[roundtrip report](ROUNDTRIP_EVAL.md) for the native score and status
+distribution. The filename is retained for existing links.
 
 ## Current Release Claim
 
@@ -36,7 +27,7 @@ probabilities, or held-out generalization.
 ```bash
 uv run --directory cogant pytest tests/ -q
 uv run --directory cogant ruff check py/cogant tests
-uv run --directory cogant mypy py/cogant
+python run_gate.py types
 uv run python tools/check_metrics_fresh.py
 uv run python tools/audit_docs_constants.py
 uv run --directory cogant python docs/verify_doc_links.py
