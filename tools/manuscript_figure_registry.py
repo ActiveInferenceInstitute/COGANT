@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,24 @@ class ManuscriptFigure:
     min_height_px: int = 500
     require_manuscript_reference: bool = True
     evidence_requirements: tuple[str, ...] = ()
+    review_when_saved: bool = False
+
+    def source_for(self, root: Path) -> str:
+        """Resolve the registered input layout without consulting a copy manifest.
+
+        Standalone figure producers have no bundle and write into the run.
+        Once a bundle exists, the original PNG is never a substitute for a
+        missing review render.
+        """
+        if not self.review_when_saved:
+            return self.source
+        outputs = Path("cogant/output")
+        target, *relative = Path(self.source).relative_to(outputs).parts
+        run = outputs / target
+        if any((root / run / name).is_file() for name in ("bundle.json", "data/bundle.json")):
+            return (run / "review" / Path(*relative)).as_posix()
+        return self.source
+
 
 
 MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
@@ -53,7 +72,8 @@ MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
     ),
     ManuscriptFigure(
         key="forward_program_graph",
-        source="cogant/output/calculator/review/data/program_graph.png",
+        source="cogant/output/calculator/data/program_graph.png",
+        review_when_saved=True,
         destination="cogant_forward_program_graph.png",
         role="forward-code-to-graph",
         caption=(
@@ -97,7 +117,8 @@ MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
     ),
     ManuscriptFigure(
         key="forward_abcd_matrices",
-        source="cogant/output/flask_app/review/connections_matrix.png",
+        source="cogant/output/flask_app/connections_matrix.png",
+        review_when_saved=True,
         destination="cogant_forward_abcd_matrices.png",
         role="forward-state-space-to-matrices",
         caption=(
@@ -161,7 +182,8 @@ MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
     ),
     ManuscriptFigure(
         key="gnn_markdown_render",
-        source="cogant/output/calculator/review/figures/model_gnn_mosaic.png",
+        source="cogant/output/calculator/figures/model_gnn_mosaic.png",
+        review_when_saved=True,
         destination="cogant_gnn_markdown_render.png",
         role="forward-gnn-markdown-render",
         caption=(
@@ -254,7 +276,8 @@ MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
     ),
     ManuscriptFigure(
         key="roundtrip_visual_diff",
-        source="cogant/output/calculator/review/figures/roundtrip_diff.png",
+        source="cogant/output/calculator/figures/roundtrip_diff.png",
+        review_when_saved=True,
         destination="cogant_roundtrip_visual_diff.png",
         role="roundtrip-graph-gnn-matrix-diff",
         caption=(
@@ -276,7 +299,8 @@ MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
     ),
     ManuscriptFigure(
         key="rule_evidence_trace",
-        source="cogant/output/calculator/review/figures/rule_trace.png",
+        source="cogant/output/calculator/figures/rule_trace.png",
+        review_when_saved=True,
         destination="cogant_rule_evidence_trace.png",
         role="rule-evidence-human-review-trace",
         caption=(
@@ -301,7 +325,8 @@ MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
     ),
     ManuscriptFigure(
         key="confidence_calibration",
-        source="cogant/output/calculator/review/figures/confidence_calibration.png",
+        source="cogant/output/calculator/figures/confidence_calibration.png",
+        review_when_saved=True,
         destination="cogant_confidence_calibration.png",
         role="evidence-coverage-review-readiness",
         caption=(
@@ -332,7 +357,8 @@ MANUSCRIPT_FIGURES: tuple[ManuscriptFigure, ...] = (
     ),
     ManuscriptFigure(
         key="inference_trace",
-        source="cogant/output/calculator/review/figures/inference_trace.png",
+        source="cogant/output/calculator/figures/inference_trace.png",
+        review_when_saved=True,
         destination="cogant_inference_trace.png",
         role="runtime-belief-policy-free-energy-trace",
         caption=(

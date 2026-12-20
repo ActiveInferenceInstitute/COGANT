@@ -381,9 +381,10 @@ def _figure_manifest_check(figure_manifest: dict[str, Any], root: Path) -> dict[
         ):
             issues.append(f"{spec.key}: missing or inconsistent publication PNG, dimensions or sha256")
         artifact_digest = _sha256_file(root / spec.source_artifact)
+        source = spec.source_for(root)
         if (
-            row.get("source") != spec.source
-            or _sha256_file(root / spec.source) != digest
+            row.get("source") != source
+            or _sha256_file(root / source) != digest
             or row.get("source_artifact") != spec.source_artifact
             or row.get("source_artifact_exists") is not True
             or not artifact_digest

@@ -64,7 +64,7 @@ def copy_manuscript_figures(
     renderer_version = _package_version(root)
 
     for figure in figures:
-        src = root / figure.source
+        src = root / figure.source_for(root)
         dest = output_dir / figure.destination
         record = asdict(figure)
         record["source"] = str(src.relative_to(root))
