@@ -12,9 +12,16 @@ From the outer project root, after preparing the package and generating the
 uv run --project cogant python tools/release_gate.py
 ```
 
-Read `output/reports/release_gate.json` for the first failed check. A dry run
-or a run with `--skip-tests` cannot establish a passing release. Use the
-separate `gnn` arm for installed upstream conformance.
+Commit the reviewed changes and full render receipt before starting this
+command. The gate records Git commit, tree and cleanliness at both ends.
+Source changes, untracked files or an unavailable Git identity prevent a
+pass. Ignored outputs remain local. A dry run or `--skip-tests` also cannot
+qualify a release.
+
+Read `output/reports/release_gate.json` for the first failed check and
+`source.clean_and_unchanged`. An interrupted run leaves a `running` report.
+The aggregate gate checks public exports against stubs. Use the separate
+`gnn` arm for installed upstream conformance.
 
 ## Entry point
 
@@ -46,7 +53,7 @@ CI invokes it from `cogant/` as `python ../run_gate.py ...`.
 | `lint` | `ruff check --no-fix` and `ruff format --check` over `py/cogant/` and `tests/` | `dev` |
 | `types` | strict mypy over the installed package (viz interfaces installed) | `dev`, `viz` |
 | `content` | repository fact gates: docs constants, folder docs, stage list, test names, manuscript module/math/link/robustness/coverage/figure checks, synthetic-surface classification | `dev` |
-| `docs` | `mkdocs build --strict` plus `docs/verify_doc_links.py` | `dev` |
+| `docs` | [Notebook exports](../../tools/check_notebook_exports.py), `mkdocs build --strict` and `docs/verify_doc_links.py` | `dev` |
 | `test-fast` | default test arm: `--no-cov`, `--ignore=tests/property/`, `-m "not slow"` | `all` |
 | `test-property` | Hypothesis law tests (also collected by `test-full`) | `all` |
 | `test-full` | full suite with the coverage gate (`--cov=cogant --cov-fail-under=89`) | `all` |
@@ -127,9 +134,11 @@ All workflows that set up Python use the Institute composite action
   inputs listed in [the GNN setup guide](../../.github/GNN.md) before
   running that arm.
 - A successful `manuscript` render writes
-  [`manuscript-render.json`](../manuscript-render.json). This receipt covers
-  observed render inputs and output bytes. It does not certify Git history or
-  release status. Keep the PDF under ignored `output/`.
+  [`manuscript-render.json`](../manuscript-render.json). Run
+  `python tools/check_render_receipt.py` to verify declared sources after
+  cloning. Supply `--pdf PATH` for a retained PDF. The aggregate gate requires
+  the matching local PDF, hydrated chapters and figures. Follow the
+  [render instructions](../manuscript/README.md#check-a-render) before rerunning it.
 - `wheel`: network access for `uv build` dependencies and the isolated install.
 
 ## Measured wall time on the estate workstation

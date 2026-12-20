@@ -12,7 +12,7 @@ conventions without importing the template package:
   ``cogant/evaluation/METRICS.yaml``; this script refuses to render a document
   with surviving placeholders.
 * Figure registry: ``tools/manuscript_figure_registry.py`` entries are checked
-  against the generated files by ``tools/manuscript_figures.py --strict``.
+  during variable generation with ``--strict-figures``.
 * One render command: Pandoc and pandoc-crossref prepare the document.
   Latexmk coordinates XeLaTeX and BibTeX over ``output/manuscript/`` with
   ``output/figures/`` on the resource path.
@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import hashlib
 import json
 import os
 import re
@@ -44,6 +43,9 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import check_render_receipt as receipt_check
+
 MANUSCRIPT_DIR = ROOT / "docs" / "manuscript"
 OUTPUT_DIR = ROOT / "output"
 INJECTED_DIR = OUTPUT_DIR / "manuscript"
@@ -56,18 +58,6 @@ PREAMBLE_TEX_NAME = "_render_preamble.tex"
 DEFAULT_PDF = INJECTED_DIR / "COGANT.pdf"
 RECEIPT = ROOT / "docs" / "manuscript-render.json"
 
-# Mirrors infrastructure/rendering/manuscript_discovery.py EXCLUDE_NAMES.
-EXCLUDE_NAMES = {
-    "preamble.md",
-    "AGENTS.md",
-    "README.md",
-    "SYNTAX.md",
-    "MANUSCRIPT_STATUS.md",
-    "config.yaml",
-    "config.yaml.example",
-    "references.bib",
-    COMBINED_NAME,
-}
 LATEX_BLOCK = re.compile(r"```latex\n(.*?)```", re.DOTALL)
 PLACEHOLDER = re.compile(r"\{\{[^{}\n]{1,120}\}\}")
 
@@ -104,10 +94,13 @@ def _run(argv: list[str], *, cwd: Path) -> int:
     return completed.returncode
 
 
-def generate_injected_manuscript() -> int:
+def generate_injected_manuscript(*, strict_figures: bool) -> int:
     if not GENERATOR.is_file():
         return _fail(f"missing variable generator: {GENERATOR}")
-    return _run([sys.executable, str(GENERATOR)], cwd=ROOT)
+    command = [sys.executable, str(GENERATOR)]
+    if strict_figures:
+        command.append("--strict-figures")
+    return _run(command, cwd=ROOT)
 
 
 def validate_figure_registry() -> int:
@@ -118,13 +111,7 @@ def validate_figure_registry() -> int:
 
 def discover(source_dir: Path) -> list[Path]:
     """Order manuscript files exactly like the parent template renderer."""
-    files = [
-        path
-        for path in source_dir.iterdir()
-        if path.is_file()
-        and path.suffix.lower() == ".md"
-        and path.name not in EXCLUDE_NAMES
-    ]
+    files = [path for path in source_dir.iterdir() if receipt_check.is_section(path)]
     main: list[Path] = []
     supplemental: list[Path] = []
     glossary: list[Path] = []
@@ -279,40 +266,41 @@ def tool_error(names: list[str]) -> int:
 
 def input_manifest(paths: list[Path]) -> list[dict]:
     """Observe declared render inputs, not an inferred Git/release identity."""
-    records = []
-    for path in sorted(set(paths)):
-        digest = hashlib.sha256()
-        size = 0
-        with path.open("rb") as stream:
-            for chunk in iter(lambda: stream.read(65_536), b""):
-                size += len(chunk)
-                digest.update(chunk)
-        records.append(
-            {
-                "path": os.path.relpath(path, ROOT),
-                "sha256": digest.hexdigest(),
-                "size_bytes": size,
-            }
-        )
-    return records
+    return receipt_check.manifest(ROOT, paths)
 
 
 def publish_render(
-    staged_pdf: Path, pdf: Path, inputs: list[Path], before: list[dict]
+    staged_pdf: Path,
+    pdf: Path,
+    inputs: list[Path],
+    before: list[dict],
+    *,
+    sources: list[dict] | None = None,
 ) -> int:
     """Publish only a new successful artifact; leave prior files on refusal."""
     if not staged_pdf.is_file() or staged_pdf.stat().st_size < 10_000:
         return _fail(f"PDF was not produced (or is implausibly small): {pdf}")
     if input_manifest(inputs) != before:
         return _fail("declared render inputs changed during rendering")
+    if sources is not None and receipt_check.source_manifest(ROOT) != sources:
+        return _fail("manuscript sources changed during generation or rendering")
+    if sources is not None:
+        try:
+            receipt_check.check_inputs(ROOT, before, sources, local=True)
+        except (OSError, ValueError) as exc:
+            return _fail(str(exc))
+    with staged_pdf.open("rb") as stream:
+        if stream.read(5) != b"%PDF-":
+            return _fail("rendered file is missing the PDF header")
     artifact = input_manifest([staged_pdf])[0]
     receipt = {
-        "schema_version": "2.0",
-        "identity_scope": "observed declared render inputs; not Git or release qualification",
+        "schema_version": "3.0",
+        "identity_scope": "declared manuscript sources and observed render inputs",
+        "full_render": sources is not None,
+        "sources": sources or [],
+        "source_digest": receipt_check.fingerprint(sources or []),
         "inputs": before,
-        "input_digest": hashlib.sha256(
-            json.dumps(before, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        ).hexdigest(),
+        "input_digest": receipt_check.fingerprint(before),
         "pdf_artifact": os.path.relpath(pdf, ROOT),
         "pdf_bytes": artifact["size_bytes"],
         "pdf_sha256": artifact["sha256"],
@@ -322,7 +310,7 @@ def publish_render(
             "retained_in_repository": False,
             "fresh_clone_comparable": False,
         },
-        "limits": "No transitive TeX/toolchain inventory, retained artifact, or fresh-clone source proof.",
+        "limits": "Excludes transitive toolchain dependencies and Git history. The PDF is stored separately.",
     }
     RECEIPT.parent.mkdir(parents=True, exist_ok=True)
     temporary: Path | None = None
@@ -391,13 +379,25 @@ def main(argv: list[str] | None = None) -> int:
         return status
     crossref = shutil.which("pandoc-crossref")
 
-    if not args.skip_generate and generate_injected_manuscript() != 0:
+    sources = None
+    if not args.skip_generate and not args.skip_figure_check:
+        sources = receipt_check.source_manifest(ROOT)
+    # The generator writes a hydration manifest after the figure copy. A second
+    # copy would invalidate that manifest by recreating timestamped sidecars.
+    if (
+        not args.skip_generate
+        and generate_injected_manuscript(strict_figures=not args.skip_figure_check) != 0
+    ):
         return _fail("variable injection failed")
     if not INJECTED_DIR.is_dir():
         return _fail(
             f"missing injected manuscript tree: {INJECTED_DIR} (run without --skip-generate)"
         )
-    if not args.skip_figure_check and validate_figure_registry() != 0:
+    if (
+        args.skip_generate
+        and not args.skip_figure_check
+        and validate_figure_registry() != 0
+    ):
         return _fail(
             "figure registry is not backed by generated files; run the batch pipeline "
             "(cogant/ -> uv run python ../run_all.py --targets calculator,flask_app) first"
@@ -418,16 +418,22 @@ def main(argv: list[str] | None = None) -> int:
     opening = ""
     if cover is not None:
         affiliations = dict.fromkeys(
-            field for person in config.get("authors", []) for field in person.get("affiliations", [])
+            field
+            for person in config.get("authors", [])
+            for field in person.get("affiliations", [])
         )
         opening = (
-            " · ".join(affiliations) + "\n\n"
-            + f"![]({cover.relative_to(MANUSCRIPT_DIR).as_posix()})" + "{width=94%}\n\n"
-            + r"\clearpage" + "\n\n"
+            " · ".join(affiliations)
+            + "\n\n"
+            + f"![]({cover.relative_to(MANUSCRIPT_DIR).as_posix()})"
+            + "{width=94%}\n\n"
+            + r"\clearpage"
+            + "\n\n"
         )
     combined = INJECTED_DIR / COMBINED_NAME
     combined.write_text(
-        opening + "\n\n".join(path.read_text(encoding="utf-8").strip() for path in ordered)
+        opening
+        + "\n\n".join(path.read_text(encoding="utf-8").strip() for path in ordered)
         + "\n",
         encoding="utf-8",
     )
@@ -470,7 +476,7 @@ def main(argv: list[str] | None = None) -> int:
             return _fail(
                 f"pandoc exited {completed.returncode}; combined source kept at {combined}"
             )
-        status = publish_render(staged_pdf, pdf, inputs, before)
+        status = publish_render(staged_pdf, pdf, inputs, before, sources=sources)
         if status:
             return status
     if not args.keep_combined:

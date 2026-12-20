@@ -119,8 +119,12 @@ def test_receipt_publication_failure_restores_prior_pdf(
     assert receipt.read_text(encoding="utf-8") == "previous successful render\n"
 
 
-def test_pdf_command_runs_bibtex_and_requires_resolved_references(tmp_path, monkeypatch):
-    spec = importlib.util.spec_from_file_location("render_manuscript", ROOT / "scripts/render_manuscript.py")
+def test_pdf_command_runs_bibtex_and_requires_resolved_references(
+    tmp_path, monkeypatch
+):
+    spec = importlib.util.spec_from_file_location(
+        "render_manuscript", ROOT / "scripts/render_manuscript.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     monkeypatch.setattr(module, "INJECTED_DIR", tmp_path)
@@ -143,7 +147,11 @@ def test_pdf_command_runs_bibtex_and_requires_resolved_references(tmp_path, monk
     assert "--pdf-engine-opt=-bibtex" in command
     assert "--pdf-engine-opt=-Werror" in command
     bibliography_flag = f"--bibliography={bibliography}"
-    assert command.index("--filter") < command.index("--natbib") < command.index(bibliography_flag)
+    assert (
+        command.index("--filter")
+        < command.index("--natbib")
+        < command.index(bibliography_flag)
+    )
 
 
 def test_cover_requires_the_recorded_model_diagram(render_workspace, monkeypatch):
@@ -166,10 +174,178 @@ def test_pdf_path_breaks_preserve_literals_and_escape_tex():
     source = r"`path/to/the_very_long_file.py` and `short` and `path/to/\input{bad}.py`"
     result = subprocess.run(
         ["pandoc", "--lua-filter", str(ROOT / "scripts/wrap_code.lua"), "-t", "latex"],
-        input=source, text=True, capture_output=True, check=True,
+        input=source,
+        text=True,
+        capture_output=True,
+        check=True,
     ).stdout
     assert r"\allowbreak{}" in result
     assert r"\texttt{short}" in result
     assert r"\input{bad}" not in result
     unwrapped = result.replace(r"}\allowbreak{}\texttt{", "")
     assert r"\texttt{path/to/the\_very\_long\_file.py}" in unwrapped
+
+
+@pytest.fixture
+def declared_sources(render_workspace, tmp_path):
+    module, _, _, _ = render_workspace
+    check = module.receipt_check
+    for name in (
+        *check.SOURCE_FILES,
+        "docs/manuscript/01_main.md",
+        "tools/figures/plot.py",
+    ):
+        source = tmp_path / name
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text(name)
+    staged = tmp_path / "new.pdf"
+    staged.write_bytes(b"%PDF-1.5\n" + b"x" * 10_000)
+    return check, staged, check.source_manifest(tmp_path)
+
+
+@pytest.fixture
+def published(render_workspace, declared_sources, tmp_path):
+    module, receipt, _, _ = render_workspace
+    check, staged, sources = declared_sources
+    inputs = []
+    for name in (
+        "01_main.md",
+        "config.yaml",
+        "references.bib",
+        "preamble.md",
+        "_render_combined.md",
+        "_render_preamble.tex",
+        "../figures/manifest.json",
+        "../figures/plot.png",
+    ):
+        path = (tmp_path / "output/manuscript" / name).resolve()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(name)
+        inputs.append(path)
+    inputs.extend(
+        [
+            tmp_path / "scripts/wrap_code.lua",
+            tmp_path / "docs/manuscript/figures/cover.png",
+        ]
+    )
+    pdf = tmp_path / check.DEFAULT_PDF
+    assert (
+        module.publish_render(
+            staged, pdf, inputs, module.input_manifest(inputs), sources=sources
+        )
+        == 0
+    )
+    (pdf.parent / "_render_combined.md").unlink()
+    return check, receipt, pdf
+
+
+def test_sources_and_retained_pdf_verify_without_render_outputs(published, tmp_path):
+    check, _, pdf = published
+    assert "PDF (" in check.verify(tmp_path, require_pdf=True, require_generated=True)
+    retained = tmp_path / "retained.pdf"
+    pdf.rename(retained)
+    shutil.rmtree(tmp_path / "output")
+    assert "source check only" in check.verify(tmp_path)
+    with pytest.raises(FileNotFoundError):
+        check.verify(tmp_path, require_pdf=True)
+    assert "PDF (" in check.verify(tmp_path, pdf=retained)
+    retained.write_bytes(b"%PDF-1.5\n" + b"y" * 10_000)
+    with pytest.raises(ValueError, match="PDF bytes differ"):
+        check.verify(tmp_path, pdf=retained)
+    with pytest.raises(FileNotFoundError):
+        check.verify(tmp_path, pdf=pdf)
+
+
+@pytest.mark.parametrize(
+    "change", ["edit", "add", "remove", "generator", "generated", "extra"]
+)
+def test_verify_discovers_source_and_local_input_drift(published, tmp_path, change):
+    check, _, _ = published
+    chapter = tmp_path / "docs/manuscript/01_main.md"
+    if change == "add":
+        chapter.with_name("02_next.md").touch()
+    elif change == "remove":
+        chapter.unlink()
+    elif change == "generator":
+        (tmp_path / "tools/figures/plot.py").write_text("# New generator")
+    elif change in ("generated", "extra"):
+        name = "01_main.md" if change == "generated" else "99_extra.md"
+        (tmp_path / "output/manuscript" / name).write_text("# New section")
+    else:
+        chapter.write_text("# New chapter")
+    with pytest.raises(ValueError, match="changed"):
+        check.verify(tmp_path, require_generated=True)
+
+
+@pytest.mark.parametrize(
+    "field", ["sources", "input_digest", "inputs", "pdf_bytes", "full_render"]
+)
+def test_verify_rejects_incomplete_receipt(published, tmp_path, field):
+    check, receipt, _ = published
+    data = json.loads(receipt.read_bytes())
+    del data[field]
+    receipt.write_text(json.dumps(data))
+    with pytest.raises(ValueError):
+        check.verify(tmp_path)
+
+
+def test_concurrent_source_edit_preserves_previous_receipt_and_pdf(
+    render_workspace, declared_sources, tmp_path
+):
+    module, receipt, pdf, source = render_workspace
+    _, staged, sources = declared_sources
+    (tmp_path / "docs/manuscript/01_main.md").write_text("# changed before injection")
+    assert (
+        module.publish_render(
+            staged, pdf, [source], module.input_manifest([source]), sources=sources
+        )
+        == 1
+    )
+    assert receipt.read_text() == "previous successful render\n"
+    assert pdf.read_bytes() == b"previous artifact"
+
+
+@pytest.mark.parametrize("change", ["omit", "substitute", "unexpected", "duplicate"])
+def test_rehashing_incomplete_or_unrelated_input_lists_is_insufficient(
+    published, tmp_path, change
+):
+    check, receipt, _ = published
+    data = json.loads(receipt.read_bytes())
+    inputs = data["inputs"]
+    code = next(row for row in inputs if row["path"] == "scripts/wrap_code.lua")
+    if change == "omit":
+        inputs.remove(code)
+    elif change == "substitute":
+        code["sha256"] = "a" * 64
+    else:
+        inputs.append(dict(code, path="other.txt") if change == "unexpected" else code)
+    data["input_digest"] = check.fingerprint(inputs)
+    receipt.write_text(json.dumps(data))
+    with pytest.raises(ValueError):
+        check.verify(tmp_path)
+
+
+def test_late_figure_cannot_enter_a_published_render(
+    render_workspace, published, tmp_path
+):
+    module, receipt, _, _ = render_workspace
+    check, _, pdf = published
+    previous = receipt.read_bytes()
+    old_pdf = pdf.read_bytes()
+    before = json.loads(previous)
+    (pdf.parent / "_render_combined.md").write_text("_render_combined.md")
+    (tmp_path / "output/figures/late.png").write_bytes(b"unobserved")
+    staged = tmp_path / "late.pdf"
+    staged.write_bytes(b"%PDF-1.5\n" + b"z" * 10_000)
+    paths = [tmp_path / row["path"] for row in before["inputs"]]
+    assert (
+        module.publish_render(
+            staged,
+            pdf,
+            paths,
+            before["inputs"],
+            sources=check.source_manifest(tmp_path),
+        )
+        == 1
+    )
+    assert receipt.read_bytes() == previous and pdf.read_bytes() == old_pdf

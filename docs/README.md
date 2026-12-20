@@ -47,7 +47,9 @@ each job to its arm and records the measured wall time per arm.
 - **Manuscript render:** `uv run --directory cogant python ../scripts/render_manuscript.py`
   from this project root; see [`docs/manuscript/README.md`](manuscript/README.md).
 - **Successful render receipt:** [`manuscript-render.json`](manuscript-render.json)
-  records the source commit, local PDF artifact path and exact byte count.
+  records the declared source and render input hashes and PDF identity.
+  Run [the verifier](../tools/check_render_receipt.py) to check a checkout
+  or a retained PDF. The aggregate release report separately records Git identity.
 
 ## Documentation modules
 

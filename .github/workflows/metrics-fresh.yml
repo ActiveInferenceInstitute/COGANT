@@ -40,3 +40,7 @@ jobs:
       - name: Check METRICS.yaml is not out-of-sync
         working-directory: cogant
         run: uv run python ../tools/check_metrics_fresh.py --fail-on-dirty
+
+      - name: Verify declared manuscript sources
+        working-directory: cogant
+        run: uv run python ../tools/check_render_receipt.py

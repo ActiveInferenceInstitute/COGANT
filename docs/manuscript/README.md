@@ -21,7 +21,7 @@ Template-aligned Markdown for **COGANT** (Codebase-to-GNN Translation): theory o
 
 ## Section files
 
-Stem order follows the parent template renderer (`infrastructure/rendering/manuscript_discovery.py`) when linked under `projects/working/cogant/`: digit-prefixed names sort lexicographically, so overview pages that own a chapter prefix use `NN_00_...` before `NN_01_...` detail files. Discovery concatenates main sections (`00_`-`10_`), then supplemental appendices (`S01_`-`S06_`), then glossary files (`98_`), then the **other** bucket (for example `SYNTAX.md`), then optional `99_*.md` references last. Do not hard-code section-file counts in prose; re-count with `find docs/manuscript -maxdepth 1 -name '*.md'` from the COGANT project root after adds or splits.
+Stem order follows the parent template renderer (`infrastructure/rendering/manuscript_discovery.py`) when linked under `projects/working/cogant/`: digit-prefixed names sort lexicographically, so overview pages that own a chapter prefix use `NN_00_...` before `NN_01_...` detail files. Discovery concatenates main sections (`00_`-`10_`), then supplemental appendices (`S01_`-`S06_`), then glossary files (`98_`), then the **other** bucket (for example `supplementary.md`), then optional `99_*.md` references last. Do not hard-code section-file counts in prose; re-count with `find docs/manuscript -maxdepth 1 -name '*.md'` from the COGANT project root after adds or splits.
 
 **Pandoc-crossref sanity** (COGANT project root): `uv run python tools/audit_manuscript_crossrefs.py` — fails on duplicate `{#sec:…}` / `{#tbl:…}` ids or orphan `@sec:` / `@tbl:` references across body fragments (`SYNTAX.md` and a few helpers are skipped so example ids do not pollute the audit). **Formalism sanity:** `uv run python tools/audit_manuscript_formalisms.py --strict` — fails on `{#sec:def-...}`-style formal labels, hand-numbered formal claims, unresolved `@def:` / `@prop:` / `@inv:` / `@conj:` / `@alg:` / `@thm:` references, or generated numbering drift. **Citation sanity:** `uv run python tools/audit_manuscript_citations.py` — fails when a body citation key is missing from `references.bib` or duplicated there.
 
@@ -55,7 +55,7 @@ Stem order follows the parent template renderer (`infrastructure/rendering/manus
 
 **Glossary / notation** (`98_`): `98_notation_supplement.md` — canonical reference for manuscript-level mathematical symbols, acronyms, and formal objects (Groups G.1–G.9). Discovery places this after the appendices and before the `99_` references.
 
-Supporting files excluded by the template renderer: `config.yaml`, `preamble.md`, `references.bib`, `AGENTS.md`, and `README.md`. `SYNTAX.md` and `supplementary.md` are ordinary Markdown files in this flat directory and may enter the "other" bucket unless the renderer skip list excludes them; keep example labels in `SYNTAX.md` out of the audited body or add an explicit renderer exclusion before publication.
+Supporting files excluded by the template renderer: `config.yaml`, `preamble.md`, `references.bib`, `AGENTS.md`, and `README.md`. The standalone renderer also excludes `SYNTAX.md` and includes `supplementary.md` in the other sections.
 
 **Volatile metrics.** Quantitative claims use `{{ PLACEHOLDER }}` tokens (no spaces in real keys; see registry) filled from [`../../cogant/evaluation/METRICS.yaml`](../../cogant/evaluation/METRICS.yaml). Regenerate metrics, then build the injected manuscript:
 
@@ -98,6 +98,27 @@ uv run python tools/audit_publication_readiness.py --strict
 Optional spot-check from the COGANT project root: `uv run python tools/inject_manuscript_vars.py docs/manuscript/00_abstract.md --dry-run`
 
 Retired monoliths (not concatenated into the PDF) may live under an `_archive/` subdirectory — for example `cogant_paper_monolith.md` or `02_methodology_monolith.md` — if and when they are brought back. No such archive ships with the current tree; see [`AGENTS.md`](AGENTS.md) for the archival convention.
+
+## Check a render
+
+Run `python run_gate.py manuscript` from the outer root after generating the
+example outputs. The full command validates figures during injection and writes
+[the render receipt](../manuscript-render.json) alongside the documentation.
+Keep the exact PDF and generated files together. Running figure generation
+again updates metadata and requires a new render for release.
+
+```bash
+python tools/check_render_receipt.py
+python tools/check_render_receipt.py --pdf /path/to/retained/COGANT.pdf
+python tools/check_render_receipt.py --require-generated --require-pdf
+```
+
+The first command checks declared sources on a fresh checkout and compares
+the default PDF if present. The second requires a retained copy. The last
+command checks the local chapters, auxiliary files, figures and PDF used by
+the release gate. The combined Markdown and extracted TeX preamble are
+temporary and their recorded hashes are kept for inspection. A render using
+either skip flag cannot qualify a release.
 
 ## Pipeline discovery
 
