@@ -111,6 +111,11 @@ original files have already changed, recover the matching files from a known
 copy or translate into a new directory. Running `viz` leaves the old
 discrepancy visible.
 
+Use the directory containing `bundle.json` or `data/bundle.json` for
+`cogant viz`. For a batch, render each saved run separately. A batch parent
+or an interior directory such as `gnn_package/` is rejected before rendering
+so the recursive conversion cannot write into an existing export.
+
 ## 3. Compare a baseline
 
 Put the candidate first. Changes run **from the baseline to the candidate**.

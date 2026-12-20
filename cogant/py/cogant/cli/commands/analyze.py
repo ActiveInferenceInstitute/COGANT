@@ -534,11 +534,15 @@ def viz(
         raise typer.Exit(code=2)
 
     console.print(f"[bold blue]Rasterizing visualizations[/bold blue] in {target}")
-    result = (
-        render_all_pngs(target)
-        if layout_output is None
-        else render_all_pngs(target, layout_output=layout_output)
-    )
+    try:
+        result = (
+            render_all_pngs(target)
+            if layout_output is None
+            else render_all_pngs(target, layout_output=layout_output)
+        )
+    except ValueError as exc:
+        console.print(f"Cannot render visualizations: {exc}", markup=False)
+        raise typer.Exit(code=2) from exc
     total = sum(len(v) for v in result.values())
     for dashboard in result.get("inspection_dashboard", []):
         console.print(f"Inspection dashboard: {dashboard}", markup=False)
