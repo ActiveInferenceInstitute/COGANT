@@ -1,5 +1,6 @@
 from pathlib import Path
 
+def _dest_for_file(name: str) -> str | None: ...
 def organize_run_dir(flat_dir: Path, *, dry_run: bool = False) -> Path | None: ...
 def migrate_output_tree(
     output_root: Path,

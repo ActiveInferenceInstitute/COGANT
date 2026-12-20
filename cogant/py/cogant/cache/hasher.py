@@ -8,32 +8,25 @@ from __future__ import annotations
 
 import hashlib
 import os
+from collections.abc import Iterator
 from pathlib import Path
 
-_DEFAULT_EXTENSIONS: list[str] = [
-    ".py",
-    ".pyx",
-    ".pyi",
-    ".js",
-    ".jsx",
-    ".mjs",
-    ".cjs",
-    ".ts",
-    ".tsx",
-    ".rs",
-    ".go",
-]
+from cogant.ingest.files import LANGUAGE_EXTENSIONS
+
+# Match the source types ingested into RepoSnapshot, including file types
+# counted by ingest even when no parser is available for deeper analysis.
+_DEFAULT_EXTENSIONS: set[str] = set().union(*LANGUAGE_EXTENSIONS.values())
+_ROOT_INPUTS = {".gitignore", "pyproject.toml", "requirements.txt", "package.json", "Cargo.toml"}
 _IGNORED_DIRS: set[str] = {"__pycache__", ".git", ".venv", "node_modules"}
 
 
 def hash_file(path: Path) -> str:
     """Return the SHA-256 hex digest of a single file's contents."""
-    h = hashlib.sha256()
-    h.update(path.read_bytes())
-    return h.hexdigest()
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def _iter_repo_files(repo_path: Path, exts: set[str]):
+def _iter_repo_files(repo_path: Path, exts: set[str] | None) -> Iterator[tuple[Path, Path]]:
     """Yield ``(relative_path, real_path)`` for matching files in the repo.
 
     Uses ``os.walk(followlinks=False)`` so directory symlinks that leave the
@@ -46,13 +39,19 @@ def _iter_repo_files(repo_path: Path, exts: set[str]):
         dirnames[:] = [d for d in dirnames if d not in _IGNORED_DIRS]
         for filename in sorted(filenames):
             full = Path(dirpath) / filename
-            if full.is_file() and full.suffix in exts:
-                try:
-                    rel = full.resolve().relative_to(root)
-                except ValueError:
-                    # Real path escapes the repo root; skip it.
-                    continue
-                yield rel, full
+            if exts is None:
+                relevant = full.suffix.lower() in _DEFAULT_EXTENSIONS or (
+                    full.parent == root and filename in _ROOT_INPUTS
+                )
+            else:
+                relevant = full.suffix in exts
+            if not relevant or not full.is_file():
+                continue
+            if not full.resolve().is_relative_to(root):
+                continue
+            # Ingest uses the lexical name as the module identity. Aliases of
+            # the same target must remain distinguishable on rename.
+            yield full.relative_to(root), full
 
 
 def hash_repo(
@@ -62,17 +61,18 @@ def hash_repo(
     """Return a SHA-256 hex digest representing the repo's relevant content.
 
     The hash is computed over ``sorted(relative_path + file_content)`` for
-    every file whose suffix is in *extensions* (default: .py, .js, .ts).
+    every file whose suffix is in *extensions*. By default this includes
+    all ingest languages, root dependency manifests and root .gitignore.
     Files are streamed one at a time so memory stays bounded regardless of
     total repository size. Directories in ``_IGNORED_DIRS`` are skipped.
     """
-    exts = set(extensions) if extensions is not None else set(_DEFAULT_EXTENSIONS)
+    exts = set(extensions) if extensions is not None else None
     h = hashlib.sha256()
 
     for rel, full in sorted(_iter_repo_files(repo_path, exts), key=lambda pair: pair[0]):
         # Length-prefix both fields so path/content boundaries cannot collide
         # (for example, ``ab`` + ``c`` vs ``a`` + ``bc``).
-        rel_bytes = str(rel).encode()
+        rel_bytes = os.fsencode(rel)
         h.update(len(rel_bytes).to_bytes(8, "big"))
         h.update(rel_bytes)
         content_length = full.stat().st_size

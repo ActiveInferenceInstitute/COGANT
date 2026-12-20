@@ -129,9 +129,37 @@ def test_no_change_run_accepts_outputs_relocated_by_layout_output(
     runner = PipelineRunner()
     out = tmp_path / "out"
     config = _config(tmp_path, out).model_copy(update={"layout_output": True})
-    runner.run(str(repo), config)
-    assert (out / "data" / "program_graph.json").is_file()
+    first = runner.run(str(repo), config)
+    graph = out / "data" / "program_graph.json"
+    assert graph.is_file()
 
     second = runner.run(str(repo), config)
 
     assert second.metadata["incremental_stats"]["cache_hit"] is True
+    digests = second.metadata["artifact_manifest"]["export_digests"]
+    assert digests == first.metadata["artifact_manifest"]["export_digests"]
+    assert str(graph) in digests
+    assert str(out / "gnn_package") in digests
+
+    # A same-named file in the run root cannot substitute for the organized file.
+    graph.replace(out / graph.name)
+    third = runner.run(str(repo), config)
+    assert third.metadata["incremental_stats"]["cache_hit"] is False
+    assert graph.is_file()
+
+
+def test_layout_change_in_same_directory_requires_new_export(repo: Path, tmp_path: Path) -> None:
+    runner = PipelineRunner()
+    out = tmp_path / "out"
+    config = _config(tmp_path, out)
+    runner.run(str(repo), config)
+    assert (out / "program_graph.json").is_file()
+
+    organized = runner.run(str(repo), config.model_copy(update={"layout_output": True}))
+    assert organized.metadata["incremental_stats"]["cache_hit"] is False
+    assert str(out / "data/program_graph.json") in organized.stage_results["export"]["artifacts"]
+    assert (out / "data/program_graph.json").is_file()
+
+    flat = runner.run(str(repo), config)
+    assert flat.metadata["incremental_stats"]["cache_hit"] is False
+    assert (out / "program_graph.json").is_file()

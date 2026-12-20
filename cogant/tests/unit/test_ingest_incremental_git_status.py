@@ -187,9 +187,9 @@ class TestWorkingTreePorcelainBranches:
 
     def _make_completed_process(self, stdout: str) -> subprocess.CompletedProcess:
         return subprocess.CompletedProcess(
-            args=["git", "status", "--porcelain"],
+            args=["git", "status", "--porcelain", "-z"],
             returncode=0,
-            stdout=stdout,
+            stdout=stdout.encode(),
             stderr="",
         )
 
@@ -198,7 +198,7 @@ class TestWorkingTreePorcelainBranches:
         ingester = IncrementalIngester(temp_git_repo)
         # Need to keep _git_available True; only stub out the second call
         # to subprocess.run (the one inside working_tree_changes).
-        completed = self._make_completed_process("ab\nA  longer.py\n")
+        completed = self._make_completed_process("ab\0A  longer.py\0")
         monkeypatch.setattr(subprocess, "run", lambda *a, **kw: completed)
         result = ingester.working_tree_changes()
         # Only "longer.py" is produced; the 2-char line is skipped.
@@ -213,12 +213,12 @@ class TestWorkingTreePorcelainBranches:
         assert len(changed) == 1
         assert changed[0].change_type == "M"
 
-    def test_rename_arrow_split_uses_destination(
+    def test_rename_uses_destination_and_consumes_original_path(
         self, temp_git_repo: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Cover line 168: porcelain " -> " split picks the destination path."""
+        """NUL-delimited porcelain puts the rename destination first."""
         ingester = IncrementalIngester(temp_git_repo)
-        completed = self._make_completed_process("R  old/file.py -> new/file.py\n")
+        completed = self._make_completed_process("R  new/file.py\0old/file.py\0")
         monkeypatch.setattr(subprocess, "run", lambda *a, **kw: completed)
         result = ingester.working_tree_changes()
         assert len(result) == 1
@@ -231,8 +231,8 @@ class TestWorkingTreePorcelainBranches:
         """Cover line 173: primary == ' ' → 'M'."""
         ingester = IncrementalIngester(temp_git_repo)
         # "   filename.py" — index char is space, worktree char is space,
-        # then a literal space, then path.  The parser strips line[3:].
-        completed = self._make_completed_process("   weird.py\n")
+        # then a literal space, then path.
+        completed = self._make_completed_process("   weird.py\0")
         monkeypatch.setattr(subprocess, "run", lambda *a, **kw: completed)
         result = ingester.working_tree_changes()
         assert len(result) == 1
@@ -243,7 +243,7 @@ class TestWorkingTreePorcelainBranches:
     ) -> None:
         """Cover line 175: ``primary == '?'`` → change_type == '?'."""
         ingester = IncrementalIngester(temp_git_repo)
-        completed = self._make_completed_process("?? untracked.py\n")
+        completed = self._make_completed_process("?? untracked.py\0")
         monkeypatch.setattr(subprocess, "run", lambda *a, **kw: completed)
         result = ingester.working_tree_changes()
         assert len(result) == 1

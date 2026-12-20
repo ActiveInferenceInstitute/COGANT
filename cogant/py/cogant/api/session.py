@@ -215,29 +215,19 @@ class Session:
         if "_state_space_model" not in b.artifacts:
             self.compile_state_space()
         orchestration.run_export(b, output_dir)
-        n_artifacts = len(self.export_artifacts)
-        logger.info(
-            "Export complete: %d artifacts written to %s",
-            n_artifacts,
-            output_dir,
-        )
-
-        for p in b.artifacts.get("export_paths", []):
-            path = Path(p)
-            key = path.stem
-            self.export_artifacts[key] = path
-
         if self.syntax_tree:
             json_path = output_path / "syntax_tree.json"
             with open(json_path, "w", encoding="utf-8") as f:
                 json.dump(self.syntax_tree, f, indent=2, default=str)
-            self.export_artifacts.setdefault("syntax_tree", json_path)
+            b.artifacts["export_paths"].append(str(json_path))
 
         if layout:
-            from cogant.tools.organize_example_outputs import organize_run_dir
+            orchestration._organize_exports(b, output_path)
 
-            organize_run_dir(output_path, dry_run=False)
-
+        self.export_artifacts = {path.stem: path for path in map(Path, b.artifacts["export_paths"])}
+        logger.info(
+            "Export complete: %d artifacts written to %s", len(self.export_artifacts), output_dir
+        )
         return self
 
     def to_dict(self) -> dict[str, Any]:

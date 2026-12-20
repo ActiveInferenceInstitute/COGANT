@@ -38,3 +38,6 @@ def test_session_export_all_layout_moves_json(tmp_path: Path) -> None:
     session.export_all(str(out), layout=True)
 
     assert (out / "data" / "program_graph.json").is_file()
+    assert session.export_artifacts["program_graph"] == out / "data" / "program_graph.json"
+    assert session.export_artifacts["syntax_tree"] == out / "data" / "syntax_tree.json"
+    assert all(path.exists() for path in session.export_artifacts.values())

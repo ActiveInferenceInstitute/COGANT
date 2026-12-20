@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from cogant.api.bundle import Bundle
+from cogant.api.bundle import Bundle, StageOutcome
 from cogant.graph.builder import ProgramGraphBuilder
 from cogant.ingest.repo import RepoIngester, RepoSnapshot
 from cogant.normalize.canonical import CanonicalNormalizer, LanguageFact
@@ -1586,6 +1586,27 @@ def run_export(
     return {"type": "export", "output_dir": output_dir, "artifacts": written}
 
 
+def _organize_exports(bundle: Bundle, out: Path) -> None:
+    """Publish the organizer's final paths before validation and cache admission."""
+    from cogant.tools.organize_example_outputs import _dest_for_file, organize_run_dir
+
+    if organize_run_dir(out, dry_run=False) is None:
+        raise RuntimeError("export layout failed")
+
+    def relocated(raw: str) -> str:
+        path = Path(raw)
+        destination = _dest_for_file(path.name)
+        if destination and path.parent.resolve() == out.resolve():
+            path = path.parent / destination / path.name
+        return str(path)
+
+    paths = bundle.artifacts["export_paths"]
+    paths[:] = [relocated(raw) for raw in paths]
+    for key in ("visualization_paths", "png_paths"):
+        for category, originals in bundle.artifacts.get(key, {}).items():
+            bundle.artifacts[key][category] = [relocated(raw) for raw in originals]
+
+
 def run_validate(
     bundle: Any,
     *,
@@ -1609,8 +1630,8 @@ def run_validate(
     pipeline (one Active Inference Institute ``python -m gnn.main``
     invocation) is driven over that directory; results are recorded as
     ``bundle.artifacts['upstream_pipeline_steps']`` /
-    ``['upstream_pipeline_summary']`` and surfaced as ``warnings`` only —
-    upstream failures never fail the validate stage.
+    ``bundle.artifacts['upstream_pipeline_summary']``. A requested upstream
+    pass must complete for validation to pass.
 
     Args:
         bundle: Pipeline bundle; ``_program_graph`` is optional.
@@ -1640,6 +1661,20 @@ def run_validate(
             "passed": False,
             "checks": {"program_graph": "missing"},
             "warnings": ["No program graph to validate"],
+        }
+
+    # Direct callers may supply a graph without running a pipeline. When
+    # producer outcomes exist, a valid graph alone cannot certify the run.
+    if isinstance(bundle, Bundle) and (
+        bundle.errors
+        or (bundle.stage_outcomes and bundle.pipeline_status is not StageOutcome.SUCCESS)
+    ):
+        return {
+            "type": "validation",
+            "passed": False,
+            "checks": {"pipeline": bundle.pipeline_status.value},
+            "errors": ["cannot validate a failed or incomplete pipeline"],
+            "warnings": [],
         }
 
     validator = SchemaValidator()
@@ -1847,8 +1882,6 @@ def _summarize_bundle(bundle: Any, language: str) -> dict[str, Any]:
 
 def _translation_error(bundle: Bundle) -> str | None:
     """Use the domain outcome, not the absence of a raised exception."""
-    from cogant.api.bundle import StageOutcome
-
     if bundle.pipeline_status is StageOutcome.SUCCESS and not bundle.errors:
         return None
     diagnostics = list(bundle.errors)

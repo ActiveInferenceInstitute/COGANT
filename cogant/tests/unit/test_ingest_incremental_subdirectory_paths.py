@@ -92,3 +92,25 @@ def test_repository_root_paths_are_unchanged(monorepo: Path) -> None:
     changes = IncrementalIngester(monorepo).changed_since("HEAD~1")
 
     assert [(c.path, c.change_type) for c in changes] == [(monorepo / "tooling.py", "M")]
+
+
+def test_rename_preserves_literal_separators_in_filenames(monorepo: Path) -> None:
+    pkg = monorepo / "packages" / "core"
+    dest = pkg / " odd -> name\twith\nspaces.py"
+    _git(pkg, "mv", "engine.py", dest.name)
+    ingester = IncrementalIngester(pkg)
+
+    staged = ingester.working_tree_changes()
+    assert [(c.path, c.change_type) for c in staged] == [(dest, "R")]
+    _git(monorepo, "commit", "-q", "-m", "rename")
+    committed = ingester.source_changes_since("HEAD~1")
+    assert [(c.path, c.change_type) for c in committed] == [(dest, "R")]
+
+
+def test_untracked_directory_reports_files_inside(monorepo: Path) -> None:
+    pkg = monorepo / "packages" / "core"
+    path = pkg / "new" / "file.ts"
+    path.parent.mkdir()
+    path.write_text("let i = 1;")
+    changes = IncrementalIngester(pkg).working_tree_changes()
+    assert [(c.path, c.change_type) for c in changes] == [(path, "?")]
