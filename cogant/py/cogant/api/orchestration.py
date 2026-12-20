@@ -1556,7 +1556,9 @@ def run_export(
     # and ``examples/orchestrate_roundtrip.py`` on the same raster contract:
     # every visualization gets a PNG. Failures are reported as warnings and
     # never abort the export stage.
-    if render_visualizations:
+    # An empty export has no review data. In a reused directory, discovery
+    # would otherwise admit a previous run's graph and figures as new output.
+    if render_visualizations and written:
         try:
             from cogant.viz.png import render_all_pngs
 
