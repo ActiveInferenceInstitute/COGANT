@@ -266,13 +266,15 @@ def test_pipeline_runner_default_config(tmp_path: Path) -> None:
     on a non-repo; we only check the orchestration shell handled the
     None-default branch)."""
     runner = PipelineRunner()
-    # Use dry-run via a mutated config that we explicitly reset.
+    # The default runner exports diagrams recursively under ./output.
+    assert Path.cwd() != Path(__file__).resolve().parents[2]
     target_dir = tmp_path / "fakerepo"
     target_dir.mkdir()
     # Calling with config=None invokes the default-construction branch.
     # Some real stages may produce errors on the empty repo — that's fine.
     bundle = runner.run(str(target_dir), None)
     assert isinstance(bundle, Bundle)
+    assert Path("output/program_graph.json").is_file()
 
 
 # ------------------------------------------------------------------ #

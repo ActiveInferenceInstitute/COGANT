@@ -3,6 +3,7 @@
 import sys
 import tempfile
 from collections.abc import Generator
+from contextlib import chdir
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,20 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 _PY_ROOT = _REPO_ROOT / "py"
 if _PY_ROOT.is_dir() and str(_PY_ROOT) not in sys.path:
     sys.path.insert(0, str(_PY_ROOT))
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _isolate_default_outputs(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> Generator[None, None, None]:
+    """Run default-path clients outside the package's real batch output tree.
+
+    Export traverses sibling diagrams beneath ./output. Keep that tree private
+    even when a test must exercise the unconfigured CLI or pipeline. Enter
+    after collection and restore the invocation directory for coverage reports.
+    """
+    with chdir(tmp_path_factory.mktemp("package-work")):
+        yield
 
 
 @pytest.fixture
