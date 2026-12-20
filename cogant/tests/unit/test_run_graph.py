@@ -1,14 +1,17 @@
 """Graph evidence comes from saved bundle records, independent of local source paths."""
 
 import json
+import re
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from cogant.api._run_graph import compare_graphs, summarize_graph
+from cogant.api._run_graph import compare_graphs, summarize_graph, weak_components
 from cogant.api.pipeline import PipelineConfig, PipelineRunner
+from cogant.schemas.core import EdgeKind
+from cogant.viz._inspection_graph import explorer
 
 FIXTURES = Path(__file__).resolve().parents[2] / "examples" / "control_positive"
 
@@ -306,3 +309,86 @@ def test_preview_caps_dense_graph_with_stable_local_indexes_and_full_degrees() -
     assert "raw-" not in json.dumps(preview)
     reordered = _bundle(dict(reversed(names.items())), edges[::-1])
     assert summarize_graph(reordered)["preview"] == preview
+
+
+@pytest.mark.parametrize("name", ["api.α", "nested." + "a" * 161, "hyphenated-module.f"])
+def test_redaction_preserves_identity_across_relocation_and_rename(name: str) -> None:
+    old = _bundle({"left": name}, (("left", "calls", "left"),), (("left", "action"),))
+    relocated = _bundle({"right": name}, (("right", "calls", "right"),), (("right", "policy"),))
+    delta = compare_graphs(old, relocated)
+    assert delta["added_nodes"] == delta["removed_nodes"] == 0
+    assert delta["added_edges"] == delta["removed_edges"] == 0
+    assert delta["role_changes"] == 1
+    assert delta["changes"][0]["symbol"] == "(unnamed)"
+    renamed = _bundle({"left": name + "x"}, (("left", "calls", "left"),))
+    delta_renamed = compare_graphs(old, renamed)
+    assert delta_renamed["added_nodes"] == delta_renamed["removed_nodes"] == 1
+    assert delta_renamed["added_edges"] == delta_renamed["removed_edges"] == 1
+    assert delta_renamed["role_changes"] == 0
+    summary = summarize_graph(old)
+    assert name not in json.dumps([summary, delta, delta_renamed], ensure_ascii=False)
+    assert name not in explorer(summary)
+
+
+def test_relative_target_does_not_strip_a_real_directory_prefix() -> None:
+    old = _bundle({"a": "api.fn"})
+    old["target"] = "pkg"
+    old["artifacts"]["_program_graph"]["nodes"]["a"]["path"] = "pkg/api.py"
+    moved = _bundle({"a": "api.fn"})
+    moved["target"] = "pkg"
+    delta = compare_graphs(old, moved)
+    assert delta["added_nodes"] == delta["removed_nodes"] == 1
+    relocated = _bundle({"b": "api.fn"})
+    relocated["target"] = r"C:\project"
+    relocated["artifacts"]["_program_graph"]["nodes"]["b"]["path"] = r"C:\project\pkg\api.py"
+    assert not compare_graphs(old, relocated)["changes"]
+
+
+def test_out_of_root_path_differences_do_not_collapse_to_an_equal_id() -> None:
+    old, new = _bundle({"k": "api.x"}), _bundle({"k": "api.x"})
+    for bundle, directory in ((old, "secret"), (new, "private")):
+        bundle["target"] = "/project"
+        bundle["artifacts"]["_program_graph"]["nodes"]["k"]["path"] = f"/{directory}/api.py"
+    delta = compare_graphs(old, new)
+    assert delta["added_nodes"] == delta["removed_nodes"] == 1
+    assert "secret" not in json.dumps(delta) and "private" not in json.dumps(delta)
+
+
+@pytest.mark.parametrize("n", [39, 40, 41, 500])
+def test_change_limit_counts_groups_separately_from_multiplicity(n: int) -> None:
+    names = {str(i): f"module.f{i}" for i in range(n)}
+    edges = tuple((k, "calls", k) for k in names)
+    old = _bundle(names, edges)
+    new = _bundle(names, edges * 3)
+    forward = compare_graphs(old, new)
+    reverse = compare_graphs(new, old)
+    assert forward["added_edges"] == reverse["removed_edges"] == n * 2
+    assert forward["removed_edges"] == reverse["added_edges"] == 0
+    for delta in (forward, reverse):
+        assert delta["truncated"] == (n > 40)
+        assert len(delta["changes"]) == min(n, 40)
+    assert all(
+        row["before"] == "calls × 1" and row["after"] == "calls × 3" for row in forward["changes"]
+    )
+
+
+def test_weak_components_count_isolates_with_one_pass_over_directed_edges() -> None:
+    assert weak_components([], []) == 0
+    edges = [("a", "b"), ("b", "a"), ("a", "c"), ("d", "d"), ("d", "missing")]
+    assert weak_components(iter("abcde"), iter(edges)) == 3
+    assert weak_components(iter("abcde"), reversed(edges)) == 3
+
+
+def test_svg_distinguishes_parallel_loop_kinds_without_clipping() -> None:
+    names = {"hub": "api.hub", "top": "api.top", "bottom": "api.bottom"}
+    loops = tuple(("top", kind.value, "top") for kind in EdgeKind)
+    # Put the vertex with the nested loops at the top of the outer ring.
+    edges = (("hub", "calls", "hub"),) * (len(loops) + 1) + loops
+    summary = summarize_graph(_bundle(names, edges))
+    assert summary["preview"]["nodes"][1]["symbol"] == "api.top"
+    html = explorer(summary)
+    routes = re.findall(r'<path class="edge" d="([^"]+)"', html)
+    assert len(set(routes)) == len(routes) == len(loops) + 1
+    for route in routes:
+        for x, y in re.findall(r"(-?[\d.]+),(-?[\d.]+)", route):
+            assert 0 <= float(x) <= 480 and 0 <= float(y) <= 464

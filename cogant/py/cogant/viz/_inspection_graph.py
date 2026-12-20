@@ -14,17 +14,22 @@ def _point(x: float, y: float) -> str:
     return f"{x:.2f},{y:.2f}"
 
 
-def _route(start: Point, end: Point, offset: float) -> str:
+def _route(start: Point, end: Point, repeat: int) -> str:
     x, y = start
+    # Distinct kinds can link the same pair or loop back to one vertex.
+    # Fan them out with a bounded radius, even at the top of the outer ring.
+    spread = repeat / (repeat + 2)
     if start == end:
+        width, height = 28 + 26 * spread, 36 + 24 * spread
         return (
-            f"M{_point(x - 10, y - 12)} C{_point(x - 41, y - 52)} "
-            f"{_point(x + 41, y - 52)} {_point(x + 11, y - 14)}"
+            f"M{_point(x - 10, y - 12)} C{_point(x - width, y - height)} "
+            f"{_point(x + width, y - height)} {_point(x + 11, y - 14)}"
         )
     u, v = end
     length = math.hypot(u - x, v - y)
     dx, dy = (u - x) / length, (v - y) / length
     # Curve reciprocal relationships in opposite directions. Clip to node rims.
+    offset = 14 + 44 * spread
     control = ((x + u) / 2 - dy * offset, (y + v) / 2 + dx * offset)
 
     def rim(a: float, b: float, r: int) -> str:
@@ -61,7 +66,7 @@ def explorer(graph: Record) -> str:
         left, right = int(edge["source"]), int(edge["target"])
         repeat = repeats.get((left, right), 0)
         repeats[left, right] = repeat + 1
-        path = _route(positions[left], positions[right], 14 + repeat * 14)
+        path = _route(positions[left], positions[right], repeat)
         label = escape(f"{left + 1} → {right + 1} {edge['kind']} × {edge['count']}")
         lines.append(
             f'<path class="edge" d="{path}" marker-end="url(#tip)" data-from="{left}" '

@@ -5,10 +5,13 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import re
+import stat
 from pathlib import Path
 from typing import Any, NoReturn
 
+from cogant.api._run_consistency import quality_gaps
 from cogant.api._run_diagnostics import model_dimensions, obj, parser_evidence, stage_rows
 from cogant.api._run_graph import compare_graphs, summarize_graph
 from cogant.api._run_integrity import audit_integrity
@@ -39,7 +42,7 @@ def _number(raw: str) -> float:
 
 
 def _read(path: Path) -> tuple[Record, str]:
-    if path.is_symlink():
+    if path.is_symlink() or any(parent.is_symlink() for parent in path.absolute().parents):
         raise ValueError("Choose a regular bundle file or directory, without symlinks.")
     if path.is_dir():
         flat, organized = path / "bundle.json", path / "data" / "bundle.json"
@@ -51,10 +54,28 @@ def _read(path: Path) -> tuple[Record, str]:
                 "Expected one bundle.json or data/bundle.json. Specify the file explicitly."
             )
         path = candidates[0]
-    if not path.is_file():
+    try:
+        original = path.stat(follow_symlinks=False)
+    except FileNotFoundError as exc:
+        raise ValueError("The bundle must be a readable regular JSON file.") from exc
+    if not stat.S_ISREG(original.st_mode):
         raise ValueError("The bundle must be a readable regular JSON file.")
-    with path.open("rb") as stream:
+    if original.st_size > _MAX_BYTES:
+        raise ValueError("A bundle may contain at most 64 MiB.")
+    flags = (
+        os.O_RDONLY
+        | getattr(os, "O_BINARY", 0)
+        | getattr(os, "O_NONBLOCK", 0)
+        | getattr(os, "O_NOFOLLOW_ANY", getattr(os, "O_NOFOLLOW", 0))
+    )
+    with os.fdopen(os.open(path, flags), "rb") as stream:
+        current = os.fstat(stream.fileno())
+        if not stat.S_ISREG(current.st_mode) or not os.path.samestat(original, current):
+            raise ValueError("Bundle changed during inspection.")
         raw = stream.read(_MAX_BYTES + 1)
+        end = os.fstat(stream.fileno())
+        if end.st_size != len(raw) or end.st_mtime_ns != current.st_mtime_ns:
+            raise ValueError("Bundle changed during inspection.")
     if len(raw) > _MAX_BYTES:
         raise ValueError("A bundle may contain at most 64 MiB.")
     try:
@@ -105,6 +126,7 @@ def _summarize(bundle: Record, digest: str, root: Path | None) -> Record:
         gaps.append("dangling_references")
     if gaps and integrity["status"] != "invalid":
         integrity["status"] = "incomplete"
+    gaps.extend(quality_gaps(obj(bundle.get("stage_results")), obj(bundle.get("artifacts"))))
     parsers = parser_evidence(bundle)
     return {
         "bundle_sha256": digest,

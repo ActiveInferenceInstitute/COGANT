@@ -15,6 +15,21 @@ _TOKEN = re.compile(r"[a-zA-Z0-9_+#.-]{1,50}")
 _OUTCOMES = {v.value for v in StageOutcome}
 
 
+def same_json(left: Any, right: Any) -> bool:
+    """Compare decoded JSON, keeping booleans distinct from integer counters."""
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict):
+        return left.keys() == right.keys() and all(
+            same_json(value, right[key]) for key, value in left.items()
+        )
+    if isinstance(left, list):
+        return len(left) == len(right) and all(
+            same_json(a, b) for a, b in zip(left, right, strict=True)
+        )
+    return bool(left == right)
+
+
 def obj(value: Any) -> Record:
     return value if isinstance(value, dict) else {}
 
@@ -109,7 +124,7 @@ def parser_evidence(bundle: Record) -> Record:
     ingested = ingest.get("file_count")
     if type(ingested) is not int or ingested != sum(files.values()):
         gaps.append("file_count_mismatch")
-    if capabilities != obj(graph.get("parser_capabilities")):
+    if not same_json(capabilities, obj(graph.get("parser_capabilities"))):
         gaps.append("capability_mismatch")
     return {"languages": languages, **counts_by_type, "gaps": gaps}
 

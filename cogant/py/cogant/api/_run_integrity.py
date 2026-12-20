@@ -13,7 +13,10 @@ from collections import Counter
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
+from cogant.api._run_consistency import check_summaries
+from cogant.api._run_diagnostics import same_json
 from cogant.api._run_exports import check_disk
+from cogant.api._run_runtime import dynamic_inputs, full_cache_hit, graph_records, mapping_records
 from cogant.api.bundle import Bundle, StageOutcome
 from cogant.config.pipeline import PipelineConfig
 from cogant.pipeline import RUNNER_STAGES
@@ -50,7 +53,7 @@ def _sha(value: Any) -> bool:
 
 def _agreement(*values: Any) -> _Status:
     present = [v for v in values if v is not None]
-    if any(v != present[0] for v in present):
+    if any(not same_json(v, present[0]) for v in present[1:]):
         return "fail"
     return "pass" if len(present) == len(values) else "missing"
 
@@ -121,86 +124,6 @@ def _stages(bundle: _Record, meta: _Record, manifest: _Record, config: _Record) 
         ):
             return "fail"
     return "missing" if incomplete else "pass"
-
-
-def _dynamic(
-    meta: _Record, results: _Record, outcomes: _Record, config: _Record
-) -> tuple[_Status, str]:
-    """Separate a configured skip, automatic absence, and observed runtime inputs."""
-    evidence = meta.get("dynamic_evidence")
-    result = _mapping(results.get("dynamic"))
-    outcome = outcomes.get("dynamic")
-    skipped = config.get("skip_stages")
-    if not isinstance(evidence, dict) or not isinstance(skipped, list):
-        return "missing", "unknown"
-    if outcome is None:
-        return ("fail", "unknown") if evidence else ("pass", "not_requested")
-    if config.get("skip_dynamic") or "dynamic" in skipped:
-        if evidence or outcome != "skipped":
-            return "fail", "unknown"
-        return "pass", "disabled"
-    if evidence.keys() != {"coverage", "trace"}:
-        return "missing", "unknown"
-    observed = []
-    for name in ("coverage", "trace"):
-        row = _mapping(evidence.get(name))
-        path = row.get("path")
-        if path is None:
-            if row != {"path": None, "state": "absent"} or result.get(name + "_path") is not None:
-                return "fail", "unknown"
-            continue
-        if (
-            not isinstance(path, str)
-            or row.get("state") != "present"
-            or not _sha(row.get("sha256"))
-        ):
-            return "missing", "unknown"
-        if path != result.get(name + "_path"):
-            return "fail", "unknown"
-        observed.append(name)
-    if not observed:
-        if (
-            outcome != "skipped"
-            or result.get("skipped") is not True
-            or result.get("reason") != "no dynamic data available"
-        ):
-            return "fail", "unknown"
-        return "pass", "no_data"
-    if outcome != "success" or result.get("evidence_sources") != [
-        "dynamic_" + name for name in observed
-    ]:
-        return "fail", "unknown"
-    return "pass", "_and_".join(observed)
-
-
-def _graph_records(stage: _Record, artifacts: _Record, dynamic: str) -> _Status:
-    """Compare stable graph identities while permitting recorded trace enrichment."""
-    graph = _mapping(artifacts.get("_program_graph"))
-    stats = _mapping(stage.get("statistics"))
-    for table, fields in (
-        ("nodes", ("id", "kind", "qualified_name", "path")),
-        ("edges", ("id", "kind", "source_id", "target_id")),
-    ):
-        before, after = stage.get(table), graph.get(table)
-        total = stats.get("total_" + table)
-        if not isinstance(before, dict) or not isinstance(after, dict) or type(total) is not int:
-            return "missing"
-        if total != len(before) or not before.keys() <= after.keys():
-            return "fail"
-        for key, record in before.items():
-            left, right = _mapping(record), _mapping(after[key])
-            if any(left.get(field) != right.get(field) for field in fields):
-                return "fail"
-        for key in after.keys() - before.keys():
-            edge = _mapping(after[key])
-            if (
-                table != "edges"
-                or dynamic not in ("trace", "coverage_and_trace")
-                or edge.get("kind") != "calls"
-                or "dynamic_trace" not in edge.get("evidence_sources", [])
-            ):
-                return "fail"
-    return "pass"
 
 
 def _input(bundle: _Record, ingest: _Record, snapshot: _Record) -> _Status:
@@ -387,7 +310,7 @@ def _artifacts(
         value = artifacts[key]
         if "sha256" not in row or not row.get("kind"):
             return "missing"
-        if not _sha(row.get("sha256")):
+        if not isinstance(row["kind"], str) or not _sha(row.get("sha256")):
             return "fail"
         if "path" in row or key == "_gnn_package_dir":
             if not isinstance(value, str) or row.get("path") != value:
@@ -397,7 +320,10 @@ def _artifacts(
                 return "missing"
             if key == "_gnn_package_dir" and evidence.get("kind") != "directory":
                 return "fail"
-            if any(evidence.get(field) != row.get(field) for field in ("sha256", "size_bytes")):
+            if any(
+                not same_json(evidence.get(field), row.get(field))
+                for field in ("sha256", "size_bytes")
+            ):
                 return "fail"
         elif _digest(value) != row["sha256"] or row.get("value", value) != value:
             return "fail"
@@ -499,9 +425,16 @@ def audit_integrity(bundle: dict[str, Any], *, export_root: Path | None = None) 
             )
             ingest = _mapping(results.get("ingest"))
             graph = _mapping(results.get("graph"))
-            runtime, dynamic = _dynamic(meta, results, outcomes, config)
+            runtime, dynamic = dynamic_inputs(meta, results, outcomes, config)
             check("dynamic", runtime, "Dynamic evidence")
-            check("graph", _graph_records(graph, artifacts, dynamic), "Graph summary")
+            check(
+                "graph",
+                graph_records(graph, artifacts, dynamic, _mapping(results.get("dynamic"))),
+                "Graph summary",
+            )
+            check("mappings", mapping_records(artifacts), "Mapping evidence")
+            for code, summary_status, label in check_summaries(results, artifacts, config):
+                check(code, summary_status, label)
             snapshot = _mapping(artifacts.get("repo_snapshot"))
             source = _mapping(manifest.get("source_identity"))
             check(
@@ -521,10 +454,15 @@ def audit_integrity(bundle: dict[str, Any], *, export_root: Path | None = None) 
             check("rules", _identity(meta, manifest, "rule_digest"), "Rule digest")
             check("parser", _identity(meta, manifest, "parser_digest"), "Parser digest")
             capabilities = _mapping(meta.get("parser_capabilities"))
+            graph_report = meta.get("graph_capability_report")
+            # A full hit skips run_graph. The other three copies and their
+            # digest remain mandatory even when this fourth copy is absent.
+            if "graph_capability_report" not in meta and full_cache_hit(meta, config):
+                graph_report = capabilities
             parser = _agreement(
                 capabilities or None,
                 manifest.get("parser_capabilities"),
-                meta.get("graph_capability_report"),
+                graph_report,
                 graph.get("parser_capabilities"),
             )
             if capabilities and meta.get("parser_digest") is not None:
@@ -545,12 +483,14 @@ def audit_integrity(bundle: dict[str, Any], *, export_root: Path | None = None) 
             check("exports", status, "Export inventory")
             if status == "pass":
                 layout = bool(config.get("layout_output"))
-                required = (
+                required: tuple[str, ...] = (
                     "program_graph.json",
                     "state_space.json",
                     "process_model.json",
                     "gnn_model.json",
                 )
+                if artifacts.get("_rule_evidence_trace"):
+                    required += ("rule_evidence_trace.json",)
                 expected = {
                     PurePosixPath((_dest_for_file(name) or ".") if layout else ".", name)
                     for name in required

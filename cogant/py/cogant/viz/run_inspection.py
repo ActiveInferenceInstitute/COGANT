@@ -99,7 +99,7 @@ def _changes(delta: Record) -> str:
             )
         if delta["changes"]:
             parts.append("""<div class="change">
-            <div class="filters js"><label>Find a symbol or role<input type="search" placeholder="Filter displayed rows"></label>
+            <div class="filters js"><label>Filter by symbol or role<input type="search"></label>
             <label>Change type<select><option value="all">All changes</option><option value="node">Nodes</option>
             <option value="edge">Edges</option><option value="role">Roles</option></select></label>
             <output aria-live="polite"></output></div>""")

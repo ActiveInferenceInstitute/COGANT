@@ -38,7 +38,7 @@ coverage, graph and semantic mappings. Start with the integrity checks.
 
 | Status | What to do |
 | --- | --- |
-| `recorded` | The saved evidence agrees internally. Supply an export root to check the files. |
+| `recorded` | The supported internal checks passed. Supply an export root to check the files. |
 | `verified` | Declared exports also matched on disk. Check `strict_ready` for remaining gaps. |
 | `incomplete` | Look for missing stage results, missing files, unavailable graphs or unsupported evidence. |
 | `invalid` | Investigate failures, contradictory records, dangling references or a digest mismatch. |
@@ -54,10 +54,18 @@ cogant inspect-run runs/current --check-exports runs/current --strict
 
 Strict mode requires verified exports and no reported gaps. Review skipped
 files, unsupported constructs, static errors, degraded or unknown parsers,
-missing parser counts and unknown graph or mapping kinds. A matching digest
-alone cannot establish parser coverage. Verification checks consistency with
-the saved record. It cannot authenticate the producer or confirm that a
-source checkout still matches.
+missing parser counts and unknown graph or mapping kinds. Also review export
+warnings, artifacts marked unavailable, matrix warnings and missing upstream step
+statuses. For example, a run with no hidden states can have matching files
+and a `verified` status. Its `matrix_warnings` gap makes `--strict` exit 1.
+
+The inspector checks stage summaries against the inventory, including parsed
+modules, normalized facts, graph statistics and mapping IDs. It compares the
+declared A, B, C and D shapes with the model. A truncated transition tensor B
+uses its retained state indices. A and D still use the full state count.
+The inspector reads saved validation results without recomputing matrix
+entries or running upstream code. Verification cannot authenticate a producer,
+confirm the source still matches or validate the model's scientific assumptions.
 
 The stage list distinguishes explicit skips from missing outcomes.
 `integrity.dynamic` records whether enrichment was disabled, omitted from
@@ -65,6 +73,12 @@ the plan, skipped for lack of data (`no_data`), or given coverage, traces
 or both. An optional skip can pass the consistency checks. These checks do
 not replay runtime data. Use the stage outcomes and parser counts to
 decide which scientific claims the run can support.
+
+A full incremental cache hit restores the previous graph without re-running
+extraction. In that case the inspector can accept an absent extraction-time
+capability report if the cache statistics record zero changed and reparsed
+files and the remaining capability records and digest agree. Runtime traces
+may add calls or increase their weights. They cannot rename a static node.
 
 ## 3. Compare a baseline
 
@@ -91,7 +105,7 @@ Read the comparison in this order.
    digest. An unknown identity means the evidence is insufficient to compare it.
 2. **Nodes.** Matching uses kind, relative path and qualified name. Duplicate
    identities require matching IDs. A move or rename can appear as a removal
-   and an addition.
+   and an addition. Shortened display labels never determine identity.
 3. **Edges.** Direction, relationship kind and multiplicity matter. If
    `a → b` goes from `calls × 1` to `calls × 3`, that adds two edges even
    though it occupies one detail row.
