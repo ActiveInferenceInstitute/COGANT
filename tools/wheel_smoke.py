@@ -10,9 +10,11 @@ INNER = ROOT / "cogant"
 
 
 def main() -> None:
-    output = ROOT / "output"
-    output.mkdir(exist_ok=True)
-    workspace = Path(tempfile.mkdtemp(prefix="wheel-smoke-", dir=output))
+    with tempfile.TemporaryDirectory(prefix="cogant-wheel-smoke-") as directory:
+        _verify_wheel(Path(directory))
+
+
+def _verify_wheel(workspace: Path) -> None:
     wheels = workspace / "wheels"
     subprocess.run(["uv", "build", "--wheel", "--out-dir", str(wheels)], cwd=INNER, check=True)
     (wheel,) = wheels.glob("cogant-*.whl")
@@ -36,8 +38,9 @@ def main() -> None:
     )
     dist = INNER / "dist"
     dist.mkdir(exist_ok=True)
-    (dist / wheel.name).write_bytes(wheel.read_bytes())
-    print(f"Installed wheel smoke passed: {wheel}")
+    verified = dist / wheel.name
+    verified.write_bytes(wheel.read_bytes())
+    print(f"Installed wheel smoke passed: {verified}")
 
 
 if __name__ == "__main__":
