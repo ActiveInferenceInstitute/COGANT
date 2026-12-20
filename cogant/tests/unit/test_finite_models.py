@@ -172,8 +172,25 @@ def test_declared_axes_can_be_independently_reordered_and_relabelled(
         )
 
 
-def test_swapping_action_data_changes_the_prediction_for_the_same_action_label(
+@pytest.mark.parametrize(
+    "signal,selected,forecasts",
+    [
+        # Alarm reveals "hot": equal EFE keeps the first label, but its forecast changes.
+        pytest.param("alarm", ("heat", "heat"), ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0)), id="tie"),
+        # Dim weights the prior in the ratio 8:18:1. The winning slice follows its new label.
+        pytest.param(
+            "dim",
+            ("heat", "cool"),
+            ((6 / 54, 13 / 54, 35 / 54),) * 2,
+            id="strict-ranking",
+        ),
+    ],
+)
+def test_swapping_action_data_routes_scores_and_forecasts(
     noisy_sensor: FiniteModelSpec,
+    signal: str,
+    selected: tuple[str, str],
+    forecasts: tuple[tuple[float, ...], tuple[float, ...]],
 ) -> None:
     model = compile_finite_model(noisy_sensor)
     data = model.model_dump(mode="json")
@@ -182,15 +199,14 @@ def test_swapping_action_data_changes_the_prediction_for_the_same_action_label(
             cell[0], cell[1] = cell[1], cell[0]
     swapped = FiniteModel.model_validate(data)
 
-    # An alarm reveals "hot". Both destinations have the same EFE, so the runtime chooses
-    # the first action label either way; its next-state forecast still depends on the slice.
-    for artifact, target in ((model, "cold"), (swapped, "warm")):
+    scores = []
+    for artifact, action, forecast in zip((model, swapped), selected, forecasts, strict=True):
         runtime = artifact.to_runtime()
-        step = runtime.step(runtime.D, obs_idx=artifact.observations.index("alarm"))
-        assert artifact.actions[step.action] == "heat"
-        assert dict(zip(artifact.states, step.state_dist, strict=True)) == {
-            state: float(state == target) for state in noisy_sensor.states
-        }
+        step = runtime.step(runtime.D, obs_idx=artifact.observations.index(signal))
+        assert artifact.actions[step.action] == action
+        assert step.state_dist == pytest.approx(forecast)
+        scores.append(step.policy_scores)
+    assert scores[1] == pytest.approx(scores[0][::-1])
 
 
 def test_transition_columns_match_an_independent_toggle_program(toggle: FiniteModelSpec) -> None:
