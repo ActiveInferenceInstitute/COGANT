@@ -46,7 +46,7 @@ curl -fLSs "$producer/gnn_bootstrap.py" -o "$proof_dir/gnn_bootstrap.py"
 curl -fLSs "$producer/v6.0.0-source-manifest.json" -o "$proof_dir/v6.0.0-source-manifest.json"
 (
   cd "$proof_dir"
-  sha256sum --check --strict <<'SUMS'
+  shasum -a 256 --check --strict <<'SUMS'
 e04e9114c860a622f26ee8d323ac44b77c6484f5a29bdc7654fb298a9b58c3b2  gnn_bootstrap.py
 2913aceadb5d3396b718cef1f4185bd9e0eff4fd85c141167a4ec3cfbc1e5d03  v6.0.0-source-manifest.json
 SUMS

@@ -10,6 +10,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  UV_PYTHON: "3.12"
+  UV_LOCKED: "1"
+
 jobs:
   check-metrics:
     runs-on: ubuntu-24.04
@@ -22,21 +26,17 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # ``prune-cache: true`` restores the pre-v9 setup-uv default.
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "latest"
-          prune-cache: true
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv and Python
+        uses: ActiveInferenceInstitute/.github/.github/actions/setup-python-uv@7159e67315330aac8e414aebae0ad1e999a41448 # Institute setup, 2026-11-07
         with:
           python-version: "3.12"
+          working-directory: "cogant"
+          enable-cache: "true"
 
       - name: Install dependencies
         working-directory: cogant
-        run: uv sync --all-extras
+        run: uv sync --locked --extra dev
 
       - name: Check METRICS.yaml is not out-of-sync
         working-directory: cogant
-        run: uv run python ../tools/check_metrics_fresh.py
+        run: uv run python ../tools/check_metrics_fresh.py --fail-on-dirty

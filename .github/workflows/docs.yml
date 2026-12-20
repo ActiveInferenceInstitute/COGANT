@@ -21,6 +21,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  UV_PYTHON: "3.12"
+  UV_LOCKED: "1"
+
 jobs:
   deploy:
     # Run on direct push, or when triggered by a successful CI run
@@ -55,18 +59,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # setup-uv v10 ``enable-cache: auto`` skips the cache for
-      # ``workflow_run`` events (cache-poisoning guard) and keeps it for
-      # ``push``; ``prune-cache: true`` restores the pre-v9 pruning default.
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "latest"
-          prune-cache: true
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv and Python
+        uses: ActiveInferenceInstitute/.github/.github/actions/setup-python-uv@7159e67315330aac8e414aebae0ad1e999a41448 # Institute setup, 2026-11-07
         with:
           python-version: "3.12"
+          working-directory: "cogant"
+          enable-cache: "false"
 
       - name: Build docs
         # Same arm as CI and local runs; ``--prepare`` performs the one

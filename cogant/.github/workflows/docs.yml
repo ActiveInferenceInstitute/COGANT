@@ -18,6 +18,10 @@ concurrency:
 
 # Action versions track ../../../.github/workflows/AGENTS.md. Every action is
 # pinned to a full commit SHA with its resolved release in a trailing comment.
+env:
+  UV_PYTHON: "3.12"
+  UV_LOCKED: "1"
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -26,11 +30,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Set up uv and Python
+        uses: ActiveInferenceInstitute/.github/.github/actions/setup-python-uv@7159e67315330aac8e414aebae0ad1e999a41448 # Institute setup, 2026-11-07
         with:
-          prune-cache: true
+          python-version: "3.12"
+          working-directory: "."
+          enable-cache: "false"
+
       - name: Build site
-        run: uv run --with mkdocs-material --with 'mkdocstrings[python]' mkdocs build
+        run: uv run --locked --extra dev mkdocs build --strict
       # upload-pages-artifact v4+ leaves dotfiles out of the Pages tarball by
       # default; the MkDocs ``site/`` output does not rely on any.
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
