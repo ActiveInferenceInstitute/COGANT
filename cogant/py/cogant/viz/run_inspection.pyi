@@ -1,0 +1,3 @@
+from typing import Any
+
+def render_inspection(report: dict[str, Any]) -> str: ...

@@ -34,6 +34,7 @@ to the [docs site home](cogant/docs/index.md):
 [Installation](cogant/docs/getting-started/installation.md) ·
 [Quickstart](cogant/docs/getting-started/quickstart.md) ·
 [CLI reference](cogant/docs/cli_reference.md) ·
+[Inspect and compare saved runs](cogant/docs/cli/inspect_run.md) ·
 [FAQ](cogant/docs/faq.md).
 
 ## Status

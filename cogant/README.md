@@ -144,47 +144,56 @@ from this package root or `./run_all.sh` from the COGANT project root.
 
 ## CLI surface
 
-`cogant --help` is ground truth. The Typer app in
-[`py/cogant/cli/main.py`](py/cogant/cli/main.py) currently registers **26 top-level commands** directly on `app` (17 plain `@app.command()` + 9 with an explicit name — 6 positional like `@app.command("analyze-static")`, 3 via `name=`) plus the `plugin` sub-typer (2 leaves: `list`, `info`) and the `migrate` sub-typer (1 leaf), for **29 leaf commands total**:
+Run `cogant --help` for the commands available in your installation.
+The [command index](docs/cli/command_index.md) links to the full reference.
+To review an existing translation, use [`cogant inspect-run`](docs/cli/inspect_run.md).
+
+```bash
+cogant inspect-run output/calculator
+cogant inspect-run output/calculator --check-exports output/calculator --format json
+```
 
 | Command | Purpose |
 | --- | --- |
 | `init` | Initialize a new COGANT project (guided first-time setup). |
 | `doctor` | Diagnose the COGANT runtime environment (Python, uv, tree-sitter, Rust, disk). |
 | `scan` | Scan a repository and print a quick summary. |
-| `extract-static` | Run static analysis only (AST, type inference, symbol tables). |
+| `extract-static` | Summarize Python modules and symbols. Use `--output` to export artifacts. |
 | `extract-dynamic` | Run dynamic analysis (coverage databases, runtime traces). |
 | `graph` | Build and summarise the program dependency graph. |
 | `translate` | Full pipeline: ingest → static → normalize → graph → dynamic → translate → statespace → process → export → validate. |
-| `analyze` | Alias for `translate`; accepts `--incremental <git-ref>` for per-commit CI re-runs. |
+| `analyze` | Run the analysis pipeline with optional incremental reuse of an unchanged snapshot. |
+| `infer` | Run the matrices from a GNN model and produce an [inference trace](docs/api/inference.md). |
 | `statespace` | Compile an Active Inference state-space model (S, O, A, π). |
 | `process` | Extract the pipeline / execution process model from a repository. |
-| `export-gnn` | Re-export a previously generated GNN bundle in a different format. |
+| `export-gnn` | Re-export an existing bundle as JSON, a Markdown summary or both. |
 | `render` | Render an interactive HTML site from a bundle. |
 | `viz` | Generate PNGs for every Mermaid / SVG / dot / network artifact in a run. |
-| `validate` | Run validation checks on a bundle, run directory, or GNN package. |
+| `validate` | Check the structure of a saved bundle or validate a GNN package. |
+| `inspect-run` | [Inspect a saved run](docs/cli/inspect_run.md), compare a baseline and optionally verify exported files. |
 | `diff` | Compare two bundles or output directories and report drift. |
 | `changed` | List files changed since a git ref (incremental analysis helper). |
 | `explain` | Explain why a node was assigned its Active Inference role. |
 | `benchmark` | Benchmark pipeline wall-clock performance over several runs. |
 | `analyze-static` | Run only the static-analysis stages and report findings. |
-| `analyze-graph` | Run the graph-construction stage and print adjacency summary. |
-| `visualize` | Render interactive SVG/HTML visualizations of program graph and matrices. |
-| `export` | Export GNN bundle to a specified format (json, jsonl, parquet, graphml). |
+| `analyze-graph` | Load or build a program graph and report metrics, centrality, cycles and hotspots. |
+| `visualize` | Render a graph as Mermaid, PNG, SVG, PDF or HTML. |
+| `export` | Write graph exports and a manifest for the requested formats. |
 | `reverse` | Synthesize a Python package from a GNN markdown file. |
-| `roundtrip` | Verify forward-reverse-forward round-trip status and invariants. |
+| `roundtrip` | Measure role preservation and check strict structural invariants separately. |
 | `version` | Print the COGANT version and exit. |
 | `upstream-gnn` | Re-run the Active Inference Institute 25-step upstream GNN pipeline (`python -m gnn.main`) on an existing `gnn_package/` directory. |
 
-Plus two sub-typer groups attached via `app.add_typer`:
+The [CLI entry point](py/cogant/cli/main.py) also registers these groups.
 
-| Group | Leaf commands |
+| Group | Subcommands |
 | --- | --- |
+| `finite` | [`finite compile` and `finite verify`](docs/api/finite_models.md) |
 | `plugin` | `plugin list`, `plugin info` |
-| `migrate` | `migrate` (single default leaf for bundle schema migrations) |
+| `migrate` | `migrate migrate` |
 
-The `analyze` / `translate` subcommand accepts `--incremental <git-ref>` (equivalent to
-`PipelineConfig.incremental_since`) for per-commit CI re-runs over a Git diff.
+Both `analyze` and `translate` accept `--incremental <git-ref>`.
+See the [analysis options](docs/cli/commands.md#analyze) for cache behavior.
 
 ## Architecture
 

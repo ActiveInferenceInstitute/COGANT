@@ -2,6 +2,14 @@
 
 Generates interactive HTML visualizations of program graphs, semantic models, process timelines, and validation reports. Supports multiple visualization formats and self-contained HTML with embedded charts and Mermaid diagrams.
 
+## Reviewing saved runs
+
+[`cogant inspect-run`](../../../docs/cli/inspect_run.md) produces a portable,
+self-contained report with a directed graph explorer, searchable changes, stage
+durations, mapping counts and digest checks. The renderer in `run_inspection.py`
+consumes the plain dictionary from `cogant.api.inspect_run`. Its SVG and controls
+require no external assets or plotting libraries.
+
 ## API
 
 GraphVisualizer renders program graphs as interactive D3.js visualizations with node clustering, edge filtering, pan/zoom, and tooltips. Includes methods for D3Node and D3Link representation.
