@@ -3,33 +3,33 @@
 # DO NOT EDIT BY HAND. Run: cd cogant && uv run python ../tools/regenerate_metrics.py
 
 schema_version: '1.0'
-generated_at: '2026-12-20T18:39:07.722974Z'
-generator_git_sha: 3b57ea8761fc2b6f4b01c29fa3d40ee5d771be8b
+generated_at: '2026-12-20T20:36:13.924481Z'
+generator_git_sha: a87806ad368b6a8eb7c75659239d95e99073f00c
 cogant_version: 0.8.0
 package:
   name: cogant
   version: 0.8.0
   python_min: '3.12'
 testing:
-  test_count_total: 10458
-  test_count_passing: 10401
+  test_count_total: 10491
+  test_count_passing: 10439
   test_count_failing: 0
-  test_count_skipped: 57
+  test_count_skipped: 52
   test_count_xfailed: 0
   test_count_xpassed: 0
-  test_files_unit: 396
+  test_files_unit: 399
   test_files_integration: 30
   test_files_property: 11
   test_files_fuzz: 1
-  coverage_percent: 93.47
+  coverage_percent: 93.51
   mypy_strict_errors: 0
   ruff_violations: 0
 codebase:
-  python_source_files: 274
-  python_loc: 88944
+  python_source_files: 276
+  python_loc: 89221
   public_modules: 217
   public_classes: 448
-  public_functions: 1307
+  public_functions: 1315
 pipeline:
   stage_count: 10
   translation_rules: 22
@@ -499,7 +499,7 @@ literature:
   source: cogant/docs/evaluation/LITERATURE.md
   bibliography_entries: 104
 benchmark:
-  suite_runtime_s: 2232.31
+  suite_runtime_s: 1592.63
   shipped_fixture_count: 12
   benchmark_suite_file: suite_20261015.md
   benchmark_python_version: 3.12.13

@@ -45,7 +45,7 @@ The interpreters in @tbl:python-interpreter-matrix are listed in the `classifier
 | `cogant.validate.integrity` | 140 | 96% |
 | `cogant.validate.schema_check` | 103 | 96% |
 | `cogant.validate.provenance_check` | 73 | 100% |
-| `cogant.viz.png.mermaid` | 505 | 78% |
+| `cogant.viz.png.mermaid` | 501 | 78% |
 | `cogant.viz.png.program_graph` | 284 | 87% |
 | `cogant.viz.png.state_space` | 452 | 92% |
 | `cogant.viz.matrix_view` | 324 | 92% |
@@ -57,7 +57,7 @@ The interpreters in @tbl:python-interpreter-matrix are listed in the `classifier
 | `cogant.gnn.execution` | 47 | 100% |
 | `cogant.gnn.runner` | 88 | 100% |
 | `cogant.reverse.fenced` | 90 | 91% |
-| `cogant.viz.inference_view` | 70 | 96% |
+| `cogant.viz.inference_view` | 71 | 96% |
 
 : Statement coverage of load-bearing modules (offline v{{VERSION}} run, {{METRICS_GENERATED_AT}}). {#tbl:coverage-stmt-modules}
 
