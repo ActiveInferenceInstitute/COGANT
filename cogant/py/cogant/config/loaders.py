@@ -10,18 +10,22 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from pydantic import ValidationError
+
 try:
     import yaml  # type: ignore[import-untyped]
 except ImportError:  # pragma: no cover - exercised by dependency checks
     yaml = None
 
 from .pipeline import PipelineConfig
-from .presets import PRESETS
+from .presets import PRESETS as PRESETS
+from .presets import get_preset
 from .schema import (
     CogantConfig,
     ExportConfig,
     ProjectConfig,
     ValidationConfig,
+    _MissingServerAuth,
 )
 
 HAS_YAML = yaml is not None
@@ -95,6 +99,33 @@ def _require_mapping(data: Any, source: str) -> dict[str, Any]:
     if not isinstance(data, Mapping) or isinstance(data, (list, tuple)):
         raise ConfigLoadError(f"Configuration at {source} must be a mapping/object")
     return dict(data)
+
+
+def _validation_error(exc: ValidationError, source: str) -> ConfigLoadError:
+    # Avoid including the entire input mapping (possibly server credentials)
+    # in a CLI diagnostic. Keep field paths and actionable schema messages.
+    details = "; ".join(
+        f"{'.'.join(map(str, error['loc']))}: {error['msg']}"
+        for error in exc.errors(include_input=False)
+    )
+    return ConfigLoadError(f"Invalid project configuration ({source}): {details}")
+
+
+def _merge_layer(base: Mapping[str, Any], layer: Mapping[str, Any], source: str) -> dict[str, Any]:
+    """Reject invalid values even when a later layer would overwrite them."""
+    data = _require_mapping(layer, source)
+    _warn_reserved_keys(data, source)
+    try:
+        ProjectConfig.model_validate(data)
+    except ValidationError as exc:
+        # Hosts and credentials may intentionally come from separate sources.
+        # The final model always enforces this cross-field constraint.
+        if any(
+            not isinstance(error.get("ctx", {}).get("error"), _MissingServerAuth)
+            for error in exc.errors(include_input=False)
+        ):
+            raise _validation_error(exc, source) from exc
+    return _deep_merge(base, data)
 
 
 class ConfigLoader:
@@ -175,15 +206,6 @@ class ConfigLoader:
         return result
 
     @staticmethod
-    def _base(preset: str) -> dict[str, Any]:
-        try:
-            selected = PRESETS[preset]
-        except KeyError as exc:
-            available = ", ".join(PRESETS)
-            raise ConfigLoadError(f"Unknown preset '{preset}'. Available: {available}") from exc
-        return selected.model_dump(mode="python")
-
-    @staticmethod
     def load_project_config(
         path: str | Path | None = None,
         *,
@@ -192,32 +214,26 @@ class ConfigLoader:
         environment: Mapping[str, str] | None = None,
         cli: Mapping[str, Any] | None = None,
     ) -> ProjectConfig:
-        """Load one validated model using defaults < preset < file < env < CLI.
+        """Load defaults < preset < file < environment < overrides < CLI.
 
         User-supplied layers (file, environment, overrides, CLI) that set a
         reserved per-stage ``pipeline`` section emit a
         :class:`ReservedConfigWarning`; presets never do.
         """
-        data = ConfigLoader._base(preset)
+        data = ConfigLoader.load_preset(preset).model_dump(mode="python")
         if path is not None:
-            file_data = ConfigLoader._read_file(path)
-            _warn_reserved_keys(file_data, str(path))
-            data = _deep_merge(data, file_data)
+            data = _merge_layer(data, ConfigLoader._read_file(path), str(path))
         env_data = ConfigLoader._environment(environment if environment is not None else os.environ)
-        _warn_reserved_keys(env_data, "environment")
-        data = _deep_merge(data, env_data)
+        if env_data:
+            data = _merge_layer(data, env_data, "environment")
         if overrides is not None:
-            override_data = dict(overrides)
-            _warn_reserved_keys(override_data, "overrides")
-            data = _deep_merge(data, override_data)
+            data = _merge_layer(data, overrides, "overrides")
         if cli is not None:
-            cli_data = dict(cli)
-            _warn_reserved_keys(cli_data, "CLI")
-            data = _deep_merge(data, cli_data)
+            data = _merge_layer(data, cli, "CLI")
         try:
             return ProjectConfig.model_validate(data)
-        except Exception as exc:  # Pydantic exposes several validation subclasses
-            raise ConfigLoadError(f"Invalid project configuration: {exc}") from exc
+        except ValidationError as exc:
+            raise _validation_error(exc, "merged") from exc
 
     @staticmethod
     def load_from_yaml(path: str | Path) -> ProjectConfig:
@@ -256,17 +272,16 @@ class ConfigLoader:
     @staticmethod
     def load_preset(name: str) -> ProjectConfig:
         try:
-            return PRESETS[name]
-        except KeyError as exc:
-            available = ", ".join(PRESETS)
-            raise ConfigLoadError(f"Unknown preset '{name}'. Available: {available}") from exc
+            return get_preset(name)
+        except ValueError as exc:
+            raise ConfigLoadError(str(exc)) from exc
 
     @staticmethod
     def build_cogant_config(
         config_dict: Mapping[str, Any] | None = None, preset: str | None = None
     ) -> CogantConfig:
         return ConfigLoader.load_project_config(
-            preset=preset or "default", overrides=config_dict or {}
+            preset="default" if preset is None else preset, overrides=config_dict
         ).cogant
 
     @staticmethod
@@ -274,7 +289,7 @@ class ConfigLoader:
         config_dict: Mapping[str, Any] | None = None, preset: str | None = None
     ) -> PipelineConfig:
         return ConfigLoader.load_project_config(
-            preset=preset or "default", overrides=config_dict or {}
+            preset="default" if preset is None else preset, overrides=config_dict
         ).pipeline
 
     @staticmethod
@@ -282,7 +297,7 @@ class ConfigLoader:
         config_dict: Mapping[str, Any] | None = None, preset: str | None = None
     ) -> ExportConfig:
         return ConfigLoader.load_project_config(
-            preset=preset or "default", overrides=config_dict or {}
+            preset="default" if preset is None else preset, overrides=config_dict
         ).export
 
     @staticmethod
@@ -290,5 +305,5 @@ class ConfigLoader:
         config_dict: Mapping[str, Any] | None = None, preset: str | None = None
     ) -> ValidationConfig:
         return ConfigLoader.load_project_config(
-            preset=preset or "default", overrides=config_dict or {}
+            preset="default" if preset is None else preset, overrides=config_dict
         ).validation

@@ -375,3 +375,37 @@ def test_compatibility_default_skip_dynamic_shape():
     assert "ingest" in cfg.stages
     assert cfg.skip_stages == []
     assert cfg.plugins == {}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"stages": ["ingest", "ingest"]},
+        {"skip_stages": ["bogus"]},
+        {"output_dir": "../outside"},
+        {"min_confidence": 1.2},
+        {"graph": {"max_nodes": 0}},
+    ],
+)
+def test_override_revalidates_supplied_fields(change) -> None:
+    with pytest.raises(ValidationError):
+        PipelineConfig().override(**change)
+
+
+def test_override_materializes_nested_models_and_isolates_lists() -> None:
+    base = PipelineConfig()
+    changed = base.override(graph={"max_nodes": 23})
+    assert isinstance(changed.graph, GraphConfig)
+    assert changed.graph.max_nodes == 23
+    changed.stages.clear()
+    changed.ingest.include_extensions.append(".local")
+    assert base.stages
+    assert ".local" not in base.ingest.include_extensions
+
+
+@pytest.mark.parametrize(
+    "section", ["ingest", "graph", "translate", "statespace", "gnn", "reverse"]
+)
+def test_reserved_sections_reject_unknown_fields(section: str) -> None:
+    with pytest.raises(ValidationError, match="unknown_setting"):
+        PipelineConfig.from_dict({section: {"unknown_setting": True}})

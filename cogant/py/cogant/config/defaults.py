@@ -2,34 +2,22 @@
 
 from __future__ import annotations
 
+from cogant.pipeline import RUNNER_STAGES
+
 from .pipeline import PipelineConfig
+from .presets import PRESETS as PRESETS
+from .presets import get_preset as get_preset
 from .schema import (
     CogantConfig,
     ExportConfig,
     ExportFormat,
     LanguageConfig,
-    LogLevel,
     ProjectConfig,
     ValidationConfig,
     ValidationLevel,
 )
 
-DEFAULT_COGANT_CONFIG = CogantConfig(
-    version="1.0.0",
-    environment="production",
-    log_level=LogLevel.INFO,
-    max_workers=4,
-    max_memory_mb=4096,
-    max_graph_nodes=100_000,
-    timeout_seconds=300.0,
-    enable_caching=True,
-    cache_ttl_hours=24,
-    enable_provenance_tracking=True,
-    enable_validation=True,
-    enable_gnn_export=True,
-    strict_schema_validation=True,
-    fail_on_warnings=False,
-)
+DEFAULT_COGANT_CONFIG = CogantConfig()
 
 DEFAULT_PYTHON_CONFIG = LanguageConfig(
     language="python",
@@ -52,18 +40,7 @@ DEFAULT_LANGUAGE_CONFIGS = {
     "java": DEFAULT_JAVA_CONFIG,
 }
 
-DEFAULT_STAGES = [
-    "ingest",
-    "static",
-    "normalize",
-    "graph",
-    "dynamic",
-    "translate",
-    "statespace",
-    "process",
-    "export",
-    "validate",
-]
+DEFAULT_STAGES = list(RUNNER_STAGES)
 
 DEFAULT_PIPELINE_CONFIG = PipelineConfig(
     stages=DEFAULT_STAGES,
@@ -71,13 +48,8 @@ DEFAULT_PIPELINE_CONFIG = PipelineConfig(
     graph={"max_nodes": 100_000, "max_edges": 500_000},
     render_visualizations=True,
 )
-MINIMAL_PIPELINE_CONFIG = PipelineConfig(
-    stages=["ingest", "static", "normalize", "graph", "export", "validate"],
-    skip_dynamic=True,
-    render_visualizations=False,
-    output_dir="output",
-)
-COMPREHENSIVE_PIPELINE_CONFIG = DEFAULT_PIPELINE_CONFIG
+MINIMAL_PIPELINE_CONFIG = get_preset("minimal").pipeline
+COMPREHENSIVE_PIPELINE_CONFIG = DEFAULT_PIPELINE_CONFIG.model_copy(deep=True)
 
 DEFAULT_EXPORT_CONFIG = ExportConfig(
     primary_format=ExportFormat.JSON,
@@ -88,16 +60,8 @@ DEFAULT_EXPORT_CONFIG = ExportConfig(
     include_metadata=True,
     include_statistics=True,
 )
-MINIMAL_EXPORT_CONFIG = ExportConfig(
-    primary_format=ExportFormat.JSON,
-    output_dir="output",
-    create_bundle=False,
-    compression="none",
-    include_provenance=True,
-    include_metadata=True,
-    include_statistics=False,
-)
-GNN_EXPORT_CONFIG = DEFAULT_EXPORT_CONFIG
+MINIMAL_EXPORT_CONFIG = get_preset("minimal").export
+GNN_EXPORT_CONFIG = get_preset("gnn-focused").export
 
 DEFAULT_VALIDATION_CONFIG = ValidationConfig(
     level=ValidationLevel.STRICT,
@@ -112,19 +76,8 @@ DEFAULT_VALIDATION_CONFIG = ValidationConfig(
     fail_on_error=True,
     use_upstream_gnn_validator=False,
 )
-STRICT_VALIDATION_CONFIG = DEFAULT_VALIDATION_CONFIG
-LENIENT_VALIDATION_CONFIG = ValidationConfig(
-    level=ValidationLevel.MODERATE,
-    validate_schema=True,
-    validate_references=True,
-    min_provenance_coverage=0.5,
-    min_mean_confidence=0.5,
-    check_missing_mappings=False,
-    check_unobservable_state=False,
-    generate_report=True,
-    fail_on_error=True,
-    use_upstream_gnn_validator=False,
-)
+STRICT_VALIDATION_CONFIG = DEFAULT_VALIDATION_CONFIG.model_copy(deep=True)
+LENIENT_VALIDATION_CONFIG = get_preset("minimal").validation
 
 DEFAULT_PROJECT_CONFIG = ProjectConfig(
     cogant=DEFAULT_COGANT_CONFIG,
@@ -132,15 +85,3 @@ DEFAULT_PROJECT_CONFIG = ProjectConfig(
     export=DEFAULT_EXPORT_CONFIG,
     validation=DEFAULT_VALIDATION_CONFIG,
 )
-
-# A single registry is exposed from this module for callers that historically
-# imported defaults.  The values are typed ProjectConfig instances.
-from .presets import PRESETS  # noqa: E402
-
-
-def get_preset(name: str) -> ProjectConfig:
-    """Return a validated project configuration for a named preset."""
-    if name not in PRESETS:
-        available = ", ".join(PRESETS)
-        raise ValueError(f"Unknown preset '{name}'. Available: {available}")
-    return PRESETS[name]

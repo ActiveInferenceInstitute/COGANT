@@ -16,7 +16,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 _TOOLS_DIR = Path(__file__).resolve().parent
@@ -166,7 +166,12 @@ def _audit_generated(generated_dir: Path) -> list[str]:
     if not generated_dir.exists():
         findings.append(f"{_display_path(generated_dir)}: generated manuscript directory missing")
         return findings
-    generated_records: dict[str, list[int]] = defaultdict(list)
+    # --keep-combined leaves the Pandoc input alongside its source chapters.
+    # Check both representations and reject stale, missing or duplicated headings.
+    combined = generated_dir / "_render_combined.md"
+    chapter_headings: Counter[str] = Counter()
+    combined_headings: Counter[str] = Counter()
+    records: dict[Path, dict[str, list[int]]] = defaultdict(lambda: defaultdict(list))
     for path in sorted(generated_dir.glob("*.md")):
         if path.name in SKIP_NAMES:
             continue
@@ -177,19 +182,25 @@ def _audit_generated(generated_dir: Path) -> list[str]:
                 findings.append(_finding(path, line_no, f"unresolved generated formal reference {match.group(0)!r}"))
             generated = GENERATED_FORMAL_RE.match(line)
             if generated:
+                headings = combined_headings if path == combined else chapter_headings
+                headings[generated.group(0)] += 1
                 reference = generated.group("reference")
                 number_match = re.search(r"\s(\d+)$", reference)
                 if number_match:
                     display_kind = reference[: number_match.start()].strip()
-                    generated_records[display_kind].append(int(number_match.group(1)))
+                    document = combined if path == combined else generated_dir
+                    records[document][display_kind].append(int(number_match.group(1)))
                 else:
                     findings.append(_finding(path, line_no, f"generated formal heading lacks numeric reference {reference!r}"))
-    for display_kind, numbers in sorted(generated_records.items()):
-        expected = list(range(1, len(numbers) + 1))
-        if numbers != expected:
-            findings.append(
-                f"{_display_path(generated_dir)}: generated {display_kind!r} numbers are not contiguous: {numbers}"
-            )
+    if combined.is_file() and combined_headings != chapter_headings:
+        findings.append(_finding(combined, None, "combined formal headings differ from chapters"))
+    for document, counters in records.items():
+        for display_kind, numbers in sorted(counters.items()):
+            if numbers != list(range(1, len(numbers) + 1)):
+                findings.append(
+                    f"{_display_path(document)}: generated {display_kind!r} numbers "
+                    f"are not contiguous: {numbers}"
+                )
     return findings
 
 

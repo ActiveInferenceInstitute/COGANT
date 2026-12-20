@@ -22,6 +22,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from cogant.pipeline import RUNNER_STAGES
 from cogant.translate.confidence import ConfidenceModel
 
 from .gnn import GNNConfig
@@ -31,20 +32,7 @@ from .reverse import ReverseConfig
 from .statespace import StatespaceConfig
 from .translate import TranslateConfig
 
-_DEFAULT_STAGES: list[str] = [
-    "ingest",
-    "static",
-    "normalize",
-    "graph",
-    "dynamic",
-    "translate",
-    "statespace",
-    "process",
-    "export",
-    "validate",
-]
-
-_VALID_STAGES = frozenset(_DEFAULT_STAGES)
+_VALID_STAGES = frozenset(RUNNER_STAGES)
 
 # The upstream GNN pipeline has 25 steps, indexed 0..24 (the same range the
 # CLI `--upstream-gnn-*-steps` flags accept).
@@ -71,7 +59,7 @@ class PipelineConfig(BaseModel):
 
     # --- Execution plan -------------------------------------------------
     stages: list[str] = Field(
-        default_factory=lambda: list(_DEFAULT_STAGES),
+        default_factory=lambda: list(RUNNER_STAGES),
         description="Stages to execute in order",
     )
     skip_stages: list[str] = Field(
@@ -291,4 +279,7 @@ class PipelineConfig(BaseModel):
         unknown = set(kwargs) - set(type(self).model_fields)
         if unknown:
             raise ValueError(f"Unknown PipelineConfig fields: {sorted(unknown)}")
-        return self.model_copy(update=kwargs)
+        # Pydantic's model_copy(update=...) trusts its input. Rebuild from
+        # values so updates pass the same validators as direct construction
+        # and mutable fields are independent of the original run.
+        return type(self).model_validate({**self.model_dump(mode="python"), **kwargs})

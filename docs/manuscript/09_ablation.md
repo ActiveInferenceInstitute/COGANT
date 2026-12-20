@@ -1,6 +1,8 @@
 # Ablation study {#sec:09-ablation}
 
-This section studies how each component of the translation pipeline contributes to the observed output on the six packaged fixtures. The ablations are organised along two axes: the five **rule families** defined in @sec:02-01-formal-definitions (structural, semantic, control, behavioural, resilience) and the **fixpoint iteration cap** of the translation engine. All measurements are derived directly from the shipped validation runs in `../cogant/evaluation/figures/metrics.json` and `../cogant/docs/evaluation/ACTIVE_INFERENCE_MAPPING.md`, or from live pipeline runs on the six packaged fixtures recorded in `../cogant/evaluation/METRICS.yaml`.
+We measure how removing a rule family or limiting translation passes changes the mappings the pipeline emits. The five rule families in @sec:02-01-formal-definitions are structural, semantic, control, behavioural and resilience.
+
+The matrix table below covers three control examples and three real-world examples. The live ablation run also includes `zoo/01_simple_state` for the worked example in @sec:S02-appendix-ablation. The results are recorded by fixture in `../cogant/evaluation/METRICS.yaml`. The validation scores come from `../cogant/evaluation/figures/metrics.json`.
 
 ## Rule-family ablation
 

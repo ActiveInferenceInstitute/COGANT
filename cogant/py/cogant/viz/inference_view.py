@@ -5,15 +5,18 @@ import json
 import logging
 from pathlib import Path
 
-from cogant.runtime.inference import load_inference_trace
+from cogant.runtime.inference import inference_trace_path, load_inference_trace
 
 logger = logging.getLogger(__name__)
 
 
-def render_inference_trace_png(run_dir: Path | str) -> Path | None:
+def render_inference_trace_png(
+    run_dir: Path | str, *, layout_output: bool | None = None
+) -> Path | None:
     """Plot admitted filtering and control records from the run's exact GNN export."""
     root = Path(run_dir)
-    trace = load_inference_trace(root)
+    trace_path = inference_trace_path(root, layout_output=layout_output)
+    trace = load_inference_trace(root, layout_output=layout_output)
     try:
         import matplotlib.pyplot as plt
         from PIL import Image
@@ -107,14 +110,13 @@ def render_inference_trace_png(run_dir: Path | str) -> Path | None:
         colors = rgb.getcolors(maxcolors=16)
         nonblank = colors is None or len(colors) > 1
         diverse = colors is None
-    data = root / "data" if (root / "data").is_dir() else root
     sidecar = {
         "render_backend": "matplotlib_native",
         "degraded_renderer": False,
         "degraded_rasterization": False,
         "source_sha256": trace.source_sha256,
         "matrices_sha256": trace.matrices_sha256,
-        "trace_sha256": hashlib.sha256((data / "inference_trace.json").read_bytes()).hexdigest(),
+        "trace_sha256": hashlib.sha256(trace_path.read_bytes()).hexdigest(),
         "observation_mode": trace.mode,
         "panels": [
             {"key": key}

@@ -51,3 +51,19 @@ review_api.save_curated_bundle("output/curated.json")
 ## Dependencies
 
 Imports from ingest (RepoIngester, RepoSnapshot), graph (ProgramGraphBuilder), schemas (NodeKind, ProgramGraph, SemanticMapping), normalize (CanonicalNormalizer, LanguageFact), static (PythonASTParser), translate (TranslationEngine, ConfidenceModel, ReviewManager, translation rules), statespace (StateSpaceCompiler), process (ProcessExtractor), and validate (SchemaValidator). Also uses Typer, Rich, and standard library.
+
+## Checking pipeline evidence
+
+Check `bundle.pipeline_status`, `bundle.stage_outcomes` and `bundle.errors`
+before consuming a result. A producer can return partial output, for example
+when a parser reports errors. Validation requires a boolean verdict and
+rejects incomplete producers. A dry run records skipped stages.
+
+`bundle.metadata["artifact_manifest"]` captures the run's source identity,
+configuration, stage outcomes and export evidence. The `export_digests`
+mapping uses final paths after layout. File records include SHA-256 and
+byte count. Directory digests include sorted names, kinds and recursive member
+records. To inspect current disk contents, call `bundle.artifact_manifest()`
+again and compare the export records to the saved snapshot. Treat missing or
+unreadable exports as failures. See the [incremental cache](../cache/README.md)
+for reuse conditions.

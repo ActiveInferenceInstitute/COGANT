@@ -206,3 +206,98 @@ def test_hash_repo_different_content_different_hash(tmp_path: Path) -> None:
     h2 = hash_repo(d2)
 
     assert h1 != h2
+
+
+@pytest.mark.parametrize("damage", ["invalid_utf8", "valid_json_edit", "legacy", "wrong_key"])
+def test_corrupt_cache_is_miss_for_both_lookup_paths(tmp_path: Path, damage: str) -> None:
+    store = CacheStore(cache_dir=tmp_path)
+    key = CacheKey("/repo", "latest", "v1")
+    store.put(key, {"value": "current"})
+    path = store._path_for(key)
+    if damage == "invalid_utf8":
+        path.write_bytes(b"\xff")
+    elif damage == "wrong_key":
+        # The whole record is internally consistent but in the wrong shard.
+        different = CacheKey("/repo", "other", "v1")
+        store.put(different, {"value": "different"})
+        store._path_for(different).replace(path)
+    else:
+        record = json.loads(path.read_text())
+        if damage == "legacy":
+            del record["checksum"]
+        else:
+            record["stage_results"]["value"] = "changed"
+        path.write_text(json.dumps(record))
+
+    assert store.get(key) is None
+    assert store.get_latest(repo_path="/repo", cogant_version="v1") is None
+    assert store.stats()["misses"] == 2
+    assert store.stats()["hits"] == 0
+
+
+def test_prior_snapshot_skips_corrupt_newer_entry(tmp_path: Path) -> None:
+    store = CacheStore(cache_dir=tmp_path)
+    old = CacheKey("/repo", "old", "1")
+    new = CacheKey("/repo", "new", "1")
+    store.put(old, {"count": 1})
+    store.put(new, {"count": 2})
+    store._path_for(new).write_text("[" * 3000)
+    prior = store.get_latest(repo_path="/repo", cogant_version="1")
+    assert prior is not None
+    assert prior.key == old
+    assert prior.stage_results["count"] == 1
+
+
+@pytest.mark.parametrize(
+    "name", ["requirements.txt", "pyproject.toml", "package.json", "Cargo.toml"]
+)
+def test_default_digest_tracks_root_manifests_only(tmp_path: Path, name: str) -> None:
+    original = hash_repo(tmp_path)
+    (tmp_path / name).write_text("v1")
+    first = hash_repo(tmp_path)
+    assert first != original
+    (tmp_path / name).write_text("v2")
+    assert hash_repo(tmp_path) != first
+    assert hash_repo(tmp_path, extensions=[".py"]) == original
+
+
+def test_hash_preserves_alias_names_without_following_external_files(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "payload").write_text("x = 1\n")
+    alias = repo / "first.py"
+    alias.symlink_to("payload")
+    original = hash_repo(repo)
+    alias.rename(repo / "second.py")
+    renamed = hash_repo(repo)
+    assert renamed != original
+    (tmp_path / "outside.py").write_text("y = 2\n")
+    (repo / "outside.py").symlink_to(tmp_path / "outside.py")
+    assert hash_repo(repo) == renamed
+
+
+def test_cache_operations_preserve_unrelated_files_and_linked_shards(tmp_path: Path) -> None:
+    root = tmp_path / "mixed"
+    root.mkdir()
+    store = CacheStore(root)
+    key = CacheKey("/repo", "own", "1")
+    store.put(key, {"count": 1})
+    report = store._path_for(key).parent / "report.json"
+    report.write_text("{}")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    linked = CacheKey("/repo", "linked", "1")
+    linked_path = store._path_for(linked)
+    assert not linked_path.parent.exists()
+    linked_path.parent.symlink_to(outside, target_is_directory=True)
+    other = outside / linked_path.name
+    other.write_text("preserve")
+
+    assert store.stats()["entries"] == 1
+    assert store.invalidate(linked) is False
+    with pytest.raises(OSError, match="cache shard"):
+        store.put(linked, {"count": 2})
+    assert store.clear() == 1
+    assert store.stats()["entries"] == 0
+    assert report.read_text() == "{}"
+    assert other.read_text() == "preserve"

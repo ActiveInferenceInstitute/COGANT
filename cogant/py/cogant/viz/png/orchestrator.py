@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 
 from cogant.viz.png.config import DEFAULT_CONFIG, RenderConfig
 from cogant.viz.png.discovery import (
+    discover_layout_json,
     discover_process_model_json,
     discover_state_space_json,
     first_existing,
@@ -31,6 +32,10 @@ from cogant.viz.png.svg import render_all_svg_in_run
 logger = logging.getLogger(__name__)
 
 
+class _LayoutOptions(TypedDict, total=False):
+    layout_output: bool
+
+
 class _RendererFailureCapture(logging.Handler):
     """Scoped handler that records per-renderer warnings during a render run.
 
@@ -53,6 +58,8 @@ class _RendererFailureCapture(logging.Handler):
 def render_all_pngs(
     run_dir: Path,
     *,
+    program_graph_path: Path | None = None,
+    layout_output: bool | None = None,
     state_space: Any = None,
     process_model: Any = None,
     cfg: RenderConfig | None = None,
@@ -73,6 +80,11 @@ def render_all_pngs(
     ``process_model.json`` under ``run_dir`` (including common
     ``gnn_package/``, ``gnn_pipeline/``, ``statespace/``, ``process/``
     subdirectories).
+
+    Set ``layout_output=True`` for organized exports under ``data/``, or
+    ``False`` for flat exports. Explicit selection excludes the opposite layout
+    when discovering inputs. Supplied graph paths and model objects take
+    precedence. Omitting this option preserves legacy discovery.
 
     Returns a mapping of category → list of paths written. Most categories are
     PNGs; ``inspection_dashboard`` and ``graphical_abstract`` may include HTML
@@ -116,35 +128,52 @@ def render_all_pngs(
         "inspection_dashboard": [],
     }
 
+    # Omit the new keyword for callers using the original renderer signatures.
+    layout: _LayoutOptions = {}
+    if layout_output is not None:
+        layout["layout_output"] = layout_output
+
     ss_json: Path | None = None
     if state_space is None:
-        ss_json = discover_state_space_json(run_dir)
+        ss_json = discover_state_space_json(run_dir, **layout)
         if ss_json is not None:
             state_space = load_state_space_from_json(ss_json)
     if process_model is None:
-        pm_json = discover_process_model_json(run_dir)
+        pm_json = discover_process_model_json(run_dir, **layout)
         if pm_json is not None:
             process_model = load_process_model_from_json(pm_json)
 
-    pg_candidates = [
-        run_dir / "data" / "program_graph.json",
-        run_dir / "program_graph.json",
-        run_dir / "gnn_package" / "program_graph.json",
-        run_dir / "gnn_pipeline" / "program_graph.json",
-        run_dir / "graph" / "program_graph.json",
-    ]
-    for pg_json in pg_candidates:
-        if pg_json.is_file():
-            pg_png = pg_json.with_suffix(".png")
-            try:
-                if render_program_graph_png(pg_json, pg_png, cfg=cfg):
-                    out["program_graph"].append(pg_png)
-                root_png = run_dir / "program_graph.png"
-                if not root_png.exists() and render_program_graph_png(pg_json, root_png, cfg=cfg):
-                    out["program_graph"].append(root_png)
-            except Exception as e:  # noqa: BLE001
-                logger.warning("program_graph PNG failed: %s", e)
-            break
+    pg_json = program_graph_path
+    if pg_json is None:
+        if layout_output is not None:
+            pg_json = discover_layout_json(
+                run_dir, "program_graph.json", layout_output=layout_output
+            )
+        else:
+            pg_json = first_existing(
+                run_dir,
+                (
+                    "data/program_graph.json",
+                    "program_graph.json",
+                    "gnn_package/program_graph.json",
+                    "gnn_pipeline/program_graph.json",
+                    "graph/program_graph.json",
+                ),
+            )
+    if pg_json is not None and pg_json.is_file():
+        pg_png = pg_json.with_suffix(".png")
+        try:
+            if render_program_graph_png(pg_json, pg_png, cfg=cfg):
+                out["program_graph"].append(pg_png)
+            root_png = run_dir / "program_graph.png"
+            if (
+                pg_png != root_png
+                and (layout_output is not None or not root_png.exists())
+                and render_program_graph_png(pg_json, root_png, cfg=cfg)
+            ):
+                out["program_graph"].append(root_png)
+        except Exception as e:  # noqa: BLE001
+            logger.warning("program_graph PNG failed: %s", e)
 
     try:
         out["mermaid"] = render_all_mermaid_in_run(run_dir, cfg=cfg)
@@ -172,13 +201,13 @@ def render_all_pngs(
 
         try:
             cx_png = run_dir / "connections_matrix.png"
-            matrix_json = first_existing(
-                run_dir,
-                (
-                    "gnn_package/model.gnn.json",
-                    "model.gnn.json",
-                    "data/model.gnn.json",
-                ),
+            matrix_json = (
+                discover_layout_json(run_dir, "model.gnn.json", layout_output=layout_output)
+                if layout_output is not None
+                else first_existing(
+                    run_dir,
+                    ("gnn_package/model.gnn.json", "model.gnn.json", "data/model.gnn.json"),
+                )
             )
             if render_connections_matrix_png(
                 state_space,
@@ -257,14 +286,14 @@ def render_all_pngs(
 
     try:
         cover_png = run_dir / "summary_cover.png"
-        if render_summary_cover_png(run_dir, cover_png, cfg=cfg):
+        if render_summary_cover_png(run_dir, cover_png, cfg=cfg, **layout):
             out["summary_cover"].append(cover_png)
     except Exception as e:  # noqa: BLE001
         logger.warning("summary cover PNG failed: %s", e)
 
     try:
         overview_png = run_dir / "interpretability_overview.png"
-        if render_interpretability_overview_png(run_dir, overview_png, cfg=cfg):
+        if render_interpretability_overview_png(run_dir, overview_png, cfg=cfg, **layout):
             out["interpretability_overview"].append(overview_png)
     except Exception as e:  # noqa: BLE001
         logger.warning("interpretability overview PNG failed: %s", e)
@@ -272,7 +301,7 @@ def render_all_pngs(
     try:
         from cogant.viz.inspection_dashboard import write_inspection_artifacts
 
-        inspection = write_inspection_artifacts(run_dir)
+        inspection = write_inspection_artifacts(run_dir, **layout)
         for key in ("graphical_abstract_svg", "graphical_abstract_png"):
             path = inspection.get(key)
             if path is not None:

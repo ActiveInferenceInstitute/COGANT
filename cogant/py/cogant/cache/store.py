@@ -2,7 +2,7 @@
 
 Storage layout::
 
-    <cache_dir>/<content_hash[:2]>/<content_hash>.json
+    <cache_dir>/<key_digest[:2]>/<key_digest>.json
 
 Thread safety for concurrent reads is achieved via atomic writes
 (write-to-temp then rename) and tolerant reads.
@@ -13,7 +13,9 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import tempfile
+from collections.abc import Iterator
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -76,32 +78,27 @@ class CacheStore:
 
     def get(self, key: CacheKey) -> CacheEntry | None:
         """Retrieve a cached entry, or ``None`` on miss / expiry."""
-        path = self._path_for(key)
-        if not path.is_file():
+        entry = self._read(self._path_for(key))
+        if entry is None or entry.key != key:
             self._misses += 1
             return None
-
-        try:
-            data = json.loads(path.read_text())
-        except (json.JSONDecodeError, OSError):
-            self._misses += 1
-            return None
-
-        try:
-            entry = self._deserialize(data)
-            expired = self._is_expired(entry)
-        except (KeyError, TypeError, ValueError):
-            # Corrupt or pre-contract cache entries are misses, never a
-            # reason to fail the analysis itself.
-            self._misses += 1
-            return None
-        if expired:
-            self._misses += 1
-            return None
-
         entry.hit = True
         self._hits += 1
         return entry
+
+    def _read(self, path: Path) -> CacheEntry | None:
+        """Apply the same admission checks to exact and prior-snapshot lookups."""
+        try:
+            if not path.is_file() or path.is_symlink() or path.parent.is_symlink():
+                return None
+            entry = self._deserialize(json.loads(path.read_text(encoding="utf-8")))
+            if path != self._path_for(entry.key) or self._is_expired(entry):
+                return None
+            return entry
+        except (OSError, KeyError, TypeError, ValueError, OverflowError, RecursionError):
+            # Invalid UTF-8, malformed records and older cache formats must
+            # cause a recomputation, never fail the analysis itself.
+            return None
 
     def get_latest(
         self,
@@ -120,16 +117,12 @@ class CacheStore:
         non-content contract component so a result from a different config,
         parser, rule set, package version, or repository cannot be reused.
         """
-        candidates: list[CacheEntry] = []
-        if not self._dir.is_dir():
-            self._misses += 1
-            return None
-        for path in self._dir.rglob("*.json"):
-            try:
-                entry = self._deserialize(json.loads(path.read_text()))
-                if self._is_expired(entry):
-                    continue
-            except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError):
+        # A cache can hold many complete graph snapshots. Keep only the
+        # newest match and ignore JSON outside the sharded store.
+        latest: CacheEntry | None = None
+        for path in self._entry_paths():
+            entry = self._read(path)
+            if entry is None:
                 continue
             key = entry.key
             if (
@@ -139,14 +132,14 @@ class CacheStore:
                 and key.parser_digest == parser_digest
                 and key.rule_digest == rule_digest
             ):
-                candidates.append(entry)
-        if not candidates:
+                if latest is None or entry.created_at > latest.created_at:
+                    latest = entry
+        if latest is None:
             self._misses += 1
             return None
-        entry = max(candidates, key=lambda item: item.created_at)
-        entry.hit = True
+        latest.hit = True
         self._hits += 1
-        return entry
+        return latest
 
     def put(self, key: CacheKey, stage_results: dict[str, Any]) -> CacheEntry:
         """Store *stage_results* under *key* and return the new entry."""
@@ -157,6 +150,8 @@ class CacheStore:
         )
         path = self._path_for(key)
         path.parent.mkdir(parents=True, exist_ok=True)
+        if path.parent.is_symlink():
+            raise OSError("cache shard must be a directory, not a symlink")
 
         # Atomic write: temp file in same dir, then rename. fsync before
         # rename so a crash cannot leave a zero-length/incomplete entry that
@@ -164,7 +159,7 @@ class CacheStore:
         # entries as misses, but fsync keeps the on-disk TTL/contract honest).
         fd, tmp = tempfile.mkstemp(dir=str(path.parent), suffix=".tmp")
         try:
-            with os.fdopen(fd, "w") as f:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
                 json.dump(self._serialize(entry), f)
                 f.flush()
                 os.fsync(f.fileno())
@@ -182,33 +177,56 @@ class CacheStore:
     def invalidate(self, key: CacheKey) -> bool:
         """Remove the entry for *key*. Returns ``True`` if it existed."""
         path = self._path_for(key)
-        if path.is_file():
+        if path.parent.is_symlink() or path.is_symlink() or not path.is_file():
+            return False
+        try:
             path.unlink()
-            return True
-        return False
+        except FileNotFoundError:
+            return False
+        return True
+
+    def _entry_paths(self) -> Iterator[Path]:
+        """Only visit files in the store's namespace, even in a shared directory."""
+        for shard in self._dir.glob("[0-9a-f][0-9a-f]"):
+            if shard.is_symlink() or not shard.is_dir():
+                continue
+            for path in shard.glob(f"{shard.name}*.json"):
+                if (
+                    re.fullmatch(r"[0-9a-f]{64}", path.stem)
+                    and not path.is_symlink()
+                    and path.is_file()
+                ):
+                    yield path
 
     def clear(self) -> int:
-        """Remove **all** cached entries. Returns count removed."""
+        """Remove cached entries and their empty shards. Return the count removed."""
         count = 0
-        if not self._dir.is_dir():
-            return 0
-        for json_file in self._dir.rglob("*.json"):
-            json_file.unlink()
+        shards: set[Path] = set()
+        for path in self._entry_paths():
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                continue
+            shards.add(path.parent)
             count += 1
-        # Remove empty shard directories.
-        for child in sorted(self._dir.iterdir(), reverse=True):
-            if child.is_dir() and not any(child.iterdir()):
-                child.rmdir()
+        for shard in shards:
+            try:
+                shard.rmdir()
+            except OSError:
+                # Concurrent writers or unrelated files may still need this shard.
+                continue
         return count
 
     def stats(self) -> dict[str, Any]:
         """Return cache statistics."""
         entries = 0
         total_bytes = 0
-        if self._dir.is_dir():
-            for json_file in self._dir.rglob("*.json"):
-                entries += 1
-                total_bytes += json_file.stat().st_size
+        for path in self._entry_paths():
+            try:
+                total_bytes += path.stat().st_size
+            except FileNotFoundError:
+                continue
+            entries += 1
 
         total_requests = self._hits + self._misses
         return {
@@ -238,18 +256,30 @@ class CacheStore:
     def _is_expired(self, entry: CacheEntry) -> bool:
         created = datetime.fromisoformat(entry.created_at)
         age = (datetime.now(UTC) - created).total_seconds()
-        return age > self._ttl
+        return age < 0 or age > self._ttl
 
     @staticmethod
-    def _serialize(entry: CacheEntry) -> dict[str, Any]:
-        return {
+    def _checksum(payload: dict[str, Any]) -> str:
+        """Detect accidental damage even when the JSON still parses."""
+        body = json.dumps(payload, separators=(",", ":")).encode()
+        return hashlib.sha256(body).hexdigest()
+
+    @classmethod
+    def _serialize(cls, entry: CacheEntry) -> dict[str, Any]:
+        payload = {
             "key": asdict(entry.key),
             "created_at": entry.created_at,
             "stage_results": entry.stage_results,
         }
+        return {**payload, "checksum": cls._checksum(payload)}
 
-    @staticmethod
-    def _deserialize(data: dict[str, Any]) -> CacheEntry:
+    @classmethod
+    def _deserialize(cls, data: dict[str, Any]) -> CacheEntry:
+        payload = {k: data[k] for k in ("key", "created_at", "stage_results")}
+        if not isinstance(data["stage_results"], dict):
+            raise ValueError("invalid cache payload")
+        if data["checksum"] != cls._checksum(payload):
+            raise ValueError("invalid cache checksum")
         return CacheEntry(
             key=CacheKey(**data["key"]),
             created_at=data["created_at"],

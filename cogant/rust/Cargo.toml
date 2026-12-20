@@ -18,7 +18,6 @@ edition = "2024"
 authors = ["COGANT Contributors"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/ActiveInferenceInstitute/COGANT"
-homepage = "https://github.com/ActiveInferenceInstitute/COGANT"
 
 [profile.release]
 strip = "none"

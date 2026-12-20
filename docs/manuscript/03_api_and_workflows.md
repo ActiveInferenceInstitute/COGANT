@@ -50,7 +50,9 @@ This path suits interactive notebooks and incremental debugging.
 
 Use `PipelineRunner` for scripted, reproducible batch runs where all stages are configured up front and the end-state is a single `Bundle`. It is the right choice when a user wants to process many repositories with a fixed configuration, wire COGANT into CI, or make ordered stage execution and plugin settings explicit enough to review. Because the whole run is described by a single `PipelineConfig`, it can be checked into version control and replayed without manual intervention on the same inputs and environment.
 
-`PipelineRunner` with `PipelineConfig` runs an ordered list of {{STAGE_COUNT}} stages (`ingest`, `static`, `normalize`, `graph`, `dynamic`, `translate`, `statespace`, `process`, `export`, `validate`). The `dynamic` stage is optional (`PipelineConfig.skip_dynamic` or `--no-dynamic` CLI flag) and merges coverage/traces to enrich confidence and mappings. Configuration can skip stages, attach plugin settings per language, set `output_dir`, verbosity, and dry-run mode. Results aggregate into a **Bundle** with `stage_results`, error lists, and accessors described below.
+`PipelineRunner` with `PipelineConfig` runs an ordered list of {{STAGE_COUNT}} stages (`ingest`, `static`, `normalize`, `graph`, `dynamic`, `translate`, `statespace`, `process`, `export`, `validate`). The `dynamic` stage is optional (`PipelineConfig.skip_dynamic` or `--no-dynamic` CLI flag) and merges coverage/traces to enrich confidence and mappings. Configuration can skip stages, supply dynamic evidence paths, set `output_dir`, verbosity, and dry-run mode. Results aggregate into a **Bundle** with `stage_results`, error lists, and accessors described below.
+
+On an incremental run, COGANT checks the Git reference, input snapshot, effective configuration and exported files. A cache hit restores the serialized bundle. Python callers that need live graph objects should run the pipeline without reuse. A source change or a modified export triggers a full analysis so that unchanged modules still contribute to the graph. The tests in `cogant/tests/unit/test_incremental_full_hit_requires_exported_outputs.py` exercise this distinction.
 
 ## Bundle accessors
 
@@ -62,11 +64,11 @@ The bundle API exposes stage summaries and convenience render/export helpers, in
 - `render_site` — static HTML site with graph and model views
 - `to_json` / `save_json`
 
-For canonical 19-section Generalized Notation Notation artifacts (`model.gnn.md` plus companion JSON), use the export outputs documented in `../cogant/docs/export/README.md`; `Bundle.gnn_markdown()` is intentionally a lightweight report surface.
+For Generalized Notation Notation artifacts with upstream headers and COGANT-specific sections (`model.gnn.md` plus companion JSON), use the export outputs documented in `../cogant/docs/export/README.md`; `Bundle.gnn_markdown()` is intentionally a lightweight report surface.
 
 ## Command-line interface
 
-The CLI entry point (`cogant.cli.main`) exposes direct commands and command groups (`cogant --help`). The high-traffic paths are `cogant translate` (full pipeline, equivalent to `cogant analyze`; accepts `--incremental <git-ref>` for per-commit CI re-runs over a Git diff), `cogant validate`, `cogant reverse`, `cogant roundtrip`, and `cogant doctor` (environment diagnostics). Other commands cover scanning (`scan`, `extract-static`, `extract-dynamic`, `graph`), compilation (`statespace`, `process`, `finite`), re-export (`export-gnn`, `export`), static/graph analytics (`analyze-static`, `analyze-graph`), visualization (`render`, `viz`, `visualize`, `diff`), review (`explain`), upstream interop (`upstream-gnn` — drives the upstream `generalized-notation-notation` 25-step pipeline against an existing `gnn_package/`, also exposed as `--upstream-gnn-pipeline` on `translate` / `analyze` / `validate`), and lifecycle management (`init`, `plugin`, `migrate`, `benchmark`, `changed`). Exact flags live in `../cogant/docs/cli/README.md` and `../cogant/docs/cli_reference.md`; the manuscript does not duplicate them to avoid drift.
+The CLI entry point (`cogant.cli.main`) exposes direct commands and command groups (`cogant --help`). The high-traffic paths are `cogant translate` (full pipeline, equivalent to `cogant analyze`; accepts `--incremental <git-ref>` for checked reuse of prior results), `cogant validate`, `cogant reverse`, `cogant roundtrip`, and `cogant doctor` (environment diagnostics). Other commands cover scanning (`scan`, `extract-static`, `extract-dynamic`, `graph`), compilation (`statespace`, `process`, `finite`), re-export (`export-gnn`, `export`), static/graph analytics (`analyze-static`, `analyze-graph`), visualization (`render`, `viz`, `visualize`, `diff`), review (`explain`), upstream interop (`upstream-gnn` — drives the upstream `generalized-notation-notation` 25-step pipeline against an existing `gnn_package/`, also exposed as `--upstream-gnn-pipeline` on `translate` / `analyze` / `validate`), and lifecycle management (`init`, `plugin`, `migrate`, `benchmark`, `changed`). Exact flags live in `../cogant/docs/cli/README.md` and `../cogant/docs/cli_reference.md`; the manuscript does not duplicate them to avoid drift.
 
 `cogant finite compile` accepts an authored finite-model declaration;
 `cogant finite verify` compares its compiled artifact against that declaration.
@@ -75,7 +77,7 @@ These commands expose the model-construction contract in
 callers use `compile_finite_model` and hand independent matrix copies to the
 runtime through `FiniteModel.to_runtime()`.
 
-**Per-command stage coverage (RedTeam F40 disambiguation).** Not every
+**Per-command stage coverage.** Not every
 subcommand exercises all {{STAGE_COUNT}} runner stages. `cogant translate` and
 `cogant analyze` (default form) run the full sequence enforced by
 `cogant.pipeline.RUNNER_STAGES` (and pinned by
@@ -85,13 +87,17 @@ subcommand exercises all {{STAGE_COUNT}} runner stages. `cogant translate` and
 `statespace`, `process`, `export`, `validate`); this is documented in
 its CLI docstring (`py/cogant/cli/explain.py`). `cogant statespace`
 runs `static → graph → translate → statespace` and prints a count.
-`cogant validate` runs `ingest → static → normalize → graph → validate`
-and skips the in-between translate/statespace/process stages. A
-reviewer running a non-default subcommand and observing fewer than {{STAGE_COUNT}}
-recorded stages should consult the subcommand's docstring or
-`cli_reference.md`; the {{STAGE_COUNT}}-stage claim refers specifically to
-`cogant translate` (the default `cogant analyze` form), not to every
-subcommand.
+
+`cogant validate` operates on existing artifacts. A bundle file receives
+structural checks for its target, artifacts, stage results and errors. A GNN
+package, supplied directly or found inside a run directory, receives the
+package validator’s checks. Neither path requires a new source analysis.
+
+When a directory contains results from several runs, select the layout used
+for the current translation. The batch runner carries that choice into
+`cogant viz` and the inspection dashboard. To check a plotted trajectory,
+compare the source, matrix and trace digests in
+`figures/inference_trace.figure.json` with the run manifest.
 
 ## Review API
 

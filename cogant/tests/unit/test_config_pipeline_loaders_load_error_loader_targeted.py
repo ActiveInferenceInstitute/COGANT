@@ -274,13 +274,11 @@ class TestConfigLoader:
         assert result.pipeline is not None
 
     def test_load_preset_default(self):
-        from cogant.config.loaders import ConfigLoader
+        from cogant.config import ConfigLoader, ProjectConfig
 
-        try:
-            result = ConfigLoader.load_preset("default")
-            assert isinstance(result, dict)
-        except Exception:
-            pytest.skip("preset 'default' not available")
+        result = ConfigLoader.load_preset("default")
+        assert isinstance(result, ProjectConfig)
+        assert result == ProjectConfig()
 
     def test_load_preset_unknown_raises(self):
         from cogant.config.loaders import ConfigLoader, ConfigLoadError

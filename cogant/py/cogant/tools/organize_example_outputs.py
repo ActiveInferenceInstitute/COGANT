@@ -113,8 +113,10 @@ def _rewrite_index_html(site_index: Path) -> None:
         logger.info("Patched links in %s", site_index)
 
 
-def organize_run_dir(flat_dir: Path, *, dry_run: bool = False) -> Path | None:
-    """Move artifacts from a flat run directory into ``data/``, ``diagrams/``, etc."""
+def organize_run_dir(
+    flat_dir: Path, *, dry_run: bool = False, produced: set[str] | None = None
+) -> Path | None:
+    """Move a producer's named outputs, or all known files for a standalone migration."""
     flat_dir = flat_dir.resolve()
     if not flat_dir.is_dir():
         logger.error("Not a directory: %s", flat_dir)
@@ -129,6 +131,8 @@ def organize_run_dir(flat_dir: Path, *, dry_run: bool = False) -> Path | None:
 
     plan: list[tuple[Path, Path]] = []
     for p in sorted(flat_dir.iterdir()):
+        if produced is not None and p.name not in produced:
+            continue
         if p.name.startswith(".") or p.is_dir():
             continue
         dest_name = _dest_for_file(p.name)
@@ -149,15 +153,17 @@ def organize_run_dir(flat_dir: Path, *, dry_run: bool = False) -> Path | None:
     for src, dst in plan:
         if dst.exists():
             logger.warning("Overwrite: %s", dst)
-            dst.unlink()
-        shutil.move(str(src), str(dst))
+        src.replace(dst)
         logger.info("Moved %s -> %s/", src.name, dst.parent.name)
 
     site_index = flat_dir / "site" / "index.html"
-    if site_index.is_file():
+    if site_index.is_file() and (produced is None or "index.html" in produced):
         _rewrite_index_html(site_index)
     (flat_dir / "figures").mkdir(exist_ok=True)
-    _populate_reports(flat_dir)
+    if produced is None or "gnn_package" in produced:
+        _populate_reports(flat_dir)
+    else:
+        refresh_run_summary(flat_dir)
     return flat_dir
 
 
@@ -178,6 +184,13 @@ def _populate_reports(run_dir: Path) -> None:
         except OSError as exc:
             logger.warning("could not copy %s -> reports/: %s", gnn_md, exc)
 
+    refresh_run_summary(run_dir)
+
+
+def refresh_run_summary(run_dir: Path) -> None:
+    """Update the late-written bundle summary without moving existing files."""
+    reports = run_dir / "reports"
+    reports.mkdir(exist_ok=True)
     summary_path = reports / "run_summary.md"
     try:
         summary_path.write_text(_render_run_summary(run_dir), encoding="utf-8")

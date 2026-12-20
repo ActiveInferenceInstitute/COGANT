@@ -64,6 +64,43 @@ def _json_default(obj: Any) -> Any:
     return str(obj)
 
 
+def _path_record(path: Path) -> dict[str, Any]:
+    """Stream file bytes and bind directory member names, kinds and digests."""
+    digest = hashlib.sha256()
+    size = 0
+    if path.is_symlink():
+        raise ValueError("symbolic link in exported artifact")
+    if path.is_file():
+        kind = "file"
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(65_536), b""):
+                digest.update(chunk)
+                size += len(chunk)
+    elif path.is_dir():
+        kind = "directory"
+        for child in sorted(path.iterdir()):
+            member = _path_record(child)
+            # JSON lines frame names and digests unambiguously even when
+            # filenames contain newlines or file data contains NUL bytes.
+            digest.update(json.dumps([child.name, member], sort_keys=True).encode())
+            digest.update(b"\n")
+            size += member["size_bytes"]
+    else:
+        raise FileNotFoundError(path)
+    return {"kind": kind, "sha256": digest.hexdigest(), "size_bytes": size}
+
+
+def _export_digests(paths: list[str]) -> dict[str, dict[str, Any]]:
+    """Record unreadable exports instead of silently hashing their path strings."""
+    records = {}
+    for raw in paths:
+        try:
+            records[str(raw)] = _path_record(Path(raw))
+        except (OSError, ValueError) as exc:
+            records[str(raw)] = {"error": type(exc).__name__}
+    return records
+
+
 class ArtifactKey(StrEnum):
     """Canonical keys for bundle artifacts populated by pipeline stages."""
 
@@ -141,6 +178,10 @@ class Bundle:
     metadata: dict[str, Any] = field(default_factory=dict)
     """Bundle metadata: config, timing, version."""
 
+    # Cached JSON is for serialization only. Keep live object accessors typed.
+    _cached_artifacts: dict[str, Any] = field(default_factory=dict, init=False, repr=False)
+    _cached_records: list[dict[str, Any]] = field(default_factory=list, init=False, repr=False)
+
     @property
     def pipeline_status(self) -> StageOutcome:
         """Return the conservative aggregate status for this bundle.
@@ -176,35 +217,46 @@ class Bundle:
             encoded = json.dumps(value, sort_keys=True, default=_json_default).encode("utf-8")
             return hashlib.sha256(encoded).hexdigest()
 
-        def digest_path(path: Path) -> tuple[str, int]:
-            digest = hashlib.sha256()
-            size = 0
-            if path.is_file():
-                digest.update(path.read_bytes())
-                return digest.hexdigest(), path.stat().st_size
-            if path.is_dir():
-                for child in sorted(p for p in path.rglob("*") if p.is_file()):
-                    relative = child.relative_to(path).as_posix().encode("utf-8")
-                    content = child.read_bytes()
-                    digest.update(relative)
-                    digest.update(b"\0")
-                    digest.update(content)
-                    size += len(content)
-                return digest.hexdigest(), size
-            raise FileNotFoundError(path)
+        # A full incremental hit restores stage results, not live artifacts.
+        # Keep the same evidence for its exported files as for a fresh run.
+        paths = self.stage_results.get("export", {}).get(
+            "artifacts", self.artifacts.get(ArtifactKey.EXPORT_PATHS, [])
+        )
+        errors = list(self.errors)
+        outcomes = {name: value.value for name, value in sorted(self.stage_outcomes.items())}
+        if (
+            not isinstance(paths, list)
+            or any(not isinstance(path, str | Path) or not path for path in paths)
+            or (not paths and outcomes.get("export") == StageOutcome.SUCCESS)
+        ):
+            errors.append("Cannot verify export: missing or malformed artifact paths")
+            outcomes["export"] = StageOutcome.FAILED.value
+            paths = []
+        exports = _export_digests(paths)
+        for name, evidence in exports.items():
+            if "error" in evidence:
+                errors.append(f"Cannot verify export {name}: {evidence['error']}")
+                outcomes["export"] = StageOutcome.FAILED.value
 
-        records: list[dict[str, Any]] = []
+        records = [r for r in self._cached_records if r["key"] not in self.artifacts]
         for key, value in sorted(self.artifacts.items()):
             record: dict[str, Any] = {"key": key, "kind": type(value).__name__}
-            if isinstance(value, (str, Path)):
-                candidate = Path(value)
-                if candidate.exists():
-                    digest, size = digest_path(candidate)
-                    record.update({"path": str(candidate), "sha256": digest, "size_bytes": size})
-                else:
-                    record.update({"sha256": digest_payload(value), "value": str(value)})
+            # Only declared paths denote filesystem content. Free-form
+            # strings remain data even if they name an existing directory.
+            if isinstance(value, Path) or (key == "_gnn_package_dir" and isinstance(value, str)):
+                record["path"] = str(value)
+                try:
+                    if not value:
+                        raise ValueError("empty artifact path")
+                    evidence = exports.get(str(value)) or _path_record(Path(value))
+                    record.update({k: v for k, v in evidence.items() if k != "kind"})
+                except (OSError, ValueError) as exc:
+                    record["error"] = type(exc).__name__
+                    errors.append(f"Cannot verify artifact {key}: {type(exc).__name__}")
             else:
                 record["sha256"] = digest_payload(value)
+                if isinstance(value, str):
+                    record["value"] = value
             records.append(record)
 
         config = self.metadata.get("config", {})
@@ -220,7 +272,7 @@ class Bundle:
         return {
             "schema_version": "1.0",
             "generated_at": datetime.now(UTC).isoformat(),
-            "pipeline_status": self.pipeline_status.value,
+            "pipeline_status": StageOutcome.FAILED.value if errors else self.pipeline_status.value,
             "target": target_identity,
             "source_identity": {
                 "target": target_identity,
@@ -230,11 +282,10 @@ class Bundle:
             "parser_digest": self.metadata.get("parser_digest"),
             "rule_digest": self.metadata.get("rule_digest"),
             "parser_capabilities": self.metadata.get("parser_capabilities", {}),
-            "stage_outcomes": {
-                name: outcome.value for name, outcome in sorted(self.stage_outcomes.items())
-            },
+            "stage_outcomes": outcomes,
             "artifact_digests": records,
-            "errors": list(self.errors),
+            "export_digests": exports,
+            "errors": errors,
             "reproducibility": {
                 "cogant_version": self.metadata.get("version"),
                 "python": sys.version.split()[0],
@@ -382,7 +433,7 @@ class Bundle:
         """
         data = {
             "target": self.target,
-            "artifacts": self.artifacts,
+            "artifacts": self._cached_artifacts | self.artifacts,
             "stage_results": self.stage_results,
             "stage_outcomes": self.stage_outcomes,
             "errors": self.errors,

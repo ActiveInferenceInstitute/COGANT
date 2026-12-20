@@ -14,6 +14,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  UV_PYTHON: "3.12"
+  UV_LOCKED: "1"
+
 jobs:
   perf:
     name: Graph-build benchmark
@@ -28,27 +32,24 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv and Python
+        uses: ActiveInferenceInstitute/.github/.github/actions/setup-python-uv@7159e67315330aac8e414aebae0ad1e999a41448 # Institute setup, 2026-11-07
         with:
           python-version: "3.12"
+          working-directory: "cogant"
+          enable-cache: "true"
 
-      # ``prune-cache: true`` restores the pre-v9 setup-uv default.
-      - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          enable-cache: true
-          prune-cache: true
-
-      - name: Install all extras
-        run: uv sync --extra all
+      - name: Install the core development environment
+        run: uv sync --locked --extra all
 
       - name: Run graph-build benchmark
+        shell: bash
         run: uv run python benchmarks/bench_graph_build.py 2>&1 | tee perf_results.txt
 
       - name: Upload benchmark results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: perf-results
-          path: perf_results.txt
+          path: cogant/perf_results.txt
+          if-no-files-found: error
           retention-days: 90

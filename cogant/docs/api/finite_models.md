@@ -123,8 +123,13 @@ agreement with the parsed declaration. It counts all mismatches while retaining
 only a bounded diagnostic sample. Shape and normalization checks alone would
 accept a wrong successor with unit probability; this checker rejects it.
 
-Tests additionally compare toggle and counter traces against independently
-written Python logic. This application-level check is separate from checking a
+Tests compare toggle and counter traces against independently written Python
+logic. A noisy sensor case reorders and renames the state, observation and
+action axes independently. It derives the posterior and action scores from the
+declared rows. Swapping only the transition slices changes the forecast under
+a tie and changes the winning label when one action scores strictly better.
+The validator also rejects a missing or extra action slice even when every
+remaining column sums to one. This application-level check is separate from checking a
 matrix representation of the authored tables. Neither result establishes
 behavioral equivalence for arbitrary source-code translation.
 

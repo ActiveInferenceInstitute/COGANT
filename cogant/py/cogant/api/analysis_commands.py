@@ -6,6 +6,7 @@ import json
 from dataclasses import asdict, is_dataclass
 from datetime import datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from cogant.api import orchestration
@@ -21,14 +22,6 @@ __all__ = [
     "run_visualize",
     "run_multi_export",
 ]
-
-
-_BLANK_PNG = (
-    b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01"
-    b"\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
-    b"\x00\x00\x00\rIDATx\x9cc\xf8\xff\xff?\x00\x05\xfe\x02"
-    b"\xfeA\xfa\x1f\xf3\x00\x00\x00\x00IEND\xaeB`\x82"
-)
 
 
 def _jsonable(obj: Any) -> Any:
@@ -276,19 +269,46 @@ def _graph_mermaid(graph: ProgramGraph) -> str:
     return MermaidGenerator().generate_dependency_graph(graph)
 
 
-def _minimal_pdf(path: Path, text: str) -> None:
-    content = f"BT /F1 14 Tf 72 720 Td ({text[:80]}) Tj ET"
-    body = (
-        "%PDF-1.4\n"
-        "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n"
-        "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n"
-        "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
-        "/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj\n"
-        "4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n"
-        f"5 0 obj << /Length {len(content)} >> stream\n{content}\nendstream endobj\n"
-        "xref\n0 6\n0000000000 65535 f \ntrailer << /Root 1 0 R /Size 6 >>\n%%EOF\n"
-    )
-    path.write_bytes(body.encode("latin-1", errors="replace"))
+def _render_graph(graph: ProgramGraph, output: Path, fmt: str) -> Path:
+    """Render in isolation so a failed attempt cannot admit or erase an older file."""
+    with TemporaryDirectory(dir=output.parent, prefix=".render-") as scratch:
+        directory = Path(scratch)
+        staged = directory / f"graph.{fmt}"
+        if fmt == "pdf":
+            from cogant.viz.pdf_export import PDFExporter
+
+            rendered = bool(PDFExporter().export_program_graph(graph, str(staged)))
+        else:
+            from cogant.export.svg_export import SVGExporter
+
+            svg = directory / "graph.svg"
+            candidate = SVGExporter().export_program_graph(graph, str(svg))
+            # The low-level exporter returns a DOT path without Graphviz.
+            rendered = bool(candidate and Path(candidate) == svg and svg.is_file())
+            if rendered and fmt == "png":
+                from cogant.viz.png import render_svg_file_to_png
+
+                rendered = bool(render_svg_file_to_png(svg, staged))
+            if not rendered:
+                from cogant.viz.png import RenderConfig, render_program_graph_png
+
+                # Matplotlib selects the output format by suffix. Reuse the
+                # bounded layout for both vector and raster graph exports.
+                source = _write_json(directory / "program_graph.json", program_graph_to_dict(graph))
+                rendered = bool(
+                    render_program_graph_png(
+                        source,
+                        staged,
+                        cfg=RenderConfig(write_sidecar=False),
+                        source_label="Program graph",
+                    )
+                )
+        if not rendered or not staged.is_file() or not staged.stat().st_size:
+            raise RuntimeError(
+                f"Could not render a {fmt.upper()} graph. Check the graph and install cogant[viz]."
+            )
+        staged.replace(output)
+    return output
 
 
 def run_visualize(path_or_run_dir: Path, *, output: Path, fmt: str = "mermaid") -> Path:
@@ -310,31 +330,8 @@ def run_visualize(path_or_run_dir: Path, *, output: Path, fmt: str = "mermaid") 
             encoding="utf-8",
         )
         return output
-    if fmt in {"svg", "png"}:
-        from cogant.export.svg_export import SVGExporter
-
-        svg_path = output if fmt == "svg" else output.with_suffix(".svg")
-        rendered = SVGExporter().export_program_graph(graph, str(svg_path))
-        if not rendered or not svg_path.exists():
-            svg_path.write_text(
-                "<svg xmlns='http://www.w3.org/2000/svg' width='2' height='2'/>", encoding="utf-8"
-            )
-        if fmt == "svg":
-            return output
-        from cogant.viz.png import render_svg_file_to_png
-
-        if not render_svg_file_to_png(svg_path, output):
-            output.write_bytes(_BLANK_PNG)
-        return output
-    if fmt == "pdf":
-        from cogant.viz.pdf_export import PDFExporter
-
-        rendered = PDFExporter().export_program_graph(graph, str(output))
-        if not rendered or not output.exists():
-            _minimal_pdf(
-                output, f"COGANT graph: {len(graph.nodes)} nodes, {len(graph.edges)} edges"
-            )
-        return output
+    if fmt in {"svg", "png", "pdf"}:
+        return _render_graph(graph, output, fmt)
     raise ValueError(f"unsupported visualization format: {fmt}")
 
 
@@ -354,7 +351,20 @@ def run_multi_export(
     graph_formats: list[ExportFormat] = []
     requested = [fmt.strip().lower() for fmt in formats if fmt.strip()]
     manifest: dict[str, Any] = {"schema_version": "1.0", "requested": requested, "files": {}}
-    for raw in requested:
+    for raw in dict.fromkeys(requested):
+        if raw in {"svg", "png", "pdf"}:
+            try:
+                artifact = _render_graph(graph, output_dir / f"cogant_graph.{raw}", raw)
+            except (OSError, RuntimeError, ValueError) as exc:
+                manifest.setdefault("failed", {})[raw] = str(exc)
+            else:
+                manifest["files"][raw] = str(artifact)
+            continue
+        if raw == "mermaid":
+            diagram = output_dir / "cogant_graph.mmd"
+            diagram.write_text(_graph_mermaid(graph), encoding="utf-8")
+            manifest["files"][raw] = str(diagram)
+            continue
         if raw == "jsonlines":
             jsonl_path = output_dir / "cogant_graph.jsonl"
             with jsonl_path.open("w", encoding="utf-8") as f:
@@ -377,10 +387,11 @@ def run_multi_export(
             overwrite=True,
         )
         results = exporter.export_graph(graph, config)
-        for fmt, path in results.items():
-            if path:
-                manifest["files"][fmt.value] = str(
-                    output_dir / path if not Path(path).is_absolute() else path
-                )
+        for fmt in graph_formats:
+            path = results.get(fmt)
+            if path and (output_dir / path).is_file():
+                manifest["files"][fmt.value] = str(output_dir / path)
+            else:
+                manifest.setdefault("failed", {})[fmt.value] = "Exporter produced no file"
     _write_json(output_dir / "exports_manifest.json", manifest)
     return manifest
