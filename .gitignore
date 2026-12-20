@@ -32,6 +32,12 @@ cogant/out/
 cogant/*
 !cogant/py/
 !cogant/tests/
+!cogant/evaluation/
+cogant/evaluation/*
+!cogant/evaluation/dataset/
+cogant/evaluation/dataset/*
+!cogant/evaluation/dataset/roundtrip_results.jsonl
+!cogant/evaluation/dataset/roundtrip_runtime_only.jsonl
 !cogant/examples/
 !cogant/scripts/
 cogant/scripts/*

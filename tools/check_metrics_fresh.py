@@ -333,6 +333,51 @@ def _target_identity(row: dict, name_key: str) -> tuple[str, str]:
     return row["group"], row[name_key]
 
 
+def _validate_strict_evidence(row: dict) -> None:
+    """Reject unsupported strict claims on rows carrying synthesis diagnostics."""
+    required = {
+        "role_preserved", "state_space_shape_preserved", "graph_node_edge_preserved",
+        "edge_kinds_preserved", "matrix_preserved", "matrix_shape_preserved",
+        "matrix_values_preserved", "gnn_sections_preserved", "generated_code_ok",
+        "forward_rerun_success", "typed_topology_preserved", "roles_exact",
+        "states_observed", "parsed_matrices_preserved", "initial_parameters_preserved",
+    }
+    mode = row["synthesis_mode"]
+    if mode in ("gnn-tables", "gnn-structure-v1"):
+        required.add("roles_aligned")
+    elif mode not in ("runtime", "minimal"):
+        raise ValueError(f"unknown strict synthesis_mode {mode!r}")
+
+    checks = row.get("invariants")
+    failed = row.get("failed_invariants")
+    if not isinstance(checks, dict) or not isinstance(failed, list) or not all(
+        isinstance(name, str) for name in failed
+    ):
+        raise ValueError("missing or malformed strict invariant evidence")
+    invalid = {key for key in required if checks.get(key) is not True} | required.intersection(failed)
+    if invalid:
+        raise ValueError(f"unverified strict invariants: {', '.join(sorted(invalid))}")
+    if row.get("errors") or row.get("error"):
+        raise ValueError("strict result reports verification errors")
+    if row.get("structurally_isomorphic") is not True or row.get("generated_code_ok") is not True:
+        raise ValueError("strict result lacks successful synthesis and compilation")
+    if row.get("role_preservation_score") != 1.0 or row.get("role_delta") != {}:
+        raise ValueError("strict result contradicts exact role counts")
+
+    graph = row.get("graph_delta")
+    if not isinstance(graph, dict) or not isinstance(graph.get("edge_kind_delta"), dict):
+        raise ValueError("missing strict graph deltas")
+    deltas = (graph.get("node_delta"), graph.get("edge_delta"), *graph["edge_kind_delta"].values())
+    if any(type(value) is not int or value != 0 for value in deltas):
+        raise ValueError("strict result requires zero node, edge and edge-kind deltas")
+    matrix = row.get("matrix_delta")
+    if not isinstance(matrix, dict):
+        raise ValueError("missing strict matrix deltas")
+    compared = matrix.get("compared_count")
+    if type(compared) is not int or compared <= 0 or matrix.get("length_mismatch") is not False:
+        raise ValueError("strict result requires comparable matrix evidence")
+
+
 def _validate_roundtrip_row(row: dict, *, strict: bool) -> None:
     status = _classify_row(row)
     # Historical rows used tier and epsilon in place of native outcomes.
@@ -356,6 +401,9 @@ def _validate_roundtrip_row(row: dict, *, strict: bool) -> None:
         and row["structurally_isomorphic"] is not (status == "STRUCTURALLY_ISOMORPHIC")
     ):
         raise ValueError("structurally_isomorphic disagrees with roundtrip_status")
+
+    if status == "STRUCTURALLY_ISOMORPHIC" and "synthesis_mode" in row:
+        _validate_strict_evidence(row)
 
     source_roles = 0
     for role in ("hidden", "obs", "actions"):
