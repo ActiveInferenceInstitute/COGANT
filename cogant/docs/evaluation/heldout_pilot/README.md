@@ -36,9 +36,11 @@ these results can be independently verified.
 ## Interpretation
 
 Each pilot package reached a role-preservation score of 1.0. None met the
-strict structural checks. The in-sample [native ledger](../ROUNDTRIP_EVAL.md)
-also reports no strict matches, but individual native scores vary and
-some fall below 1.0.
+strict structural checks in the June pilot. The current in-sample
+[native ledger](../ROUNDTRIP_EVAL.md) uses a
+[structural projection](../ROUNDTRIP_IMPROVEMENT.md) for supported inputs.
+These pilot results predate that method. Running the commands below with a
+current checkout measures a new revision and may select a different profile.
 
 Role counts measure the consistency of the translation and synthesis
 cycle. Assessing semantic-role accuracy requires independent labels for

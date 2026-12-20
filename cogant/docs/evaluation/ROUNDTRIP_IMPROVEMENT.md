@@ -4,41 +4,61 @@
 
 ## Current Result
 
-The [native target table](ROUNDTRIP_EVAL.md) shows that each measured
-fixture reaches the role-preservation threshold. Some role counts still
-differ, and no row satisfies all the strict structural checks.
+The [native target table](ROUNDTRIP_EVAL.md) records the outcome for each
+shipped Python fixture. Read the strict column alongside the
+[validation contract](ROUNDTRIP_VALIDATION.md). A role count alone cannot
+show which method updates a state or which function calls another.
 
 ## Current Reverse-Synthesis Mechanism
 
-The `reverse` command and a `roundtrip` run on a standalone GNN file
-use the full Python package generator. It supplies the runtime, matrices,
-generated tests and a manifest of semantic targets. Policy, context and
-constraint scaffolds fill gaps in the declared role counts.
+A runtime package and a structural projection answer different questions.
 
-For a **repository roundtrip**, the first forward pass supplies the source
-role counts. When the model has one state, one observation, two actions and
-neutral preferences, the verifier can emit a single Python module. Its
-constructor and update function supply the two actions. The second forward
-pass classifies this code directly, without a role filter. The same
-[strict structural checks](ROUNDTRIP_VALIDATION.md) still decide the result.
-Use a fresh output directory when changing inputs. The minimal writer
-accepts an identical rerun and rejects leftover code or a role manifest.
+| Artifact | What the generator uses | What the check establishes |
+| --- | --- | --- |
+| Runtime package | The parsed GNN, matrix declarations and role plan | The generated model code compiles. Runtime helpers can add declarations and edges absent from the original graph. |
+| Projection from tables (`gnn-tables`) | Existing Source Coverage and Program Graph Connections tables for a single unambiguous Python module | A new extraction checks the reconstructed declarations, relations, roles and derived model without additional metadata. |
+| Projection from a record (`gnn-structure-v1`) | A bounded `cogant-structure-v1` fence for supported graphs with multiple modules, ambiguous names or truncated tables | The same checks run on a projection that uses explicit module paths and link endpoints. |
 
-The original and renamed `tests/integration/roundtrip_strict_minimal` cases
-exercise this behavior separately from the [native ledger](ROUNDTRIP_EVAL.md).
-Run them from the package root with
+COGANT chooses the mode before scoring. It never retries a failed verdict
+with a different mode. The ordinary Markdown connections table groups relations by kind, limits
+displayed rows and names endpoints without fully identifying their owners.
+Two classes can each define `update`. A row that names `update` alone loses
+the distinction. The fenced record assigns local references to declarations
+and retains their relative module paths, names, kinds and async flags. It
+records typed links between those references. Unconnected declarations
+remain visible even when they have no links.
 
-```bash
-uv run pytest tests/integration/test_reverse_roundtrip_fixtures.py -k strict_minimal -q --no-cov
-```
+For example, when a method reads and writes its owning class, the projection
+emits a state access and a state assignment. It discards the original
+expression and its data. Re-extracting that module must recover both directed
+links. The verifier also compares the complete typed graph, the roles of
+each symbol and independently derived matrices. No source code, original role verdicts or
+target scores are copied into the record.
+
+For a supported repository, COGANT retains and compiles the runtime package
+separately. The new forward pass runs on the projection without runtime
+helpers or a semantic-target manifest. Unsupported or over-budget input keeps
+the runtime path. A standalone GNN file passed to `reverse` does not acquire
+the repository's structural evidence. Use a fresh output directory when
+changing inputs.
 
 ## Current Failure Modes
 
-The previous DRIFT rows, `cli_tool` and `notebook_module`, now carry source
-HIDDEN_STATE, OBSERVATION, and ACTION roles and roundtrip as `ROLE_PRESERVED`.
-They remain useful controls because `tools/check_metrics_fresh.py` still rejects
-zero-origin control-positive rows that would otherwise launder generated
-scaffolding into a saturated pass rate.
+- The [runtime-only comparison](https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/dataset/roundtrip_runtime_only.jsonl)
+  on the same fixtures did not reach the strict tier. Wrappers, matrix
+  functions and policy scaffolding change node and
+  link counts even when the role threshold passes. Compare rows by group
+  and repository name, since ranking can change. The comparison changes
+  the artifact that the verifier scores and, for the fenced mode, the
+  available evidence.
+- Each structural mode has a stateless action-only case with no observed
+  A/B/C/D entries. See the [per-target results](ROUNDTRIP_EVAL.md).
+  Matching graph structure does not supply the missing numerical evidence.
+- A match covers only relationships the front end extracted. Application
+  logic, input values and side effects remain outside this representation.
+- The `cli_tool` and `notebook_module` fixtures carry source roles. The
+  freshness gate rejects control-positive rows that have no original role
+  evidence. Generated helpers cannot supply that evidence.
 
 ## Validation Commands
 
@@ -63,5 +83,5 @@ uv run pytest tests/unit/test_metrics_api.py -q --no-cov
 - Add JS/TS targets to the native roundtrip ledger, or keep cross-language
   evidence separate from Python-front-end release claims.
 - Add one more small permissively licensed held-out fixture to test the limits of the in-sample result.
-- Establish strict structural fidelity on the current fixtures without weakening
-  the invariant definition.
+- Extend the supported projection subset while retaining independent graph
+  and matrix checks. Report unsupported structures separately.

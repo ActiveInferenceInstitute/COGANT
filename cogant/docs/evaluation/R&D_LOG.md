@@ -17,7 +17,7 @@ strict structural results.
 | Forward Python pipeline | Complete for supported fixtures |
 | Reverse package synthesis | Complete with role-preservation caveat |
 | Roundtrip role ledger | Current native JSONL and generated metrics |
-| Strict structural roundtrip | No current ledger row meets the strict contract |
+| Strict structural roundtrip | [Native scores](ROUNDTRIP_EVAL.md) measure fresh graph extraction from a structural projection when available. [Runtime package synthesis](ROUNDTRIP_IMPROVEMENT.md) remains separate. |
 | Dynamic enrichment | Implemented, operator workflow needs documentation |
 | Rust backend | Partial acceleration path, not full parity |
 | Documentation link integrity | Check with `docs/verify_doc_links.py` for the candidate |
@@ -27,8 +27,8 @@ strict structural results.
 
 1. Promote the existing held-out pilot into a frozen Python repository corpus and rerun the native ledger.
 2. Add native JS/TS roundtrip rows or keep cross-language results separate.
-3. Reduce graph, matrix, section, and generated-code deltas enough to earn
-   strict structural successes on the current fixtures.
+3. Evaluate the contribution of the extended structural record on unseen
+   inputs with a paired runtime-only comparison.
 4. Document dynamic enrichment end to end with trace fixtures.
 5. Build a reviewer-labeled corpus for confidence and matrix calibration.
 

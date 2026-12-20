@@ -1,7 +1,8 @@
 # Performance Targets
 
-Last updated: 2026-10-15 (v0.7 current status). Current roundtrip values come from
-`evaluation/METRICS.yaml`; older performance measurements retain their stated limits.
+The [native roundtrip report](../evaluation/ROUNDTRIP_EVAL.md) tracks the
+measured revision of `evaluation/METRICS.yaml`. Earlier performance
+measurements retain their stated limits.
 
 ---
 
@@ -11,7 +12,7 @@ Last updated: 2026-10-15 (v0.7 current status). Current roundtrip values come fr
 |-----------|--------|-------|
 | Flask app — no-change incremental | Cache reuse verified | Historical speedup ratios are withdrawn pending a controlled benchmark |
 | Flask app — single-file change | Full snapshot re-analysed | The former partial-analysis speedup dropped unchanged files and was withdrawn |
-| Roundtrip ledger classification (24 fixtures/reductions) | **24 ROLE_PRESERVED / 0 DRIFT / 0 non-native rows** | Current native ledger; strict structural isomorphism is 0/24 |
+| Roundtrip ledger classification | [Per-target scores and statuses](../evaluation/ROUNDTRIP_EVAL.md) | The role threshold includes [strict successes](../evaluation/ROUNDTRIP_VALIDATION.md). Structural projection results apply to extended GNN on supported inputs. |
 | AII validator score (all fixtures) | **100/100** | |
 | `cogant translate` on 8 real-world repos | all pass | flask, requests, dulwich, etc. |
 | Dulwich edge-density stress case | Checked-in fixture: 380.02s / 8510.9 MB; post-fix target: <120s | 1.80 e/n ratio; needs refreshed external fixture before new public timing claim |

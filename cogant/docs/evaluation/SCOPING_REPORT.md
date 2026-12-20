@@ -43,8 +43,10 @@ and lines. The [roundtrip report](ROUNDTRIP_EVAL.md) summarizes
   validated GNN bundle output.
 - The default translation engine registers 22 concrete rules across structural,
   semantic, control, behavioral, and resilience families.
-- No current native ledger row meets the strict structural-isomorphism contract;
-  all measured fixtures meet the public role-preservation threshold.
+- The [native ledger](ROUNDTRIP_EVAL.md) reports the role threshold and
+  the stricter graph and model checks separately. On supported inputs the
+  verifier scores a Python projection derived from the Markdown tables
+  or a bounded structural record. The runtime package compiles separately.
 - The dated [external forward evaluation](REAL_WORLD_EVAL.md) covers a
   separate library sample. Its Dulwich row needs a new scaling measurement.
 
@@ -61,7 +63,7 @@ and lines. The [roundtrip report](ROUNDTRIP_EVAL.md) summarizes
 
 | Gap | Why it matters | Needed evidence |
 |---|---|---|
-| No strict structural matches in the current ledger | Broad strict roundtrip wording remains unsupported | Structural-invariant preservation on ordinary fixtures or narrower published claim |
+| Scope of structural recovery | The projection has access to typed links and declarations | Evaluate paired profiles on frozen unseen fixtures and disclose any missing matrix evidence |
 | External-repository fixture needs refresh | The checked-in fixture predates the post-fix dulwich scaling target | Rerun `REAL_WORLD_EVAL.md` fixture and commit updated JSON |
 | Confidence calibration remains unlearned | Rule scores are principled defaults, not empirical precision estimates | Human-labeled corpus and calibration report |
 | JS/TS release evidence is incomplete | Cross-language docs should not imply parity with Python | Native JS/TS roundtrip ledger and CI gate |

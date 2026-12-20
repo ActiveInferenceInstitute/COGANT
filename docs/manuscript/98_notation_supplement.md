@@ -126,17 +126,17 @@ because threshold movement in that band can change the state-space surface.
 | Symbol | Meaning | First defined | Notes |
 |---|---|---|---|
 | **Prog** | Comparison category/preorder quotient of typed Python program graphs | @sec:S03-categories | Morphisms are label-preserving graph homomorphisms; approximate claims use the subset preorder quotient |
-| **GNN** | Comparison category/preorder quotient of current upstream GNN release artifacts | @sec:S03-categories | Morphisms are role-preserving bundle embeddings; approximate claims use bundle-section inclusion |
+| **GNN** | Comparison category of GNN bundles with the stated COGANT structural evidence | @sec:S03-categories | Morphisms are role-preserving bundle embeddings; approximate claims use bundle-section inclusion |
 | $\mathbf{Mset}$ | Category of multisets | @sec:S03-role-multiset-functor | Target vocabulary for role-multiset map $\rho$ |
-| $F$ | Forward order-preserving map; $F : \mathbf{Prog} \to \mathbf{GNN}$ on preorder quotients | @sec:S03-forward-reverse-functors | Realised by `cogant translate` |
-| $R$ | Reverse order-preserving map; $R : \mathbf{GNN} \to \mathbf{Prog}$ on preorder quotients | @sec:S03-forward-reverse-functors | Realised by `cogant reverse` then re-parse |
+| $F$ | Forward map $F : \mathbf{Prog} \to \mathbf{GNN}$ on preorder quotients | @sec:S03-forward-reverse-functors | Repository verification also identifies the available structural evidence |
+| $R$ | Reverse map $R : \mathbf{GNN} \to \mathbf{Prog}$ on preorder quotients | @sec:S03-forward-reverse-functors | Re-extraction from the projection or package, according to the synthesis mode |
 | $\rho$ | Role-multiset map; maps $G$ to its role distribution | @sec:S03-role-multiset-functor | $\rho : \mathbf{Prog} \to \mathbf{Mset}(\text{Roles})$ |
 | $\rho_\text{norm}$ | Normalised role distribution (probability vector over Roles) | @sec:S03-role-preservation-theorem | Used in JS-distance formula |
-| $s_\text{role}(P, R(F(P)))$ | Roundtrip role-preservation score; multiset similarity between role distributions | @sec:S03-role-preservation-theorem (@inv:bounded-role-preservation-gap) | Higher is better; ROLE_PRESERVED when $s_\text{role} \ge {{THRESHOLD_ROLE_PRESERVED}}$ |
-| $\text{JS}$ | Jensen–Shannon distance | @sec:S03-role-preservation-theorem | Symmetric; $\text{JS} \in [0, 1]$ |
+| $s_\text{role}(P, R(F(P)))$ | Roundtrip role-preservation score; multiset similarity between role distributions | @sec:S03-role-preservation-theorem (@inv:bounded-role-preservation-gap) | The role threshold $s_\text{role} \ge {{THRESHOLD_ROLE_PRESERVED}}$ includes strict matches |
+| $\text{JS}$ | Jensen–Shannon distance | @sec:S03-role-preservation-theorem | Illustrative comparison of normalised distributions, separate from the count score |
 | $\text{multiset\_sim}(a, b)$ | Per-role multiset similarity; $\min(a,b)/\max(a,b)$ | @sec:S03-approximate-adjunction | Averaged over roles to yield global score |
-| $\text{scaffold}_r$ | Fixed role-$r$ count contributed by reverse synthesizer scaffolding | @sec:S03-approximate-adjunction, @sec:S03-role-preservation-theorem | POLICY/CONTEXT synthesis reduces this for policy-bearing targets |
-| $\varepsilon_\text{worst}$ | Worst-case approximation gap; depends only on rule table and synthesizer | @sec:S03-approximate-adjunction | Bounded; approaches 0 for large programs |
+| $\text{scaffold}_r$ | Hypothetical additive contribution to the count of role $r$ | @sec:S03-approximate-adjunction, @sec:S03-role-preservation-theorem | Applies to an additive example only |
+| $\varepsilon_\text{worst}$ | Largest observed role score shortfall for a fixed corpus and synthesis mode | @sec:S03-approximate-adjunction | No bound on unseen programs follows from this sample |
 | $\leq_\text{GNN}$ | Pointwise bundle subset order in **GNN** | @sec:S03-categories | Each bundle section is subset-ordered |
 | $\leq_\text{Prog}$ | Pointwise graph subset order in **Prog** | @sec:S03-categories | $G \leq G'$ iff $V \subseteq V'$, $E \subseteq E'$ |
 
@@ -144,10 +144,10 @@ because threshold movement in that band can change the state-space surface.
 
 | Label | Threshold | Meaning |
 |-------|-----------|---------|
-| `STRUCTURALLY_ISOMORPHIC` | all invariant-ledger checks pass | Node/edge counts, edge kinds, matrices, GNN sections, generated code, and roles are preserved |
-| `ROLE_PRESERVED` | $s_\text{role} \ge {{THRESHOLD_ROLE_PRESERVED}}$ | Origin role distribution survives roundtrip at the configured public threshold or better |
-| `DRIFT` | generated code runs but invariants fall below role-preserved tier | Roundtrip completed with measurable semantic or structural drift |
-| `FAILED` | compile/import/test or forward pass failed | Roundtrip did not produce a usable regenerated artifact |
+| `STRUCTURALLY_ISOMORPHIC` | all invariant-ledger checks pass | Typed directed graph bijection, exact nonempty roles by count and symbol, dimensions, observed matrices, GNN checks and compilation |
+| `ROLE_PRESERVED` | $s_\text{role} \ge {{THRESHOLD_ROLE_PRESERVED}}$ | The role threshold passes and a strict check fails |
+| `DRIFT` | role score below the threshold | Roundtrip completed with a shortfall in role counts |
+| `FAILED` | the roundtrip reports errors | A successful comparison could not be established |
 
 ---
 
@@ -193,7 +193,7 @@ because threshold movement in that band can change the state-space surface.
 | Markov blanket partition invariant | @inv:markov-blanket-partition-totality | **Markov blanket partition totality** — seed-induced $\Pi_{G,S}$ is total and mutually exclusive |
 | Matrix validity proposition | @prop:matrix-validity | **Matrix validity** — $A$, $B$, $D$ satisfy stochasticity within $10^{-6}$ |
 | Approximate Galois conjecture | @conj:approximate-galois | **ε-approximate Galois comparison** — $(F, R)$ pair is conjectured to satisfy a role-quotient approximate adjunction |
-| Role-preservation bound | @inv:bounded-role-preservation-gap | **Role preservation** — roundtrip role similarity is a scoped empirical invariant and multiset approximation to JS distance between normalised role distributions |
+| Role-preservation bound | @inv:bounded-role-preservation-gap | **Role preservation** — one minus the role score equals the mean fractional shortfall across the nonempty union of roles |
 | Role-preservation-threshold proposition | @prop:role-preservation-threshold | **ROLE_PRESERVED threshold** — $\text{multiset\_sim} \geq {{THRESHOLD_ROLE_PRESERVED}}$ corresponds to the configured public role-preservation floor |
 
 ---
