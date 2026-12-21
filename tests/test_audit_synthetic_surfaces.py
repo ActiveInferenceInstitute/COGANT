@@ -39,20 +39,8 @@ def _track(root: Path, rel_path: str, text: str) -> Path:
 def _write_forward_matrix_registry(root: Path) -> None:
     tools = root / "tools"
     tools.mkdir(parents=True, exist_ok=True)
-    (tools / "manuscript_figure_registry.py").write_text(
-        "from dataclasses import dataclass\n"
-        "@dataclass(frozen=True)\n"
-        "class ManuscriptFigure:\n"
-        "    key: str\n"
-        "    source: str\n"
-        "    destination: str\n"
-        "MANUSCRIPT_FIGURES = (ManuscriptFigure(\n"
-        "    key='forward_abcd_matrices',\n"
-        "    source='cogant/output/flask_app/connections_matrix.png',\n"
-        "    destination='cogant_forward_abcd_matrices.png',\n"
-        "),)\n",
-        encoding="utf-8",
-    )
+    registry = ROOT / "tools/manuscript_figure_registry.py"
+    (tools / registry.name).write_bytes(registry.read_bytes())
 
 
 def _valid_matrix_sidecar() -> dict[str, object]:
@@ -235,6 +223,38 @@ def test_matrix_sidecar_audit_uses_registry_resolved_source(tmp_path: Path) -> N
     findings = mod.matrix_provenance_findings(tmp_path)
 
     assert any("matrix_values_from_artifact must be true" in f.message for f in findings)
+
+
+@pytest.mark.parametrize("marker", ["bundle.json", "data/bundle.json"])
+def test_saved_matrix_requires_the_review_sidecar(tmp_path: Path, marker: str) -> None:
+    mod = _load_module()
+    _write_forward_matrix_registry(tmp_path)
+    run = tmp_path / "cogant/output/flask_app"
+    flat = run / "connections_matrix.figure.json"
+    review = run / "review" / flat.name
+    public = tmp_path / "output/figures/cogant_forward_abcd_matrices.figure.json"
+    valid = json.dumps(_valid_matrix_sidecar())
+    for path in (flat, public):
+        path.parent.mkdir(parents=True)
+        path.write_text(valid)
+    assert mod.matrix_provenance_findings(tmp_path) == []
+
+    bundle = run / marker
+    bundle.parent.mkdir(exist_ok=True)
+    bundle.write_text("{}")
+    relative = review.relative_to(tmp_path).as_posix()
+    assert mod.matrix_provenance_findings(tmp_path) == [
+        mod.AuditFinding(relative, "matrix provenance sidecar is missing")
+    ]
+    review.parent.mkdir()
+    review.write_text(json.dumps({**_valid_matrix_sidecar(), "fallback_panels": ["A"]}))
+    assert any(
+        f.path == relative and "fallback_panels" in f.message
+        for f in mod.matrix_provenance_findings(tmp_path)
+    )
+    review.write_text(valid)
+    flat.unlink()
+    assert mod.matrix_provenance_findings(tmp_path) == []
 
 
 def test_gnn_placeholder_rule_covers_only_disclosed_unavailable_artifacts() -> None:

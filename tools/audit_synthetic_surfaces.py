@@ -423,7 +423,7 @@ def _registered_forward_matrix_sidecars(root: Path) -> tuple[list[Path], list[Au
         if getattr(figure, "key", None) != "forward_abcd_matrices":
             continue
         destination = getattr(figure, "destination", "")
-        source = getattr(figure, "source", "")
+        source = figure.source_for(root)
         paths = [
             root / "output" / "figures" / Path(destination).with_suffix(".figure.json").name,
         ]
