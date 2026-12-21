@@ -237,8 +237,14 @@ def is_public_guide(path: Path) -> bool:
         in {".", "docs", "tools", "scripts", "cogant/evaluation/eval_repos"}
         or path.is_relative_to("docs/guides")
         or path.is_relative_to(".aii")
+        or (path.is_relative_to("cogant/docs") and path.name in TEXT_DOC_NAMES)
         or path.as_posix()
-        in {"cogant/README.md", "cogant/AGENTS.md", "cogant/docs/index.md"}
+        in {
+            "cogant/README.md",
+            "cogant/AGENTS.md",
+            "cogant/docs/index.md",
+            "cogant/docs/reference/documentation_modules.md",
+        }
         or (
             path.parent == Path("docs/manuscript")
             and path.name in TEXT_DOC_NAMES | {"SYNTAX.md"}

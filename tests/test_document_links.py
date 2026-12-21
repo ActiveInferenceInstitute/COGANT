@@ -70,6 +70,26 @@ def test_public_target_must_be_indexed_even_when_local_bytes_remain(guides, name
     assert not audit_folder_docs.audit_public_guides(guides)
 
 
+@pytest.mark.parametrize(
+    "source, target",
+    [
+        ("guides/README.md", "guides/first_project.md"),
+        ("guides/AGENTS.md", "guides/first_project.md"),
+        ("reference/documentation_modules.md", "api/finite_models.md"),
+    ],
+)
+def test_package_navigation_follows_the_index(guides, source, target):
+    docs = guides / "cogant/docs"
+    page = write(docs / source, f"[Read](../{target})\n")
+    local = write(docs / target, "# Reader\n")
+    git(guides, "add", "cogant/docs")
+    assert not audit_folder_docs.audit_public_guides(guides)
+    git(guides, "rm", "--cached", "--", str(local.relative_to(guides)))
+    assert local.is_file()
+    errors = audit_folder_docs.audit_public_guides(guides)
+    assert any(e.path == page and target in e.message for e in errors)
+
+
 def test_local_generation_and_unstaged_edit_cannot_hide_a_bad_indexed_guide(guides):
     write(guides / ".gitignore", "output/\n")
     write(guides / "output/figures/figure.png", "generated\n")
@@ -169,6 +189,34 @@ def test_only_promoted_targets_resolve_from_the_hydrated_chapter(tmp_path, chapt
         with pytest.raises(ValueError, match=image.name):
             check(tmp_path, figures)
         held.rename(image)
+        check(tmp_path, figures)
+
+
+@pytest.mark.parametrize("replacement", ["directory", "symlink", "file"])
+def test_staged_repository_links_require_the_declared_kind_and_path(
+    tmp_path, chapter, replacement
+):
+    source, staged, figures = chapter
+    schema = write(tmp_path / "cogant/schemas/semantic.py", "# schema\n")
+    docs = tmp_path / "cogant/docs"
+    docs.mkdir()
+    for page in (source, staged):
+        write(
+            page,
+            page.read_text()
+            + "\n\n[Schema](../../cogant/schemas/semantic.py) [Docs](../../cogant/docs/)",
+        )
+    check = verify_manuscript_links.check_hydrated_links
+    check(tmp_path, figures)
+    target = docs if replacement == "file" else schema
+    other = target.rename(target.with_name("other"))
+    if replacement == "file":
+        write(target, "misplaced file")
+    elif replacement == "directory":
+        target.mkdir()
+    else:
+        target.symlink_to(other)
+    with pytest.raises(ValueError, match=target.name):
         check(tmp_path, figures)
 
 

@@ -74,8 +74,10 @@ not run separately in CI because `test-full` collects the property tree.
 
 Run `python run_gate.py --prepare docs content` for a guide change. The full
 [folder audit](../../tools/audit_folder_docs.py) checks public guides against
-Git's index, including the tracked InstituteOS pages. A local build cannot
-supply a missing public target. For example, link to the
+Git's index, including the package module indexes, the
+[module map](../../cogant/docs/reference/documentation_modules.md) and the
+tracked InstituteOS pages. A local build cannot supply a missing public
+target. For example, link to the
 [variable generator](../../scripts/z_generate_manuscript_variables.py)
 and show `output/data/manuscript_variables.json` as a path. A path-scoped
 folder audit only checks the local files.
@@ -84,7 +86,9 @@ After `python run_gate.py manuscript`, recheck a retained render without
 regenerating anything with
 `uv run --directory cogant python docs/verify_manuscript_links.py --staged`.
 This reads the chapters in `output/manuscript/` and resolves their image
-links against the promoted files in `output/figures/`. It checks the figure
+links against the promoted files in `output/figures/`. Use trailing slashes
+for directory links in chapters. Staged paths must resolve directly to the
+declared file or directory without symlinks. The check covers the figure
 registry, manifest, sidecars and [render receipt](../manuscript-render.json),
 including the PDF. The release gate runs the same check. Omit `--staged` to
 check source links and generated figure availability during authoring.

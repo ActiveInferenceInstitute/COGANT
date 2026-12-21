@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from hashlib import sha256
@@ -213,9 +214,22 @@ def check_hydrated_links(
         ]:
             raise ValueError(f"local links changed during hydration of {page.name}")
         for link in hydrated:
-            target = (generated.parent / link.path).resolve()
-            if not target.is_relative_to(root) or not target.exists():
-                raise ValueError(f"{generated.relative_to(root)}: missing staged target {link.url}")
+            raw = generated.parent / link.path
+            target = Path(os.path.normpath(raw))
+            if (
+                Path(link.path).is_absolute()
+                or not target.is_relative_to(root)
+                or raw.resolve() != target
+            ):
+                raise ValueError(
+                    f"{generated.relative_to(root)}: indirect or escaping staged target {link.url}"
+                )
+            directory = link.path.endswith("/")
+            if not (target.is_dir() if directory else target.is_file()):
+                kind = "directory" if directory else "file"
+                raise ValueError(
+                    f"{generated.relative_to(root)}: missing staged target {link.url} (expected {kind})"
+                )
             if link.image:
                 if (
                     not target.is_file()
