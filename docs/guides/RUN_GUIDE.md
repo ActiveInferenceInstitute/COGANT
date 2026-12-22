@@ -65,10 +65,36 @@ CI invokes it from `cogant/` as `python ../run_gate.py ...`.
 | `gnn` | shared GNN-FEP pin/pointer/spec checker, pinned upstream conformance probe, bridge and integration tests, the audit-surface tests, release-integrity provenance audit | `upstream`, `dev` |
 | `wheel` | `tools/wheel_smoke.py` clean-wheel build + isolated import smoke, then `audit_release_integrity.py --require-wheel --check-wheel-reproducibility` | `dev` |
 | `rust` | `cargo fmt --check`, `check`, `test`, `clippy -D warnings` for `cogant/rust` | — |
-| `manuscript` | inject variables, validate the figure registry, render the PDF, verify manuscript links | `dev` |
+| `manuscript` | inject variables, validate the figure registry, render the PDF, verify source and hydrated links | `dev` |
 
 `test-property` is a diagnostic arm for iterating on Hypothesis failures. It is
 not run separately in CI because `test-full` collects the property tree.
+
+### Checking links
+
+Run `python run_gate.py --prepare docs content` for a guide change. The full
+[folder audit](../../tools/audit_folder_docs.py) checks public guides against
+Git's index, including the package module indexes, the
+[module map](../../cogant/docs/reference/documentation_modules.md) and the
+tracked InstituteOS pages. A local build cannot supply a missing public
+target. For example, link to the
+[variable generator](../../scripts/z_generate_manuscript_variables.py)
+and show `output/data/manuscript_variables.json` as a path. A path-scoped
+folder audit only checks the local files.
+
+After `python run_gate.py manuscript`, recheck a retained render without
+regenerating anything with
+`uv run --directory cogant python docs/verify_manuscript_links.py --staged`.
+This reads the chapters in `output/manuscript/` and resolves their image
+links against the promoted files in `output/figures/`. Use trailing slashes
+for directory links in chapters. Staged paths must resolve directly to the
+declared file or directory without symlinks. The check covers the figure
+registry, manifest, sidecars and [render receipt](../manuscript-render.json),
+including the PDF. The release gate runs the same check. Omit `--staged` to
+check source links and generated figure availability during authoring.
+
+Run `uv run --project cogant pytest tests/test_document_links.py --no-cov`
+from the outer root to exercise both checks on disposable files.
 
 ## CI mapping
 
