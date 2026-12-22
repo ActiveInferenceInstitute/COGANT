@@ -60,12 +60,13 @@ CI invokes it from `cogant/` as `python ../run_gate.py ...`.
 | `content` | repository fact gates: docs constants, folder docs, stage list, test names, manuscript module/math/link/robustness/coverage/figure checks, synthetic-surface classification | `dev` |
 | `docs` | [Notebook exports](../../tools/check_notebook_exports.py), `mkdocs build --strict` and `docs/verify_doc_links.py` | `dev` |
 | `test-fast` | default test arm: `--no-cov`, `--ignore=tests/property/`, `-m "not slow"` | `all` |
+| `test-outer` | project-root `tests/` for the shell, `tools/` and gate definitions, without the audit-surface tests that `gnn` runs | `dev`, `viz` |
 | `test-property` | Hypothesis law tests (also collected by `test-full`) | `all` |
 | `test-full` | full suite with the coverage gate (`--cov=cogant --cov-fail-under=89`) | `all` |
 | `gnn` | shared GNN-FEP pin/pointer/spec checker, pinned upstream conformance probe, bridge and integration tests, the audit-surface tests, release-integrity provenance audit | `upstream`, `dev` |
 | `wheel` | `tools/wheel_smoke.py` clean-wheel build + isolated import smoke, then `audit_release_integrity.py --require-wheel --check-wheel-reproducibility` | `dev` |
 | `rust` | `cargo fmt --check`, `check`, `test`, `clippy -D warnings` for `cogant/rust` | — |
-| `manuscript` | inject variables, validate the figure registry, render the PDF, verify source and hydrated links | `dev` |
+| `manuscript` | inject variables, validate the figure registry, render the PDF, verify source and hydrated links | `dev`, `viz` |
 
 `test-property` is a diagnostic arm for iterating on Hypothesis failures. It is
 not run separately in CI because `test-full` collects the property tree.
@@ -107,7 +108,7 @@ CI returns.
 | Workflow job (key / display) | Gate invocation |
 | --- | --- |
 | `static` / Static gates (lint, content, docs) | `python ../run_gate.py --prepare lint content docs` |
-| `typecheck` / Typecheck (mypy) | `python ../run_gate.py --prepare types` |
+| `typecheck` / Typecheck (mypy) | `python ../run_gate.py --prepare types test-outer` |
 | `test` / `test (3.12)` | `python ../run_gate.py --prepare test-full` |
 | `test` / `test (3.13)`, `test (3.14)` | `python ../run_gate.py --prepare test-fast` |
 | `rust-build` / Rust backend checks | `python3 ../run_gate.py rust` |
@@ -156,8 +157,13 @@ All workflows that set up Python use the Institute composite action
   uses `algorithm2e.sty`, `siunitx.sty`, TikZ and `fvextra.sty` for wrapped
   code listings. Verify each file with `kpsewhich` before rendering. The
   bundled Pandoc Lua filter adds break opportunities in long paths.
-  Missing figure sources fail the arm. Generate them with `cd cogant && uv run
-  python ../run_all.py --targets calculator,flask_app`, then re-run the arm.
+  Pandoc 3.6 with pandoc-crossref 0.3.18.0 is a tested pair. Ubuntu 24.04's
+  Pandoc 3.1.3 with pandoc-crossref 0.3.17.0 stops on undefined equation
+  references such as `eq:confidence-core`.
+  Missing figure sources fail the arm. Prepare the `dev` and `viz` extras with
+  `cd cogant && uv sync --extra dev --extra viz`, generate the figures with
+  `uv run python ../run_all.py --targets calculator,flask_app`, then re-run
+  the arm from the project root.
 - `gnn`: the `upstream` extra builds `h5py`, which needs the HDF5 system
   library on macOS/Python versions without a prebuilt wheel. CI uses Python
   3.12, where the wheel is available; on this host the arm can run under 3.12

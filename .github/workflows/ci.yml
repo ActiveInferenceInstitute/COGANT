@@ -85,8 +85,9 @@ jobs:
           working-directory: cogant
           enable-cache: "true"
 
-      - name: Run mypy (strict)
-        run: python ../run_gate.py --prepare types
+      - name: Run mypy (strict) and the project-root tests
+        # Both arms use the same extras, so they share one environment.
+        run: python ../run_gate.py --prepare types test-outer
 
   test:
     env:

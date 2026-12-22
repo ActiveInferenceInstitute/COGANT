@@ -183,6 +183,27 @@ ARMS: dict[str, Arm] = {
             ),
         ),
     ),
+    "test-outer": Arm(
+        "test-outer",
+        "project-root tests for the shell, tools and gates (audit-surface tests run in gnn)",
+        ("dev", "viz"),
+        (
+            make_step(
+                "pytest outer",
+                (
+                    "uv",
+                    "run",
+                    "pytest",
+                    "tests/",
+                    "-q",
+                    "--no-cov",
+                    "--ignore=tests/test_gnn_upstream_audit_surface.py",
+                ),
+                cwd=ROOT,
+                timeout=1800,
+            ),
+        ),
+    ),
     "test-property": Arm(
         "test-property",
         "Hypothesis law tests (also collected by the full arm)",
@@ -351,7 +372,7 @@ ARMS: dict[str, Arm] = {
     "manuscript": Arm(
         "manuscript",
         "inject manuscript variables, validate figures, render the PDF",
-        ("dev",),
+        ("dev", "viz"),
         (
             Step(
                 "render manuscript",
