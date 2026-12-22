@@ -163,7 +163,7 @@ ARMS: dict[str, Arm] = {
     ),
     "test-fast": Arm(
         "test-fast",
-        "default test arm: no coverage, no property tree, slow tests deselected",
+        "default test arm: no coverage, no property tree, slow tests deselected, distributed",
         ("all",),
         (
             Step(
@@ -178,6 +178,11 @@ ARMS: dict[str, Arm] = {
                     "--ignore=tests/property/",
                     "-m",
                     "not slow",
+                    # Each test worker keeps its own session-scoped working
+                    # directory and files are only written under it, so the
+                    # suite is order-independent across processes.
+                    "-n",
+                    "auto",
                 ),
                 timeout=3600,
             ),

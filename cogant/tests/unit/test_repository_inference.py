@@ -91,7 +91,11 @@ def test_missing_repository_fails_without_success_artifacts(tmp_path: Path) -> N
     )
     assert result.returncode != 0
     assert not output.exists()
-    assert "does not exist" in result.stderr
+    # Typer renders the option error through rich, which wraps long paths and
+    # draws a panel border at each line end; the message text is what this test
+    # requires, not its layout.
+    message = " ".join(result.stderr.replace("│", " ").split())
+    assert "does not exist" in message
 
 
 def test_existing_output_is_preserved(tmp_path: Path) -> None:
