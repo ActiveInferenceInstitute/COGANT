@@ -360,7 +360,7 @@ ARMS: dict[str, Arm] = {
             ),
             Step(
                 "verify manuscript links",
-                ("uv", "run", "python", "docs/verify_manuscript_links.py"),
+                ("uv", "run", "python", "docs/verify_manuscript_links.py", "--staged"),
                 timeout=300,
             ),
         ),
@@ -486,6 +486,7 @@ RELEASE_PLAN = (
     ("publication-readiness", "publication-readiness"),
     ("pyi-exports", "pyi-exports"),
     ("render-receipt", "render-receipt"),
+    ("hydrated-figure-links", "manuscript/verify manuscript links"),
     ("metrics-freshness", "metrics-freshness"),
 )
 
