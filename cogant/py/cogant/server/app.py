@@ -30,6 +30,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import io
+import os
 import shutil
 import tempfile
 import time
@@ -1504,9 +1505,12 @@ def create_app_from_config(config: ProjectConfig) -> Any:
 
 
 def _build_default_app() -> Any:
-    """Return the configured loopback app used by uvicorn."""
+    """Return the app uvicorn serves, honouring the container host and token."""
 
-    return create_app()
+    return create_app(
+        bind_host=os.environ.get("COGANT_BIND_HOST", "127.0.0.1"),
+        auth_token=os.environ.get("COGANT_AUTH_TOKEN") or None,
+    )
 
 
 app = _build_default_app()

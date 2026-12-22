@@ -46,6 +46,10 @@ ENV UV_FROZEN=1 \
     UV_PYTHON_DOWNLOADS=never \
     UV_LINK_MODE=copy
 
+# The image serves on every interface, so the app's loopback guard must see
+# that host and refuse to start unless COGANT_AUTH_TOKEN is supplied at run time.
+ENV COGANT_BIND_HOST=0.0.0.0
+
 WORKDIR /app
 
 # Layer 1: third-party dependencies only, keyed on the lockfile inputs.
