@@ -68,11 +68,16 @@ uv run python tools/audit_manuscript_citations.py
 uv run python tools/audit_manuscript_numbers.py --output /tmp/cogant_number_audit.md
 uv run python tools/claim_ledger.py --manuscript-dir docs/manuscript --output-dir /tmp/cogant_claim_ledger --fail-on-literal-numbers
 uv run --directory cogant python docs/verify_manuscript_links.py
-uv run pytest tests/ -q
+python run_gate.py --prepare test-outer
 uv run --directory cogant pytest tests/ -q
 uv run --directory cogant ruff check py/cogant tests
 uv run --directory cogant mypy --strict py/cogant
 ```
+
+`test-outer` installs the nested package with its `dev` and `viz` extras and
+runs the project-root tests except `tests/test_gnn_upstream_audit_surface.py`.
+Those need the reviewed GNN inputs. Prepare them as described in
+[`.github/GNN.md`](.github/GNN.md), then run `python run_gate.py --prepare gnn`.
 
 Run from the template root after linking:
 

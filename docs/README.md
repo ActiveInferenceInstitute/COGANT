@@ -31,8 +31,8 @@ single entry point to all of them.
 ## Gates and CI
 
 Every check has one entry point, [`run_gate.py`](../run_gate.py), with separately
-runnable arms (`lint`, `types`, `content`, `docs`, `test-fast`, `test-property`,
-`test-full`, `gnn`, `wheel`, `rust`, `manuscript`). GitHub Actions jobs invoke those arms
+runnable arms (`lint`, `types`, `content`, `docs`, `test-fast`, `test-outer`,
+`test-property`, `test-full`, `gnn`, `wheel`, `rust`, `manuscript`). GitHub Actions jobs invoke those arms
 instead of repeating their commands; [`docs/guides/RUN_GUIDE.md`](guides/RUN_GUIDE.md) maps
 each job to its arm and records the measured wall time per arm.
 
