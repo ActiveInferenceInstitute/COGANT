@@ -66,7 +66,7 @@ uv run python tools/audit_figure_renderers.py
 uv run python tools/claim_ledger.py --manuscript-dir manuscript --output-dir /tmp/cogant_claim_ledger --fail-on-literal-numbers
 uv run --directory cogant python docs/verify_doc_links.py
 uv run --directory cogant python docs/verify_manuscript_links.py
-uv run pytest tests/ -q
+python run_gate.py --prepare test-outer
 uv run --directory cogant pytest tests/ -q
 ```
 

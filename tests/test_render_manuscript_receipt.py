@@ -186,6 +186,27 @@ def test_pdf_path_breaks_preserve_literals_and_escape_tex():
     assert r"\texttt{path/to/the\_very\_long\_file.py}" in unwrapped
 
 
+@pytest.mark.skipif(shutil.which("pandoc") is None, reason="Pandoc is optional")
+def test_only_the_pdf_docs_directory_link_uses_the_public_tree():
+    def convert(writer: str) -> str:
+        script = ROOT / "scripts/wrap_code.lua"
+        return subprocess.run(
+            ["pandoc", "--lua-filter", str(script), "-t", writer],
+            input="[docs](../../cogant/docs/) [index](../../cogant/docs/index.md) "
+            "[other](../../cogant/examples/)",
+            text=True,
+            capture_output=True,
+            check=True,
+        ).stdout
+
+    latex = convert("latex")
+    url = "https://github.com/ActiveInferenceInstitute/COGANT/tree/main/cogant/docs"
+    assert rf"\href{{{url}}}{{docs}}" in latex
+    assert r"\href{../../cogant/docs/index.md}{index}" in latex
+    assert r"\href{../../cogant/examples/}{other}" in latex
+    assert 'href="../../cogant/docs/"' in convert("html")
+
+
 @pytest.fixture
 def declared_sources(render_workspace, tmp_path):
     module, _, _, _ = render_workspace

@@ -1,12 +1,15 @@
 """Verify relative markdown links from ``docs/manuscript/*.md``.
 
 Walks every ``docs/manuscript/**/*.md`` file next to this package root, extracts
-inline markdown link targets, and checks that each relative path resolves
+inline and reference-style targets, and checks that each relative path resolves
 inside the git work tree. Links beginning with ``../../../`` are checked when
 they resolve inside the current checkout and skipped only when COGANT is being
 validated as a standalone subrepository. Links beginning with ``../figures/``
 are resolved against the generated ``output/figures`` directory and must have
 matching figure sidecars.
+
+After a full native render, ``--staged`` also checks each hydrated chapter
+against the authoring source, the figure registry and the render receipt.
 
 Invocation is directory-independent — all paths are anchored on
 ``__file__``. Run from anywhere::
@@ -23,11 +26,13 @@ Exit codes
 
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import subprocess
+import sys
+from hashlib import sha256
 from pathlib import Path
-import re
-from urllib.parse import unquote
 
 _DOCS_DIR = Path(__file__).resolve().parent
 # Package root: parent of ``docs/`` (``py/``, ``tests/``, …).
@@ -37,6 +42,16 @@ _STAGING_ROOT = _PKG_ROOT.parent
 _MANUSCRIPT_DIR = _STAGING_ROOT / "docs" / "manuscript"
 _FIGURES_DIR = _STAGING_ROOT / "output" / "figures"
 _FIGURE_MANIFEST = _FIGURES_DIR / "manifest.json"
+
+if __name__ == "__main__" and not _MANUSCRIPT_DIR.is_dir():
+    raise SystemExit(
+        f"Manuscript directory not found: {_MANUSCRIPT_DIR} (expected next to the package root)."
+    )
+
+sys.path.insert(0, str(_STAGING_ROOT / "tools"))
+import check_render_receipt  # noqa: E402
+from document_links import anchors, local_links  # noqa: E402
+from manuscript_figure_registry import MANUSCRIPT_FIGURES, ManuscriptFigure  # noqa: E402
 
 
 def _git_root(start: Path) -> Path:
@@ -58,57 +73,14 @@ def _git_root(start: Path) -> Path:
 
 _REPO_ROOT = _git_root(_STAGING_ROOT)
 
-_LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
-_EXPLICIT_ID_RE = re.compile(r"\{#([A-Za-z0-9_.:-]+)\}")
-_HTML_ID_RE = re.compile(r"\b(?:id|name)=['\"]([^'\"]+)['\"]")
-_HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*(?:\{#([A-Za-z0-9_.:-]+)\})?\s*$")
-_INLINE_MARKUP_RE = re.compile(r"[`*_~\[\]()]")
-_NON_SLUG_RE = re.compile(r"[^a-z0-9 _-]+")
-_WHITESPACE_RE = re.compile(r"\s+")
 
-
-def _split_target(raw: str) -> tuple[str, str]:
-    """Return (path_part, fragment) for a markdown link target."""
-    if "#" in raw:
-        path_part, frag = raw.split("#", 1)
-        return path_part, unquote(frag)
-    return raw, ""
-
-
-def _slugify_heading(text: str) -> str:
-    """Approximate the heading slug used by Markdown renderers."""
-    text = _EXPLICIT_ID_RE.sub("", text)
-    text = _INLINE_MARKUP_RE.sub("", text)
-    text = _NON_SLUG_RE.sub("", text.lower())
-    return _WHITESPACE_RE.sub("-", text.strip())
-
-
-def _anchors_for(path: Path) -> set[str]:
-    """Return explicit and heading-derived anchors from a Markdown file."""
-    anchors: set[str] = set()
-    if path.suffix.lower() != ".md" or not path.is_file():
-        return anchors
-    text = path.read_text(encoding="utf-8")
-    anchors.update(_EXPLICIT_ID_RE.findall(text))
-    anchors.update(_HTML_ID_RE.findall(text))
-    for line in text.splitlines():
-        match = _HEADING_RE.match(line.strip())
-        if not match:
-            continue
-        explicit = match.group(3)
-        if explicit:
-            anchors.add(explicit)
-        slug = _slugify_heading(match.group(2))
-        if slug:
-            anchors.add(slug)
-    return anchors
-
-
-def _check_fragment(errors: list[str], md_path: Path, raw: str, resolved: Path, fragment: str) -> None:
+def _check_fragment(
+    errors: list[str], md_path: Path, raw: str, resolved: Path, fragment: str
+) -> None:
     """Append an error if ``fragment`` is absent from a resolved Markdown file."""
     if not fragment or resolved.suffix.lower() != ".md":
         return
-    if fragment not in _anchors_for(resolved):
+    if fragment not in anchors(resolved.read_text(encoding="utf-8")):
         errors.append(
             f"{md_path.relative_to(_STAGING_ROOT)}: missing anchor #{fragment!r} in {raw!r}"
         )
@@ -121,7 +93,7 @@ def _manifest_destinations() -> set[str]:
         manifest = json.loads(_FIGURE_MANIFEST.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return set()
-    figures = manifest.get("figures", [])
+    figures = manifest.get("figures", []) if isinstance(manifest, dict) else []
     if not isinstance(figures, list):
         return set()
     destinations: set[str] = set()
@@ -185,17 +157,8 @@ def verify_manuscript() -> list[str]:
         _LAST_FILES_SCANNED += 1
         text = md_path.read_text(encoding="utf-8")
         base = md_path.parent
-        for match in _LINK_RE.finditer(text):
-            raw = match.group(1).strip()
-            if not raw or raw.startswith(("#", "mailto:", "tel:")):
-                continue
-            if raw.startswith(("http://", "https://")):
-                continue
-            path_part, frag = _split_target(raw)
-            if not path_part:
-                continue
-            if path_part.startswith("<") and path_part.endswith(">"):
-                path_part = path_part[1:-1]
+        for link in local_links(text):
+            raw, path_part, frag = link.url, link.path, link.fragment
             if _check_figure_link(errors, md_path, raw, path_part):
                 _LAST_LINKS_CHECKED += 1
                 continue
@@ -229,8 +192,99 @@ _LAST_LINKS_CHECKED: int = 0
 _LAST_LINKS_SKIPPED: int = 0
 
 
-def main() -> int:
+def check_hydrated_links(
+    root: Path, figures: tuple[ManuscriptFigure, ...] = MANUSCRIPT_FIGURES
+) -> int:
+    """Read actual render sections. Neither helper pages nor a matching basename count."""
+    source = root / "docs/manuscript"
+    staged = root / "output/manuscript"
+    expected = {f"output/figures/{figure.destination}": figure.key for figure in figures}
+    required = {figure.destination for figure in figures if figure.require_manuscript_reference}
+    seen: set[str] = set()
+    for page in sorted(source.glob("*.md")):
+        if not check_render_receipt.is_section(page):
+            continue
+        generated = staged / page.name
+        if not generated.is_file() or generated.resolve() != generated:
+            raise ValueError(f"missing hydrated chapter {generated.relative_to(root)}")
+        authored = list(local_links(page.read_text(encoding="utf-8")))
+        hydrated = list(local_links(generated.read_text(encoding="utf-8")))
+        if [(link.image, link.url) for link in authored] != [
+            (link.image, link.url) for link in hydrated
+        ]:
+            raise ValueError(f"local links changed during hydration of {page.name}")
+        for link in hydrated:
+            raw = generated.parent / link.path
+            target = Path(os.path.normpath(raw))
+            if (
+                Path(link.path).is_absolute()
+                or not target.is_relative_to(root)
+                or raw.resolve() != target
+            ):
+                raise ValueError(
+                    f"{generated.relative_to(root)}: indirect or escaping staged target {link.url}"
+                )
+            directory = link.path.endswith("/")
+            if not (target.is_dir() if directory else target.is_file()):
+                kind = "directory" if directory else "file"
+                raise ValueError(
+                    f"{generated.relative_to(root)}: missing staged target {link.url} (expected {kind})"
+                )
+            if link.image:
+                if (
+                    not target.is_file()
+                    or target.relative_to(root).as_posix() not in expected
+                    or link.path != f"../figures/{target.name}"
+                ):
+                    raise ValueError(f"{generated.relative_to(root)}: unexpected image {link.url}")
+                seen.add(target.name)
+    if required - seen:
+        raise ValueError("missing staged images: " + ", ".join(sorted(required - seen)))
+    if not seen:
+        raise ValueError("no referenced images in the hydrated manuscript")
+
+    _check_promoted_figures(root, expected)
+    return len(seen)
+
+
+def _check_promoted_figures(root: Path, expected: dict[str, str]) -> None:
+    """Bind the exact registry paths to their promoted bytes and companion metadata."""
+    manifest_path = root / "output/figures/manifest.json"
+    if manifest_path.resolve() != manifest_path:
+        raise ValueError("symlinked figure manifest")
+    manifest = json.loads(manifest_path.read_bytes())
+    rows = manifest["figures"]
+    if (
+        len(rows) != len(expected)
+        or {row["destination"]: row["key"] for row in rows} != expected
+        or manifest["missing"]
+        or manifest["strict_metadata_failures"]
+    ):
+        raise ValueError("promoted figure manifest differs from registry")
+    for row in rows:
+        image = root / row["destination"]
+        sidecar = image.with_suffix(".figure.json")
+        metadata = row["figure_metadata"]
+        if (
+            image.resolve() != image
+            or sidecar.resolve() != sidecar
+            or row["destination_figure_sidecar"] != sidecar.relative_to(root).as_posix()
+            or sha256(image.read_bytes()).hexdigest() != row["sha256"]
+            or any(metadata[field] != row[field] for field in ("key", "destination", "sha256"))
+            or json.loads(sidecar.read_bytes()) != metadata
+        ):
+            raise ValueError(f"figure or sidecar differs from manifest: {image.name}")
+
+
+def main(*, staged: bool = False) -> int:
     errs = verify_manuscript()
+    if staged:
+        try:
+            count = check_hydrated_links(_STAGING_ROOT)
+            check_render_receipt.verify(_STAGING_ROOT, require_generated=True, require_pdf=True)
+            print(f"Verified {count} referenced figures in the hydrated chapters and full render.")
+        except (KeyError, OSError, TypeError, ValueError) as error:
+            errs.append(f"staged manuscript: {error}")
     summary = (
         f"verify_manuscript_links: {_LAST_FILES_SCANNED} file(s) scanned, "
         f"{_LAST_LINKS_CHECKED} link(s) checked, {_LAST_LINKS_SKIPPED} skipped "
@@ -245,4 +299,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--staged", action="store_true", help="require a matching full local render"
+    )
+    raise SystemExit(main(staged=parser.parse_args().staged))
