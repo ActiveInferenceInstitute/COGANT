@@ -12,13 +12,17 @@ dependencies = [
 dev = [
     "pytest>=7.4",
     "pytest-cov>=4.1",
+    "cogant",
 ]
+
+[tool.uv.sources]
+cogant = { path = "cogant", editable = true }
 
 [tool.uv]
 package = false
 
 [tool.pytest.ini_options]
-pythonpath = ["src", "."]
+pythonpath = ["src", ".", "cogant/py"]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
