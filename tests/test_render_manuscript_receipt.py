@@ -169,7 +169,8 @@ def test_cover_requires_the_recorded_model_diagram(render_workspace, monkeypatch
         module.cover_path({"paper": {"cover": {"image": "../other.png"}}})
 
 
-@pytest.mark.skipif(shutil.which("pandoc") is None, reason="Pandoc is optional")
+@pytest.mark.pandoc
+@pytest.mark.skipif(shutil.which("pandoc") is None, reason="requires installed Pandoc")
 def test_pdf_path_breaks_preserve_literals_and_escape_tex():
     source = r"`path/to/the_very_long_file.py` and `short` and `path/to/\input{bad}.py`"
     result = subprocess.run(
@@ -186,7 +187,8 @@ def test_pdf_path_breaks_preserve_literals_and_escape_tex():
     assert r"\texttt{path/to/the\_very\_long\_file.py}" in unwrapped
 
 
-@pytest.mark.skipif(shutil.which("pandoc") is None, reason="Pandoc is optional")
+@pytest.mark.pandoc
+@pytest.mark.skipif(shutil.which("pandoc") is None, reason="requires installed Pandoc")
 def test_only_the_pdf_docs_directory_link_uses_the_public_tree():
     def convert(writer: str) -> str:
         script = ROOT / "scripts/wrap_code.lua"
