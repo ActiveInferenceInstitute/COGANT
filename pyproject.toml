@@ -34,6 +34,9 @@ addopts = [
     "--cov-report=term-missing",
     "--cov-fail-under=90",
 ]
+markers = [
+    "pandoc: exercises the bundled Pandoc Lua filter; requires an installed pandoc",
+]
 
 [tool.coverage.run]
 source = ["src"]

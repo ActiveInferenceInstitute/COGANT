@@ -121,6 +121,11 @@ jobs:
           working-directory: cogant
           enable-cache: "true"
 
+      # The two `pandoc`-marked render-filter contracts skip when Pandoc is
+      # absent. Install it so the test legs exercise the bundled Lua filter.
+      - name: Install Pandoc for the render-filter contracts
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends pandoc
+
       - name: Fast tests
         if: matrix.python-version != '3.12'
         run: python ../run_gate.py --prepare test-fast

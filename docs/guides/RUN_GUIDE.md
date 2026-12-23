@@ -151,6 +151,10 @@ All workflows that set up Python use the Institute composite action
 
 ## Prerequisites for the non-Python arms
 
+Two render-filter contracts in `tests/test_render_manuscript_receipt.py` carry
+the `pandoc` marker; the test legs install Pandoc so they run, and `-m "not pandoc"`
+selects the suite without them.
+
 - `manuscript`: `pandoc`, `pandoc-crossref`, `latexmk`, `xelatex`, and
   `bibtex` on `PATH`, plus generated run artifacts. Latexmk runs BibTeX
   and requires all references and citations to resolve. The preamble
