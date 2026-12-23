@@ -225,8 +225,8 @@ Empty checkouts make benchmarks skip rather than fail, so this step is only requ
 
 ## Tests
 
-Every check runs through one entry point at the project root; CI invokes the
-same arms, so a command exists in exactly one place
+Every check runs through one entry point at the project root; the `CI` workflow
+is written to invoke the same arms, so a command exists in exactly one place
 ([`docs/guides/RUN_GUIDE.md`](docs/guides/RUN_GUIDE.md) maps jobs to arms and records their
 measured wall time):
 
@@ -236,6 +236,10 @@ python run_gate.py --prepare lint types      # install required extras and check
 python run_gate.py --prepare test-fast       # one uv sync, then the default test arm
 python run_gate.py all                       # everything
 ```
+
+**Hosted CI is currently unavailable.** GitHub Actions is unavailable for the
+organization, so the workflow does not run. Until hosted runs return, the merge
+evidence is a local `python run_gate.py all` on the exact commit being merged.
 
 The installable package suite lives in the inner [`cogant/`](cogant/) package root (the tests run there pick up `cogant/py/cogant/`):
 
