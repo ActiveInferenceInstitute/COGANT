@@ -9,7 +9,7 @@ current compatibility scope. Dated earlier results are retained separately.
 | Field | Value |
 | --- | --- |
 | Distribution | `generalized-notation-notation` (optional `cogant[upstream]` extra; not part of `all`) |
-| Pin (`.github/gnn-pin.json`; dependency installation recorded in `cogant/pyproject.toml` and `cogant/uv.lock`) | `574a43ed25670d52e1e6c0a8418ab25cb2f47041` |
+| Pin (`.github/gnn-pin.json`; dependency installation recorded in `cogant/pyproject.toml` and `cogant/uv.lock`) | `fe5f9cc0d717e71e3855e0029843da4cc98ef3d4` |
 | Distribution version / `gnn.__version__` | `6.0.0` / `6.0.0` |
 | Pin tag | [v6.0.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v6.0.0), peeled to the exact pinned commit |
 | Import package | top-level `gnn` (GNN >= 4.0; the GNN 2.x `src.gnn` surface no longer exists) |

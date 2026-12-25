@@ -572,7 +572,7 @@ requires-dist = [
     { name = "duckdb", marker = "extra == 'all'", specifier = ">=1.5" },
     { name = "duckdb", marker = "extra == 'analytics'", specifier = ">=1.5" },
     { name = "fastapi", specifier = ">=0.143" },
-    { name = "generalized-notation-notation", marker = "extra == 'upstream'", git = "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git?rev=574a43ed25670d52e1e6c0a8418ab25cb2f47041" },
+    { name = "generalized-notation-notation", marker = "extra == 'upstream'", git = "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git?rev=fe5f9cc0d717e71e3855e0029843da4cc98ef3d4" },
     { name = "httpx", marker = "extra == 'all'", specifier = ">=0.28" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.28" },
     { name = "httpx2", marker = "extra == 'all'", specifier = ">=2.13" },
@@ -1114,7 +1114,7 @@ wheels = [
 [[package]]
 name = "generalized-notation-notation"
 version = "6.0.0"
-source = { git = "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git?rev=574a43ed25670d52e1e6c0a8418ab25cb2f47041#574a43ed25670d52e1e6c0a8418ab25cb2f47041" }
+source = { git = "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git?rev=fe5f9cc0d717e71e3855e0029843da4cc98ef3d4#fe5f9cc0d717e71e3855e0029843da4cc98ef3d4" }
 dependencies = [
     { name = "aiohttp" },
     { name = "defusedxml" },
