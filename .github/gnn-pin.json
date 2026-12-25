@@ -2,6 +2,13 @@
   "schema": "gnn-importer-pin/v1",
   "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
   "tag": "v6.0.0",
-  "commit": "fe5f9cc0d717e71e3855e0029843da4cc98ef3d4",
-  "recorded": "2026-12-06"
+  "revision": "fe5f9cc0d717e71e3855e0029843da4cc98ef3d4",
+  "recorded": "2026-12-06",
+  "version": "6.0.0",
+  "spec_directory": "cogant/examples/zoo",
+  "spec_files": [
+    "cogant/examples/zoo/04_pomdp_minimal/model.gnn.md",
+    "cogant/examples/zoo/06_hierarchical/model.gnn.md",
+    "cogant/examples/zoo/12_full_pomdp/model.gnn.md"
+  ]
 }

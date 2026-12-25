@@ -23,12 +23,12 @@ That probe is `cogant/scripts/gnn_conformance_probe.py`. It then runs `tests/uni
 `tests/integration/test_upstream_gnn_pipeline.py`, then the audit-surface tests
 in `tests/test_gnn_upstream_audit_surface.py`, and finishes with
 `python ../tools/audit_release_integrity.py --no-openapi`. The shared reader
-also discovers the repository's `*.gnn.md` specifications, including the zoo
-examples. The probe reads the same pin through the reviewed producer bootstrap and
-rejects a `standard`/`strict` run whose installed distribution records a
-different PEP 610 commit; `cogant/uv.lock` remains observed dependency metadata
-that the audit cross-checks against the `upstream` extra, not an independent
-expected revision.
+also validates the declared `*.gnn.md` specifications under
+`cogant/examples/zoo`. The probe reads the same pin through the reviewed
+producer bootstrap and rejects a `standard`/`strict` run whose installed
+distribution records a different PEP 610 commit; `cogant/uv.lock` remains
+observed dependency metadata that the audit cross-checks against the
+`upstream` extra, not an independent expected revision.
 
 ## Reviewed sources for hosted and local runs
 
