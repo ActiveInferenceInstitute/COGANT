@@ -4,7 +4,7 @@
 `gnn-conformance`, which runs the `gnn` arm of the root `run_gate.py`) and
 `.github/gnn-pin.json` records
 `ActiveInferenceInstitute/Generalized_Notation_Notation` at `v6.0.0`
-(`574a43ed25670d52e1e6c0a8418ab25cb2f47041`). The arm invokes the producer's shared reader through
+(`fe5f9cc0d717e71e3855e0029843da4cc98ef3d4`). The arm invokes the producer's shared reader through
 `cogant/scripts/check_gnn_importer.py`. Its explicit checkout path and arguments
 select this repository's pin, pointer and specification files.
 
@@ -43,12 +43,12 @@ For local use, run from the root of the COGANT checkout:
 proof_dir="$(mktemp -d)"
 producer="https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e9fc507386259a6d04f45ae0e1e5991d0b0cec28"
 curl -fLSs "$producer/gnn_bootstrap.py" -o "$proof_dir/gnn_bootstrap.py"
-curl -fLSs "$producer/v6.0.0-source-manifest.json" -o "$proof_dir/v6.0.0-source-manifest.json"
+curl -fLSs "https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/56024aa2ba7a07864eb9c985df2d23dc1914392d/interop/v6.0.0-fe5f9cc0-source-manifest.json" -o "$proof_dir/v6.0.0-source-manifest.json"
 (
   cd "$proof_dir"
   shasum -a 256 --check --strict <<'SUMS'
 e04e9114c860a622f26ee8d323ac44b77c6484f5a29bdc7654fb298a9b58c3b2  gnn_bootstrap.py
-2913aceadb5d3396b718cef1f4185bd9e0eff4fd85c141167a4ec3cfbc1e5d03  v6.0.0-source-manifest.json
+1b11d90e06f1580e8a99b276fd5861ddb5b3c73d80bdd4352d2f3543ec5335b7  v6.0.0-source-manifest.json
 SUMS
 )
 export COGANT_GNN_BOOTSTRAP="$proof_dir/gnn_bootstrap.py"

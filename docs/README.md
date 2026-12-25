@@ -38,7 +38,7 @@ each job to its arm and records the measured wall time per arm.
 
 - **GNN pin:** [`.github/gnn-pin.json`](../.github/gnn-pin.json) — schema
   `gnn-importer-pin/v1`, `ActiveInferenceInstitute/Generalized_Notation_Notation`
-  at `v6.0.0` (`574a43ed25670d52e1e6c0a8418ab25cb2f47041`).
+  at `v6.0.0` (`fe5f9cc0d717e71e3855e0029843da4cc98ef3d4`).
 - **What the conformance job parses:** [`.github/GNN.md`](../.github/GNN.md).
 - **Conformance job:** key `gnn-conformance`, display name
   `gnn conformance (pinned)`, in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).

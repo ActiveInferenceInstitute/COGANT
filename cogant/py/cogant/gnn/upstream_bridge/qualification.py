@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 BOOTSTRAP_SHA256 = "e04e9114c860a622f26ee8d323ac44b77c6484f5a29bdc7654fb298a9b58c3b2"
-MANIFEST_SHA256 = "2913aceadb5d3396b718cef1f4185bd9e0eff4fd85c141167a4ec3cfbc1e5d03"
+MANIFEST_SHA256 = "1b11d90e06f1580e8a99b276fd5861ddb5b3c73d80bdd4352d2f3543ec5335b7"
 PIN_PATH = Path(__file__).resolve().parents[5] / ".github" / "gnn-pin.json"
 _ACTIVE_MODULE: Any = None
 
