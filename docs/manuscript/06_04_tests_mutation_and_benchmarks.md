@@ -29,7 +29,7 @@ The interpreters in @tbl:python-interpreter-matrix are listed in the `classifier
 | `cogant.translate.rules.control` | 79 | 100% |
 | `cogant.translate.rules.resilience` | 164 | 93% |
 | `cogant.translate.confidence` | 98 | 100% |
-| `cogant.statespace.compiler` | 471 | 99% |
+| `cogant.statespace.compiler` | 471 | 100% |
 | `cogant.statespace.variables` | 263 | 99% |
 | `cogant.statespace.temporal` | 217 | 100% |
 | `cogant.markov.blanket` | 166 | 100% |
