@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "cogant/evaluation/METRICS.yaml",
-      "sha256": "abddad71ef5ba81b1a25da118c9b4a4a42e10c89571d2b7f529b16059b2a5ae6",
+      "sha256": "0eafee8f7ab6afc1a3a2ccac3e711d881af3d7e3e3e9e9d7912564c2640bcbcf",
       "size_bytes": 22751
     },
     {
@@ -105,8 +105,8 @@
     },
     {
       "path": "docs/manuscript/06_04_tests_mutation_and_benchmarks.md",
-      "sha256": "ab602bde34d1225cd8a7b210d51af45588c32b0c41689544375c035b0f1cefad",
-      "size_bytes": 12443
+      "sha256": "d7aefc9f6705a74afa6915346a111c1b462bf02c462413df94be126fd70dab00",
+      "size_bytes": 12444
     },
     {
       "path": "docs/manuscript/06_05_reproducible_recording.md",
@@ -319,7 +319,7 @@
       "size_bytes": 17231
     }
   ],
-  "source_digest": "35469a57fedde01c35cc9c479c413044fc61ed552973e5e3574bc76b053ef818",
+  "source_digest": "6e33b8b4360f143822701479e4380e985b1bf406da16e77a3781c65eaac0c41c",
   "inputs": [
     {
       "path": "docs/manuscript/figures/cover.png",
@@ -328,7 +328,7 @@
     },
     {
       "path": "output/figures/cogant_batch_evidence_summary.figure.json",
-      "sha256": "548dc39aa59b34b81515ff7c326ede127d70fb695dd429993fa85e877c68a16b",
+      "sha256": "e827afbdd93a5f098047d0cd91dc25d9b8c84b373cd90b4bcfd768b59de9949d",
       "size_bytes": 7979
     },
     {
@@ -338,7 +338,7 @@
     },
     {
       "path": "output/figures/cogant_confidence_calibration.figure.json",
-      "sha256": "bc9b6a72c0f5b68edf0ba1ebd1e636e9fee31aa4347547335cc4300e1a424456",
+      "sha256": "e7a90f43505ec8ef4c138a7b50668c7fc1a3b9e952f69dabebf5d6500af6539d",
       "size_bytes": 5187
     },
     {
@@ -348,7 +348,7 @@
     },
     {
       "path": "output/figures/cogant_eval_graph_sizes.figure.json",
-      "sha256": "f99a210a57faf01632b6ea6cebd92e5906c59865395c97ace76d6d86efe96fc1",
+      "sha256": "79d7249cff6b86fbe9001c4581d76204d200f8fa55a56037920923aa3fc3d801",
       "size_bytes": 5504
     },
     {
@@ -358,7 +358,7 @@
     },
     {
       "path": "output/figures/cogant_eval_node_kinds.figure.json",
-      "sha256": "e0300ce7ab65b358bf159ecd0ebdf85e2d72bb2a7770cd0c7c1a67730a69feab",
+      "sha256": "47dbd58eac49a386e27485648190d993fc2fa801d6b66c998574360bf1a5834b",
       "size_bytes": 5516
     },
     {
@@ -368,7 +368,7 @@
     },
     {
       "path": "output/figures/cogant_eval_pipeline_latency.figure.json",
-      "sha256": "100849ff5c0e1390151022215993ac01b753b61e863b1de1835617fbcfac1015",
+      "sha256": "c2d86135e722afd5e34250ff97171a5318376c579a2ba29f5e877065407b6164",
       "size_bytes": 5576
     },
     {
@@ -378,7 +378,7 @@
     },
     {
       "path": "output/figures/cogant_eval_state_space.figure.json",
-      "sha256": "1a73013ea0ccfa806a90094686ca9a3b3ebb37c9f1df4f8fa905fb4bd17ff5bb",
+      "sha256": "aa2b06e2c1d7188deff3bb694161180c08e9453789c0c9b3b740e28972ffe496",
       "size_bytes": 5619
     },
     {
@@ -388,87 +388,87 @@
     },
     {
       "path": "output/figures/cogant_forward_abcd_matrices.figure.json",
-      "sha256": "140d77eb13d5067e6776861ddad6820130e32cc51c52568e457a7e66356b9380",
-      "size_bytes": 45211
+      "sha256": "bfa0f48b180884d338dabfd7d110e9e2e226d7b3be310fd287adc7a971835884",
+      "size_bytes": 45093
     },
     {
       "path": "output/figures/cogant_forward_abcd_matrices.png",
-      "sha256": "2d4ce05651b6a4baa8f64141a60461839adcaebfb49a8068c8894d3b154e8f7b",
-      "size_bytes": 368898
+      "sha256": "6d2a99eb30d8266cc3745c23f2f8fc4430e04be9db3673a3436fe9ed003aebe7",
+      "size_bytes": 368990
     },
     {
       "path": "output/figures/cogant_forward_program_graph.figure.json",
-      "sha256": "737b50cd42c02837a277044da503846116620c3dddadbf3168692148b5eb18be",
-      "size_bytes": 7444
+      "sha256": "2d08ee9a3ca2b50e9085f511707804be713f453156dedd36673bc19fe705149c",
+      "size_bytes": 7460
     },
     {
       "path": "output/figures/cogant_forward_program_graph.png",
-      "sha256": "471c8f9ceb81241c4ebbda8ae237b1e62d578e3b9aa64a73131069e9528a5b2a",
-      "size_bytes": 395468
+      "sha256": "aa218eb02bd46c8d68eae2cd92dc102c77a75d87c77f19cf964177b3e6a15791",
+      "size_bytes": 395441
     },
     {
       "path": "output/figures/cogant_forward_state_space_factor.figure.json",
-      "sha256": "a4527b78b15055cc8e95c267b9b328309f48b95dfc15987488771e222ae84414",
+      "sha256": "18fc5547c7bdcfa7a37ca62f8ab855f83fb1b517b75cce801fb715608294e43a",
       "size_bytes": 4423
     },
     {
       "path": "output/figures/cogant_forward_state_space_factor.png",
-      "sha256": "72d6e236287ac42721856bc7ed5485ef3a6bc3970554665bb76173437251d3f3",
-      "size_bytes": 185885
+      "sha256": "51bf14742801c20d901bf46b652d6ad2c20aa808e7ed26e306d8a0beeb8efd01",
+      "size_bytes": 186300
     },
     {
       "path": "output/figures/cogant_gnn_markdown_render.figure.json",
-      "sha256": "52683e184893896e7448b2485e547f0c01bf01d766f5bcf14a5103d6ca3a9e85",
-      "size_bytes": 10936
+      "sha256": "fd43600e79c8d4df58e5ee08a95b312d95f106979f821ae7c12ef2d62188745e",
+      "size_bytes": 10877
     },
     {
       "path": "output/figures/cogant_gnn_markdown_render.png",
-      "sha256": "556b21de9a2deb692103d7f5e8f0e6f3147f245458ed98276999c8072f986b5d",
-      "size_bytes": 497880
+      "sha256": "f85fbd4868e99b0f8dab82a7c99dd727bc6cfebd043a77a8131b64c2bafead7b",
+      "size_bytes": 497703
     },
     {
       "path": "output/figures/cogant_inference_trace.figure.json",
-      "sha256": "03e72b61da6f77618a4f6a0315e14138ea66bb762a86889b694cd8527bf93b37",
+      "sha256": "b7168080ad4287b53056694157ebb3eb52469c9a417ce8822244687338ab1658",
       "size_bytes": 5521
     },
     {
       "path": "output/figures/cogant_inference_trace.png",
-      "sha256": "0390ae3a3d9049ea59dc46c1b644b4741ecf2a7bb4b2cf6fb23c910c53daba8c",
-      "size_bytes": 146448
+      "sha256": "aaefd44f776971f37c3b7be34aa5edd9af0e774f20fc3496826a961f2b7b5ff1",
+      "size_bytes": 146341
     },
     {
       "path": "output/figures/cogant_interpretability_overview.figure.json",
-      "sha256": "e2a67d5abc2afba72abc254256dd7337d5aad01341da07ca7b880a821d90cfeb",
+      "sha256": "677608c944f5559978e2f713e2e3dae4916d861a5f34e7d0796f017bb071be51",
       "size_bytes": 4192
     },
     {
       "path": "output/figures/cogant_interpretability_overview.png",
-      "sha256": "ad59908ac526db1025e8afe87c1543c19ba16386b34ffcd1c587721b00f813ff",
-      "size_bytes": 148342
+      "sha256": "90b8e6b497675ab802c398deebf915637c567c78a7e7973d0a71ebd3096e119f",
+      "size_bytes": 148643
     },
     {
       "path": "output/figures/cogant_markov_blanket.figure.json",
-      "sha256": "ad9070e9b1684f7a91b33e526600e73572300dfe0616665eb2df8d056aa43705",
+      "sha256": "ccaba871958dd051c8409d203b2b849b622076fff416d67c4c7222a90e92eee7",
       "size_bytes": 4032
     },
     {
       "path": "output/figures/cogant_markov_blanket.png",
-      "sha256": "9267b25f76455e2a6781f78d3438b909918bbc865847e1a51aa16e6ab461d19e",
-      "size_bytes": 87535
+      "sha256": "319804c4b1a1ac761e116868b9da20599a5f659bc7a367a7aac5cfcb2c366581",
+      "size_bytes": 87567
     },
     {
       "path": "output/figures/cogant_roundtrip_batch_gantt.figure.json",
-      "sha256": "c0686710d69678ad4509c7265ecad6106ec65646419d44607447c3333c0b3426",
+      "sha256": "2775b5618112cfe077f586d20f23c1443dba63a2fcf6b0092c75a87498439698",
       "size_bytes": 6929
     },
     {
       "path": "output/figures/cogant_roundtrip_batch_gantt.png",
-      "sha256": "c984224d780d19ab720606bfd9edf9099101eab875c956c373d7943cefe56cf7",
-      "size_bytes": 112672
+      "sha256": "6b4bd7d7bfe0cedd134208a05b7864346cf6f11bc40d42a7aeea48563eef6448",
+      "size_bytes": 111378
     },
     {
       "path": "output/figures/cogant_roundtrip_visual_diff.figure.json",
-      "sha256": "887d600c3a213619e9ccf0e68b789f8becff4ccb2bd5664c2305b73e173e6446",
+      "sha256": "d19ae18ac43d990e7fc9fb2abb84564d7385bb7b73c145f235a9f8e5fae06337",
       "size_bytes": 5563
     },
     {
@@ -478,7 +478,7 @@
     },
     {
       "path": "output/figures/cogant_rule_evidence_trace.figure.json",
-      "sha256": "d6c1147473fa1155168994cf44abe7b180e0bb45e7ab014bbab160ae84396fda",
+      "sha256": "051fe6b7f95c1e3695f9888913c8a46ad2e78932a0e945172ac5e8b88eb4e584",
       "size_bytes": 5145
     },
     {
@@ -488,7 +488,7 @@
     },
     {
       "path": "output/figures/cogant_rule_family_ablation.figure.json",
-      "sha256": "da8c5764dc41c27fd52a0bce2fe0ed74a0ba584b28d2cdaa37225827f22b269e",
+      "sha256": "ade07f56f77b8d144cb6d8ed148df510679a15fa4a9a1fa4b047cfd8b772983f",
       "size_bytes": 4551
     },
     {
@@ -498,17 +498,17 @@
     },
     {
       "path": "output/figures/figure_registry.json",
-      "sha256": "e3f5cfed6a4bf39d141f982e0bdc963720faee1ec1a47088e5823557d4d32a8e",
+      "sha256": "014d57688288a44389076f3daedf17b48408338c55c4e64730c8251f994a55e2",
       "size_bytes": 12433
     },
     {
       "path": "output/figures/manifest.json",
-      "sha256": "68ab257ab5ee7fd4e02cd657cfb926edb3a3d9fabe6f2d3b7523e920733067d1",
-      "size_bytes": 312527
+      "sha256": "dbd7187ea849ad77197a5d090189ee79b15434629c68865061af7485b7f03512",
+      "size_bytes": 312205
     },
     {
       "path": "output/figures/visual_quality_audit.json",
-      "sha256": "fe7fcb12e2ae84c7e98ffa3f19b30a3a8681f9abae8f51006f61f4cd32939879",
+      "sha256": "176025a689d2c5a20648ef24171f7b3e8f9f44785cc71da4b51b56df3eee1d66",
       "size_bytes": 16461
     },
     {
@@ -523,12 +523,12 @@
     },
     {
       "path": "output/manuscript/00_01_reader_map.md",
-      "sha256": "f86cb7bcede6015467bb4b3355a1f46c61eedb8f721917f7d639fc37d6c7261a",
+      "sha256": "e69f40d43560f260035aca9626d8fab895d389b3f48a15baffeb5bac326d6918",
       "size_bytes": 8591
     },
     {
       "path": "output/manuscript/00_abstract.md",
-      "sha256": "5bc2be436d2c68c89ff89d3c2dfe01736237afbad6b70c0202f6c6fadd4b723f",
+      "sha256": "2efe3cebb423ac17a71055616119aaf46aac7ed9acfaff579a35365aab5b4bc9",
       "size_bytes": 6215
     },
     {
@@ -568,7 +568,7 @@
     },
     {
       "path": "output/manuscript/06_00_experimental_setup.md",
-      "sha256": "036736f0fa7948f630671831a860a317620b215de592260de59274e845c7ed03",
+      "sha256": "eaefbd2a249d35ce48a34cfb915b41b0e6042adb4f4795bb9f270cb3434e1bda",
       "size_bytes": 12044
     },
     {
@@ -588,8 +588,8 @@
     },
     {
       "path": "output/manuscript/06_04_tests_mutation_and_benchmarks.md",
-      "sha256": "e18274185d62389c854e651776f8c54cc55b49500b3c75abaef250a9da398176",
-      "size_bytes": 12133
+      "sha256": "e6bf9102a4b908d10f57fa8f70dc46bb5f18dff072c25108098fc158d7ee03f9",
+      "size_bytes": 12134
     },
     {
       "path": "output/manuscript/06_05_reproducible_recording.md",
@@ -598,7 +598,7 @@
     },
     {
       "path": "output/manuscript/07_reproducibility.md",
-      "sha256": "7914be6050af5916da6dbebdc942a704f503d81f1d4eb48771dd49f2e087bd1d",
+      "sha256": "83d68f8ba358483c5dba24e6c6c490418ac8701b8704d87334d741d56dd2cb59",
       "size_bytes": 19420
     },
     {
@@ -638,7 +638,7 @@
     },
     {
       "path": "output/manuscript/10_conclusion.md",
-      "sha256": "a3c85c0e1fc47e13c2b38091e25606a4a894b8a984276f976075ce89f5767e17",
+      "sha256": "4fc921cba29d83cb8473ee5749b25784eeb4201f20e5354e95d787b9e37fa6be",
       "size_bytes": 18421
     },
     {
@@ -678,8 +678,8 @@
     },
     {
       "path": "output/manuscript/_render_combined.md",
-      "sha256": "73277c90ee38fbaad1cf89a1874bb8b8c05d89a594813aee509f5c67a421004d",
-      "size_bytes": 415304
+      "sha256": "b72cd1d653a0641bd6ce19ef4a8532540f5e183daf4d6ae3c9e5a3e231ffd6f6",
+      "size_bytes": 415305
     },
     {
       "path": "output/manuscript/_render_preamble.tex",
@@ -712,10 +712,10 @@
       "size_bytes": 1025
     }
   ],
-  "input_digest": "c7cead32ee151b984a7a01af3f1310eb2d0d80eeaf64f398587641a63070ca54",
+  "input_digest": "9dc0d90b072abc35d9a5ec7ea66325be2378e89e272c747ba1105ec3b9662a7b",
   "pdf_artifact": "output/manuscript/COGANT.pdf",
-  "pdf_bytes": 3394090,
-  "pdf_sha256": "5c55c4200e9a64c02f68e456359d1e8f59a2fe49c6e9b13aa4d8c57f36c4af5f",
+  "pdf_bytes": 3394324,
+  "pdf_sha256": "ff63cffe7a4247809e9d84c1ae14283521212d3a7bd9c477a5801b72af5b15fe",
   "artifact_availability": {
     "scope": "local-output",
     "observed_at_render": true,

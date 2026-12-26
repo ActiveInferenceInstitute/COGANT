@@ -43,7 +43,7 @@ def _write_pin_sources(
             {
                 "schema": "gnn-importer-pin/v1",
                 "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
-                "commit": pin,
+                "revision": pin,
                 "tag": f"v{version}",
             }
         ),

@@ -126,7 +126,8 @@ has exactly one ruff invocation, `run_gate.py lint`.
 - Pin file: [`.github/gnn-pin.json`](../../.github/gnn-pin.json), schema
   `gnn-importer-pin/v1`, repository
   `ActiveInferenceInstitute/Generalized_Notation_Notation`, tag `v6.0.0`,
-  commit `fe5f9cc0d717e71e3855e0029843da4cc98ef3d4`.
+  revision `fe5f9cc0d717e71e3855e0029843da4cc98ef3d4`, version `6.0.0`,
+  `spec_directory` `cogant/examples/zoo`, and three declared `spec_files`.
 - Workflow job: key `gnn-conformance`, display name
   `gnn conformance (pinned)`, in
   [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).

@@ -1,11 +1,38 @@
 """Ensure all-extras metrics and the installed GNN gate share provenance."""
 
 import ast
+import json
+import re
 from pathlib import Path
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_gnn_pin_matches_estate_schema_and_declares_existing_specifications() -> None:
+    pin = json.loads((ROOT / ".github/gnn-pin.json").read_text(encoding="utf-8"))
+    assert pin["schema"] == "gnn-importer-pin/v1"
+    assert (
+        pin["repository"]
+        == "ActiveInferenceInstitute/Generalized_Notation_Notation"
+    )
+    assert pin["tag"] == "v6.0.0"
+    assert re.fullmatch(r"[0-9a-f]{40}", pin["revision"])
+    assert pin["version"] == pin["tag"].removeprefix("v")
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", pin["recorded"])
+    assert "commit" not in pin
+    assert pin["spec_directory"] == "cogant/examples/zoo"
+    declared = pin["spec_files"]
+    assert declared == sorted(declared)
+    for relative in declared:
+        assert relative.startswith(f"{pin['spec_directory']}/")
+        assert (ROOT / relative).is_file()
+    expected = sorted(
+        path.relative_to(ROOT).as_posix()
+        for path in (ROOT / pin["spec_directory"]).rglob("*.gnn.md")
+    )
+    assert declared == expected
 
 
 def test_workflows_prepare_the_same_reviewed_gnn_inputs() -> None:
