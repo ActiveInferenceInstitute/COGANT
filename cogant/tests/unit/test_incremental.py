@@ -344,3 +344,89 @@ def test_removed_source_counts_even_without_a_path_to_reparse(py_repo, tmp_path)
     assert result.metadata["_incremental"]["changed_files"] == []
     assert result.stage_results["ingest"]["incremental"]["changed_count"] == 1
     assert result.stage_results["ingest"]["file_count"] == 1
+
+
+@pytest.mark.parametrize(
+    ("relative", "change", "hit"),
+    [
+        ("build/generated.py", "M", True),
+        ("src/nested/generated.py", "A", True),
+        ("src/nested/generated.py", "D", True),
+        ("setup.py", "M", False),
+        ("__init__.py", "A", False),
+        ("__init__.py", "M", True),
+        ("__init__.py", "D", False),
+    ],
+)
+def test_incremental_commit_with_only_ignored_sources(py_repo, tmp_path, relative, change, hit):
+    """Ignored source records cannot mask independent root inputs in the digest."""
+    (py_repo / ".gitignore").write_text("src/**/generated.py\n/setup.py\n/__init__.py\n")
+    _git(py_repo, "add", "-f", ".gitignore")
+    path = py_repo / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if change != "A":
+        path.write_text("# original\n")
+        _git(py_repo, "add", "-f", relative)
+    _git(py_repo, "commit", "-q", "-m", "seed tracked inputs")
+
+    runner = PipelineRunner()
+    config = PipelineConfig(
+        stages=["ingest"], incremental_since="HEAD", cache_dir=str(tmp_path / "cache")
+    )
+    before = runner.run(str(py_repo), config)
+    assert before.errors == []
+    digest = before.metadata["source_content_digest"]
+
+    if change == "D":
+        _git(py_repo, "rm", relative)
+    else:
+        path.write_text("# updated\n")
+        _git(py_repo, "add", "-f", relative)
+    _git(py_repo, "commit", "-q", "-m", "change one tracked input")
+    diff = _git(py_repo, "diff", "--name-status", "HEAD~1", "HEAD")
+    assert diff.stdout == f"{change}\t{relative}\n"
+
+    after = runner.run(str(py_repo), config.override(incremental_since="HEAD~1"))
+    assert after.errors == []
+    assert (after.metadata["source_content_digest"] == digest) is hit
+    stats = after.metadata["incremental_stats"]
+    assert stats["files_changed"] == 0
+    assert stats["cache_hit"] is hit
+    assert stats["files_total"] == after.stage_results["ingest"]["file_count"] == 2
+    assert stats["files_reparsed"] == (0 if hit else 2)
+
+
+def test_incremental_rename_across_ignore_rules(py_repo, tmp_path):
+    """A move out of the source inventory removes a file even if the new name is ignored."""
+    _git(py_repo, "config", "diff.renames", "true")
+    (py_repo / ".gitignore").write_text("generated/*.py\n!generated/keep.py\n")
+    _git(py_repo, "add", "-f", ".gitignore")
+    _git(py_repo, "commit", "-q", "-m", "ignore generated sources except keep.py")
+    (py_repo / "generated").mkdir()
+    runner = PipelineRunner()
+    config = PipelineConfig(
+        stages=["ingest"], incremental_since="HEAD", cache_dir=str(tmp_path / "cache")
+    )
+    assert runner.run(str(py_repo), config).errors == []
+
+    def move(old, new):
+        _git(py_repo, "mv", old, new)
+        _git(py_repo, "commit", "-q", "-m", "rename source")
+        result = runner.run(str(py_repo), config.override(incremental_since="HEAD~1"))
+        assert result.errors == []
+        return result
+
+    removed = move("a.py", "generated/one.py")
+    assert removed.metadata["incremental_stats"]["cache_hit"] is False
+    assert removed.metadata["_incremental"]["changed_files"] == []
+    assert removed.metadata["_incremental"]["change_records"] == [
+        {"path": str(py_repo.resolve() / "a.py"), "change_type": "D"}
+    ]
+    ignored = move("generated/one.py", "generated/two.py")
+    assert ignored.metadata["incremental_stats"]["cache_hit"] is True
+    assert ignored.metadata["incremental_stats"]["files_changed"] == 0
+    restored = move("generated/two.py", "generated/keep.py")
+    assert restored.metadata["incremental_stats"]["cache_hit"] is False
+    assert restored.metadata["_incremental"]["change_records"] == [
+        {"path": str(py_repo.resolve() / "generated/keep.py"), "change_type": "R"}
+    ]
