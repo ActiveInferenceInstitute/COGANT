@@ -278,7 +278,7 @@ v0.7.0 ships HTML inspection dashboards and manuscript-facing visual artifacts f
 
 COGANT aims to be a bridge between software engineering and Active Inference research:
 
-1. **Shipped (v0.2–v0.6):** JS/TS parser, Rust PyO3 acceleration, incremental analysis with unchanged-snapshot cache reuse, plugin system, 22 translation rules, role-preservation and strict-invariant roundtrip reporting, static/network analysis, 9-format export, 8-page PDF reports, WebSocket streaming API.
+1. **Shipped (v0.2–v0.6):** JS/TS parser, Rust PyO3 acceleration, incremental analysis with unchanged-snapshot cache reuse, plugin system, 22 translation rules, role-preservation and strict-invariant roundtrip reporting, static/network analysis, 9-format export, 8-page PDF reports, HTTP API.
 2. **Near term (v0.6.x):** Java and Rust parsers, streaming export for >100k-node graphs, intra-procedural type inference, alias analysis.
 3. **Medium term (v0.7.x–v0.9.x):** Dynamic analysis from runtime traces, cross-repository modeling, interprocedural dataflow, VSCode extension, interactive web dashboard.
 4. **Long term (v1.0+):** Codebases as living generative models — continuous CI integration that tracks how a project's Active Inference structure evolves over time, with drift detection when architectural roles shift unexpectedly. Public API freeze, pre-trained GNN node encoder, distributed processing.
@@ -310,13 +310,16 @@ COGANT derives these from program graph edge kinds: READS edges populate A, WRIT
 
 ### 38. How do I run the FastAPI server? {#38-how-do-i-run-the-fastapi-server}
 
-Start the server directly from the package entry point:
+Start the packaged server on loopback from the inner `cogant/` directory.
 
 ```python
-from cogant.server.app import create_app
-import uvicorn
-app = create_app()
-uvicorn.run(app, host="0.0.0.0", port=8080)
+from cogant.server import run_server
+
+run_server(host="127.0.0.1", port=8080)
 ```
 
-Or via Docker: `docker-compose up` (uses `cogant/Dockerfile`, exposes port 8080). Key endpoints: `GET /health`, `POST /analyze` (body: `{"repo_path": "..."}`, returns GNN bundle JSON), `GET /api/v1/rules` (returns all 22 active rule names). See `examples/demo_server.py` for a standalone example.
+For Docker, export a nonempty `COGANT_AUTH_TOKEN` before running
+`docker compose up --build`. The image binds all container interfaces and
+Compose publishes port 8080 on host loopback. See the
+[Server API](api/server.md) for authentication, repository summaries from
+`POST /analyze`, and the rule metadata returned by `GET /api/v1/rules`.

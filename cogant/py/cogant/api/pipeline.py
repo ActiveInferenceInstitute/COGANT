@@ -408,6 +408,10 @@ class PipelineRunner:
         content_hash = hash_repo(repo_path)
         contract = cls._contract_metadata()
         config_payload = config.model_dump(mode="json")
+        # Advance when compiler or exporter behavior changes independently
+        # of the package, parser and rule versions. This also invalidates
+        # prior snapshots considered for partial incremental reuse.
+        config_payload["pipeline_contract_revision"] = 2
         # These values describe this invocation's transport/output context,
         # not the analysis semantics. Excluding them permits a warm cache to
         # be reused when a caller changes only the destination or ref used to

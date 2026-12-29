@@ -38,11 +38,11 @@ repo/ ──[ingest]──► ProgramGraph ──[translate]──► SemanticMa
   `PipelineConfig.incremental_since`) reuses the cached run when nothing changed and its outputs
   exist. The retained timing artifacts do not establish a current matched cold/warm speedup. Any source change
   re-analyses the full snapshot, so the model never drops unchanged files.
-- **Packaged demo server**: `cogant.server.app` exposes HTTP endpoints including `/health`
-  and `/translate`; a packaged `Dockerfile` (python:3.12-slim + uv, `EXPOSE 8080`) and
-  `docker-compose.yml` make it runnable as a container. The default server is loopback-only;
-  non-loopback binds require an auth token, and the service remains a local analysis boundary,
-  not a sandbox for arbitrary code.
+- **Packaged demo server** (`cogant.server.app`) exposes HTTP endpoints including
+  `/health` and `/analyze`. The `Dockerfile` uses `python:3.12-slim` and uv and exposes
+  port 8080. The default server listens on loopback. Non-loopback binds and the packaged
+  container require an auth token. Use only trusted workspaces. See the
+  [server API](docs/api/server.md) for Python, Docker and Compose startup instructions.
 
 ## Optional third-party GNN reference implementation
 

@@ -57,9 +57,9 @@ CI invokes it from `cogant/` as `python ../run_gate.py ...`.
 | --- | --- | --- |
 | `lint` | `ruff check --no-fix` and `ruff format --check` over `py/cogant/` and `tests/` | `dev` |
 | `types` | strict mypy over the installed package (viz interfaces installed) | `dev`, `viz` |
-| `content` | repository fact gates: docs constants, folder docs, stage list, test names, manuscript module/math/link/robustness/coverage/figure checks, synthetic-surface classification | `dev` |
+| `content` | repository fact gates covering docs constants, server API contracts and examples, folder docs, stage list, test names, manuscript module/math/link/robustness/coverage/figure checks, synthetic-surface classification | `dev` |
 | `docs` | [Notebook exports](../../tools/check_notebook_exports.py), `mkdocs build --strict` and `docs/verify_doc_links.py` | `dev` |
-| `test-fast` | default test arm: `--no-cov`, `--ignore=tests/property/`, `-m "not slow"` | `all` |
+| `test-fast` | default test arm with pytest-xdist `-n auto`, `--no-cov`, `--ignore=tests/property/`, `-m "not slow"` | `all` |
 | `test-outer` | project-root `tests/` for the shell, `tools/` and gate definitions, without the audit-surface tests that `gnn` runs | `dev`, `viz` |
 | `test-property` | Hypothesis law tests (also collected by `test-full`) | `all` |
 | `test-full` | full suite with the coverage gate (`--cov=cogant --cov-fail-under=89`) | `all` |
@@ -67,6 +67,11 @@ CI invokes it from `cogant/` as `python ../run_gate.py ...`.
 | `wheel` | `tools/wheel_smoke.py` clean-wheel build + isolated import smoke, then `audit_release_integrity.py --require-wheel --check-wheel-reproducibility` | `dev` |
 | `rust` | `cargo fmt --check`, `check`, `test`, `clippy -D warnings` for `cogant/rust` | — |
 | `manuscript` | inject variables, validate the figure registry, render the PDF, verify source and hydrated links | `dev`, `viz` |
+
+`test-fast` lets pytest-xdist select the worker count. Set
+`PYTEST_XDIST_AUTO_NUM_WORKERS=4` to cap it on a shared machine. Each worker
+has its own session working directory and temporary files. Keep generated
+outputs there and avoid depending on test or failure order.
 
 `test-property` is a diagnostic arm for iterating on Hypothesis failures. It is
 not run separately in CI because `test-full` collects the property tree.

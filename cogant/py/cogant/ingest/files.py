@@ -3,7 +3,8 @@
 import hashlib
 import logging
 from dataclasses import dataclass
-from pathlib import Path
+from fnmatch import fnmatchcase
+from pathlib import Path, PurePosixPath
 
 logger = logging.getLogger(__name__)
 
@@ -77,6 +78,36 @@ class FileInfo:
     """SHA256 checksum of file contents."""
 
 
+@dataclass(frozen=True)
+class _IgnoreRule:
+    pattern: str
+    directory_only: bool
+    exclude: bool
+
+    def matches(self, prefix: PurePosixPath) -> bool:
+        if not self.pattern.startswith("/"):
+            return fnmatchcase(prefix.name, self.pattern)
+        # Track how many components could have matched after each segment.
+        # An interior ** consumes zero or more directories. A terminal /**
+        # matches entries beneath a directory, never that directory itself.
+        parts = prefix.parts[1:]
+        segments = self.pattern[1:].split("/")
+        positions = {0}
+        for index, segment in enumerate(segments):
+            if segment == "**":
+                minimum = min(positions) + int(index == len(segments) - 1)
+                positions = set(range(minimum, len(parts) + 1))
+            else:
+                positions = {
+                    pos + 1
+                    for pos in positions
+                    if pos < len(parts) and fnmatchcase(parts[pos], segment)
+                }
+            if not positions:
+                return False
+        return len(parts) in positions
+
+
 class FileEnumerator:
     """Enumerate files in a repository with language detection and filtering."""
 
@@ -90,34 +121,47 @@ class FileEnumerator:
         self.repo_root = Path(repo_root).resolve()
         self.respect_gitignore = respect_gitignore
         self._gitignore_patterns: set[str] | None = None
+        self._gitignore_rules: list[_IgnoreRule] = []
 
     def _load_gitignore(self) -> set[str]:
-        """Load .gitignore patterns from repository.
-
-        Returns:
-            Set of gitignore patterns.
-        """
+        """Cache rules in file order and retain the original set for inspection."""
         if self._gitignore_patterns is not None:
             return self._gitignore_patterns
 
         patterns = set()
         gitignore_path = self.repo_root / ".gitignore"
 
-        if gitignore_path.exists():
+        if gitignore_path.is_file() and gitignore_path.resolve().is_relative_to(self.repo_root):
             try:
                 with open(gitignore_path) as f:
                     for line in f:
                         line = line.strip()
-                        # Skip comments and empty lines
-                        if line and not line.startswith("#"):
-                            patterns.add(line)
+                        if not line or line.startswith("#"):
+                            continue
+                        patterns.add(line)
+                        pattern = line.removeprefix("!").rstrip("/")
+                        if not pattern or pattern == ".":
+                            continue
+                        if pattern.startswith(("\\!", "\\#")):
+                            pattern = pattern[1:]
+                        # A leading or internal slash anchors a rule to
+                        # the root. Bare names match at every depth.
+                        if "/" in pattern:
+                            pattern = "/" + pattern.lstrip("/")
+                        self._gitignore_rules.append(
+                            _IgnoreRule(
+                                pattern,
+                                directory_only=line.endswith("/"),
+                                exclude=not line.startswith("!"),
+                            )
+                        )
             except Exception as e:
                 logger.warning(f"Failed to load .gitignore: {e}")
 
         self._gitignore_patterns = patterns
         return patterns
 
-    def _should_ignore(self, path: Path) -> bool:
+    def should_ignore(self, path: Path) -> bool:
         """Check if path should be ignored based on patterns.
 
         Directory patterns are matched against the components *below* the
@@ -138,30 +182,33 @@ class FileEnumerator:
             relative = path
 
         # Always ignore certain patterns
+        if any(part.endswith(".egg-info") for part in relative.parts):
+            return True
         for ignore_pattern in IGNORE_PATTERNS:
             if ignore_pattern in relative.parts or path.name.endswith(ignore_pattern):
                 return True
 
-        # Check .gitignore patterns
-        if self.respect_gitignore:
-            gitignore_patterns = self._load_gitignore()
+        if not self.respect_gitignore or not self._load_gitignore():
+            return False
 
-            for pattern in gitignore_patterns:
-                # Simple wildcard matching
-                if "*" in pattern:
-                    if pattern.startswith("*"):
-                        suffix = pattern[1:]
-                        if str(relative).endswith(suffix):
-                            return True
-                    elif pattern.endswith("*"):
-                        prefix = pattern[:-1]
-                        if str(relative).startswith(prefix):
-                            return True
-                else:
-                    if pattern in relative.parts or str(relative) == pattern:
-                        return True
+        # The last matching rule wins for each path component. A child
+        # cannot be re-included unless every excluded parent is reopened.
+        prefix = PurePosixPath("/")
+        for depth, part in enumerate(relative.parts, start=1):
+            prefix /= part
+            for rule in reversed(self._gitignore_rules):
+                if not rule.matches(prefix):
+                    continue
+                if rule.directory_only and depth == len(relative.parts) and not path.is_dir():
+                    continue
+                if rule.exclude:
+                    return True
+                break
 
         return False
+
+    # Retain the original helper name for callers of earlier releases.
+    _should_ignore = should_ignore
 
     def _detect_language(self, path: Path) -> str | None:
         """Detect programming language from file extension.
@@ -246,7 +293,7 @@ class FileEnumerator:
                     logger.warning(f"Skipping path outside repository root: {path}")
                     continue
 
-                if self._should_ignore(path):
+                if self.should_ignore(path):
                     continue
 
                 # Detect language

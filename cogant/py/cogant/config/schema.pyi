@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from .pipeline import PipelineConfig as PipelineConfig
 
 CURRENT_CONFIG_SCHEMA_VERSION: str
+DEFAULT_RATE_LIMITED_PATHS: tuple[str, ...]
 
 class CogantBaseConfig(BaseModel):
     model_config: ClassVar[Incomplete]

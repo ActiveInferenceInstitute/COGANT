@@ -14,6 +14,14 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from .pipeline import PipelineConfig as CanonicalPipelineConfig
 
 CURRENT_CONFIG_SCHEMA_VERSION = "1.0"
+DEFAULT_RATE_LIMITED_PATHS = (
+    "/analyze",
+    "/roundtrip",
+    "/reverse",
+    "/api/v1/analyze",
+    "/api/v1/roundtrip",
+    "/api/v1/visualize",
+)
 
 
 def _validate_path_text(value: str, field_name: str) -> str:
@@ -295,9 +303,7 @@ class ServerConfig(CogantBaseConfig):
     request_timeout_seconds: float = Field(default=300.0, gt=0)
     rate_limit_requests: int = Field(default=10, ge=1)
     rate_limit_window_seconds: int = Field(default=60, ge=1)
-    rate_limit_paths: list[str] = Field(
-        default_factory=lambda: ["/analyze", "/roundtrip", "/reverse"]
-    )
+    rate_limit_paths: list[str] = Field(default_factory=lambda: list(DEFAULT_RATE_LIMITED_PATHS))
 
     @field_validator("workspace_root")
     @classmethod

@@ -11,13 +11,20 @@ import os
 from collections.abc import Iterator
 from pathlib import Path
 
-from cogant.ingest.files import LANGUAGE_EXTENSIONS
+from cogant.ingest.files import IGNORE_PATTERNS, LANGUAGE_EXTENSIONS, FileEnumerator
 
 # Match the source types ingested into RepoSnapshot, including file types
 # counted by ingest even when no parser is available for deeper analysis.
 _DEFAULT_EXTENSIONS: set[str] = set().union(*LANGUAGE_EXTENSIONS.values())
-_ROOT_INPUTS = {".gitignore", "pyproject.toml", "requirements.txt", "package.json", "Cargo.toml"}
-_IGNORED_DIRS: set[str] = {"__pycache__", ".git", ".venv", "node_modules"}
+# RepoIngester reads root manifests independently of source enumeration.
+_ROOT_INPUTS = {
+    ".gitignore",
+    "setup.py",
+    "pyproject.toml",
+    "requirements.txt",
+    "package.json",
+    "Cargo.toml",
+}
 
 
 def hash_file(path: Path) -> str:
@@ -34,18 +41,23 @@ def _iter_repo_files(repo_path: Path, exts: set[str] | None) -> Iterator[tuple[P
     key) from silently including or looping through out-of-tree content.
     """
     root = repo_path.resolve()
+    enumerator = FileEnumerator(root)
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
-        # Prune ignored directories in-place so os.walk does not descend.
-        dirnames[:] = [d for d in dirnames if d not in _IGNORED_DIRS]
+        # Prune exact directory names early. The file-level policy also
+        # covers path patterns and the repository's own .gitignore.
+        dirnames[:] = [d for d in dirnames if d not in IGNORE_PATTERNS]
         for filename in sorted(filenames):
             full = Path(dirpath) / filename
-            if exts is None:
-                relevant = full.suffix.lower() in _DEFAULT_EXTENSIONS or (
-                    full.parent == root and filename in _ROOT_INPUTS
+            root_input = exts is None and full.parent == root and filename in _ROOT_INPUTS
+            if not root_input:
+                relevant = (
+                    full.suffix.lower() in _DEFAULT_EXTENSIONS
+                    if exts is None
+                    else full.suffix in exts
                 )
-            else:
-                relevant = full.suffix in exts
-            if not relevant or not full.is_file():
+                if not relevant or enumerator.should_ignore(full):
+                    continue
+            if not full.is_file():
                 continue
             if not full.resolve().is_relative_to(root):
                 continue
@@ -62,12 +74,19 @@ def hash_repo(
 
     The hash is computed over ``sorted(relative_path + file_content)`` for
     every file whose suffix is in *extensions*. By default this includes
-    all ingest languages, root dependency manifests and root .gitignore.
+    all ingest languages, root dependency manifests, root .gitignore and
+    the presence of the root Python package marker.
     Files are streamed one at a time so memory stays bounded regardless of
-    total repository size. Directories in ``_IGNORED_DIRS`` are skipped.
+    total repository size. Source files follow the ingest ignore policy,
+    including when a custom extension list is supplied.
     """
     exts = set(extensions) if extensions is not None else None
     h = hashlib.sha256()
+
+    # Graph construction uses this file's presence to resolve relative imports
+    # even when ingest ignores its contents. Custom filters only hash files.
+    if exts is None and (repo_path / "__init__.py").is_file():
+        h.update(b"root-package\0")
 
     for rel, full in sorted(_iter_repo_files(repo_path, exts), key=lambda pair: pair[0]):
         # Length-prefix both fields so path/content boundaries cannot collide

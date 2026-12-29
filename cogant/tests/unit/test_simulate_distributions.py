@@ -171,6 +171,41 @@ def test_transition_matrix_set_transition_normalizes_remainder():
     assert dist.dist["s2"] == pytest.approx(0.1)
 
 
+def test_transition_matrix_keeps_explicit_targets_and_isolates_rows():
+    m = TransitionMatrix(["s1", "s2", "s3"], ["a", "b"])
+    m.set_transition("s1", "a", "s2", 0.7)
+    m.set_transition("s1", "a", "s3", 0.2)
+    assert m.get_next_state_dist("s1", "a").probabilities == pytest.approx([0.1, 0.7, 0.2])
+    m.set_transition("s1", "a", "s3", 0.0)
+    m.set_transition("s1", "b", "s2", 0.5)
+    m.set_transition("s2", "a", "s2", 1.0)
+    assert m.get_next_state_dist("s1", "a").probabilities == pytest.approx([0.3, 0.7, 0.0])
+    m.set_transition("s1", "a", "s1", 0.3)
+    assert m.get_next_state_dist("s1", "a").probabilities == pytest.approx([0.3, 0.7, 0.0])
+
+
+@pytest.mark.parametrize("prob", [-0.1, 1.1, math.nan, math.inf, 0.4])
+def test_transition_matrix_rejects_invalid_mass_atomically(prob: float):
+    m = TransitionMatrix(["s1", "s2", "s3"], ["a"])
+    m.set_transition("s1", "a", "s2", 0.7)
+    previous = m.get_next_state_dist("s1", "a")
+    with pytest.raises(ValueError):
+        m.set_transition("s1", "a", "s3", prob)
+    assert m.get_next_state_dist("s1", "a") is previous
+    m.set_transition("s1", "a", "s1", 0.1)
+    with pytest.raises(ValueError):
+        m.set_transition("s1", "a", "s3", 0.1)
+    assert m.get_next_state_dist("s1", "a").probabilities == pytest.approx([0.1, 0.7, 0.2])
+
+
+def test_transition_matrix_single_state_requires_certain_transition():
+    m = TransitionMatrix(["s"], ["a"])
+    with pytest.raises(ValueError):
+        m.set_transition("s", "a", "s", 0.5)
+    m.set_transition("s", "a", "s", 1.0)
+    assert m.get_next_state_dist("s", "a").dist == {"s": 1.0}
+
+
 def test_transition_matrix_rejects_unknown_state_or_action():
     m = TransitionMatrix(["s0"], ["a0"])
     with pytest.raises(ValueError):

@@ -29,7 +29,7 @@ def create_app(
     *,
     rate_limit_requests: int = 10,
     rate_limit_window_s: float = 60.0,
-    rate_limited_paths: Iterable[str] = ("/analyze",),
+    rate_limited_paths: Iterable[str] | None = None,
     unlimited_paths: Iterable[str] = ("/health", "/ready", "/metrics", "/openapi.json", "/docs"),
     workspace_root: str = ".",
     allow_absolute_paths: bool = False,

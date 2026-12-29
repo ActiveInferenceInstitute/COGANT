@@ -2,6 +2,10 @@
 # Keep local environments, build products and generated run output out of the
 # context: they bloat it and can shadow the frozen, lockfile-driven install.
 .venv/
+# Compose reads local credentials on the host. Keep them out of COPY layers.
+**/.env
+**/.env.*
+**/*.env
 **/__pycache__/
 **/*.py[cod]
 *.egg-info/

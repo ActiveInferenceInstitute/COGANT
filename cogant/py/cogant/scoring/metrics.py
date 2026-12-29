@@ -117,9 +117,11 @@ class CodebaseMetrics:
         # fixtures use lists. Normalize both to lists of payload dicts.
         self.nodes = iter_records(self.graph.get("nodes"))
         self.edges = iter_records(self.graph.get("edges"))
-        self.state_vars = self.state_space.get("states", [])
-        self.observations = self.state_space.get("observations", [])
-        self.actions = self.state_space.get("actions", [])
+        self.state_vars = iter_records(
+            self.state_space.get("states", self.state_space.get("variables")), "var_id"
+        )
+        self.observations = iter_records(self.state_space.get("observations"), "modality_id")
+        self.actions = iter_records(self.state_space.get("actions"), "action_id")
 
     def complexity_score(self) -> float:
         """Compute cyclomatic-like complexity from node/edge counts.
@@ -334,11 +336,11 @@ class CodebaseMetrics:
     def observability_score(self) -> float:
         """Fraction of state variables referenced by at least one observation.
 
-        A state variable is "observable" when its ``var_id`` appears
-        in the ``observes_state_vars`` list of any
-        :class:`ObservationModality` in ``self.observations``. An
-        empty state space returns 1.0 (vacuously observable) so that
-        purely stateless repos do not drag down aggregate reports.
+        Explicit ``observes_state_vars`` lists take precedence, even when
+        empty. For compiler records, use the observation's source node
+        and the direct graph links used by GNNMatrices.compute_A. Uniform
+        or residual probability mass alone is not evidence of a link.
+        An empty state space is vacuously observable.
 
         Returns:
             Observability score in ``[0.0, 1.0]``.
@@ -346,17 +348,32 @@ class CodebaseMetrics:
         if not self.state_vars:
             return 1.0
 
-        observable_count = 0
-        for state_var in self.state_vars:
-            # Check if any observation references this state
-            for obs in self.observations:
-                obs_states = obs.get("observes_state_vars", [])
-                if state_var.get("var_id") in obs_states:
-                    observable_count += 1
-                    break
+        explicit: set[str] = set()
+        sources: set[str] = set()
+        for obs in self.observations:
+            if "observes_state_vars" in obs:
+                explicit.update(str(var) for var in obs["observes_state_vars"] or [] if var)
+            elif obs.get("source_node_id"):
+                sources.add(str(obs["source_node_id"]))
 
-        observability = observable_count / len(self.state_vars)
-        return min(observability, 1.0)
+        # Keep the original sources separate so a chain of reads cannot
+        # turn an indirect dependency into direct observation evidence.
+        observed_nodes = sources.copy()
+        for edge in self.edges:
+            if edge.get("kind") not in {"reads", "observes", "depends_on"}:
+                continue
+            source, target = edge_endpoints(edge)
+            if source in sources and target:
+                observed_nodes.add(target)
+            if target in sources and source:
+                observed_nodes.add(source)
+
+        count = sum(
+            str(var.get("var_id") or var.get("id") or "") in explicit
+            or str(var.get("node_id") or "") in observed_nodes
+            for var in self.state_vars
+        )
+        return count / len(self.state_vars)
 
     def controllability_score(self) -> float:
         """Fraction of state variables affected by at least one action.
@@ -451,7 +468,7 @@ class CodebaseMetrics:
             "",
             f"- **Observability Score**: {m.observability_score:.2%}",
             "  - Fraction of state variables with observations.",
-            f"  - {int(m.state_var_count * m.observability_score)}/{m.state_var_count} state variables observable.",
+            f"  - {round(m.state_var_count * m.observability_score)}/{m.state_var_count} state variables observable.",
             "",
             f"- **Controllability Score**: {m.controllability_score:.2%}",
             "  - Fraction of state variables with control actions.",

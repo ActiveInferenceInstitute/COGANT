@@ -1,13 +1,13 @@
 # COGANT production server — docker-compose deployment.
 #
-# Usage:
+# Usage after exporting a nonempty COGANT_AUTH_TOKEN in the host shell:
 #   docker compose up --build        # build + run in foreground
 #   docker compose up -d             # detached
 #   docker compose logs -f cogant    # tail server logs
 #   docker compose down              # stop + remove
 #
 # The single `cogant` service wraps the Dockerfile next to this file and
-# publishes port 8080 on the host. Structured logs are emitted to stdout
+# publishes port 8080 on host loopback. Structured logs are emitted to stdout
 # so `docker logs` / k8s log drivers pick them up automatically.
 
 services:
@@ -18,9 +18,9 @@ services:
     image: cogant:latest
     container_name: cogant-server
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
-      LOG_LEVEL: "1"
+      COGANT_AUTH_TOKEN: "${COGANT_AUTH_TOKEN:?Set COGANT_AUTH_TOKEN before starting Compose}"
       PYTHONUNBUFFERED: "1"
     # Curl-based healthcheck mirrors the Dockerfile HEALTHCHECK so compose
     # can surface unhealthy states in `docker compose ps`.

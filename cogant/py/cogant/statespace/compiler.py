@@ -274,8 +274,8 @@ class StateSpaceModel:
             :class:`Likelihood` instances.
         preferences: Dict keyed by preference id; values are
             :class:`Preference` instances.
-        time_regime: Inferred :class:`TimeRegime` — discrete,
-            continuous, or hybrid.
+        time_regime: Inferred execution regime. The time scale is
+            recorded separately in ``metadata["step_unit"]``.
         metadata: Free-form metadata (step_unit, is_async, max_steps,
             counts, compiler version, etc.). Kept as a plain dict for
             JSON portability.
@@ -428,6 +428,18 @@ class StateSpaceCompiler:
         self.var_extractor = StateVariableExtractor(program_graph)
         self.temporal_analyzer = TemporalAnalyzer(program_graph)
 
+    def _time_metadata(
+        self, regime: TimeRegime, previous_unit: str | None = None
+    ) -> dict[str, Any]:
+        """Execution order and the discrete/continuous time scale are independent."""
+        metrics = self.temporal_analyzer.get_metrics()
+        # A fresh incremental compiler may have no new timing observations.
+        discrete = metrics.is_discrete if metrics is not None else previous_unit != "continuous"
+        return {
+            "step_unit": "discrete" if discrete else "continuous",
+            "is_async": regime in {TimeRegime.ASYNCHRONOUS, TimeRegime.HYBRID},
+        }
+
     def compile(self, semantic_mappings: dict[str, SemanticMapping]) -> StateSpaceModel:
         """Compile a complete state space model.
 
@@ -482,8 +494,7 @@ class StateSpaceCompiler:
 
         # Build metadata for the state space model
         metadata = {
-            "step_unit": "discrete" if time_regime.value == "discrete" else "continuous",
-            "is_async": False,  # Default to synchronous
+            **self._time_metadata(time_regime),
             "max_steps": 1000,
             "variable_count": len(variables),
             "observation_count": len(observations),
@@ -1388,8 +1399,7 @@ class StateSpaceCompiler:
 
         # Update metadata
         metadata = {
-            "step_unit": "discrete" if time_regime.value == "discrete" else "continuous",
-            "is_async": False,
+            **self._time_metadata(time_regime, prev_result.metadata.get("step_unit")),
             "max_steps": 1000,
             "variable_count": len(variables),
             "observation_count": len(observations),

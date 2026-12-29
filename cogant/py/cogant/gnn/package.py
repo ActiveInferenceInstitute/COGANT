@@ -229,6 +229,9 @@ class GNNPackageBuilder:
                 "actions": self._extract_action_space(),
                 "transitions": self._extract_transition_structure(),
                 "metadata": {
+                    "step_unit": (getattr(self.state_space, "metadata", None) or {}).get(
+                        "step_unit", "discrete"
+                    ),
                     "num_variables": len(self.state_space.variables)
                     if hasattr(self.state_space, "variables")
                     else 0,
@@ -576,11 +579,9 @@ class GNNPackageBuilder:
     def _generate_process_model_json(self, output_path: Path) -> None:
         """Dump the ``ProcessModel`` as a JSON sidecar.
 
-        Mirrors ``_generate_program_graph_json``: gives consumers (notably
-        ``render_all_pngs`` → ``render_process_gantt_png``) a standalone file
-        to load without re-running ``ProcessExtractor``. The shape matches
-        what :func:`cogant.viz.png._load_process_model_from_json`
-        expects: ``process_id``, ``stages``, ``policies``, ``timelines``.
+        :func:`cogant.viz.png.discovery.load_process_model_from_json` can
+        reconstruct the workflow for Gantt rendering from these ordered
+        stage and connection records without rerunning the extractor.
         """
         if self.process_model is None:
             return
@@ -599,19 +600,21 @@ class GNNPackageBuilder:
                     return {k: _to_dict(v) for k, v in obj.items()}
                 return obj
 
+            def _records(name: str) -> list[Any]:
+                items = getattr(self.process_model, name, None) or []
+                if isinstance(items, dict):
+                    items = items.values()
+                return [_to_dict(item) for item in items]
+
             data = {
                 "process_id": getattr(self.process_model, "process_id", None)
                 or getattr(self.process_model, "id", None),
-                "stages": [_to_dict(s) for s in getattr(self.process_model, "stages", []) or []],
-                "policies": [
-                    _to_dict(p) for p in getattr(self.process_model, "policies", []) or []
-                ],
-                "timelines": [
-                    _to_dict(t) for t in getattr(self.process_model, "timelines", []) or []
-                ],
-                "connections": [
-                    _to_dict(c) for c in getattr(self.process_model, "connections", []) or []
-                ],
+                "entry_stage_id": getattr(self.process_model, "entry_stage_id", None),
+                "exit_stage_ids": getattr(self.process_model, "exit_stage_ids", []),
+                "stages": _records("stages"),
+                "policies": _records("policies"),
+                "timelines": _records("timelines"),
+                "connections": _records("connections"),
             }
             path = output_path / "process_model.json"
             path.write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")

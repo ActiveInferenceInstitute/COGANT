@@ -13,7 +13,8 @@
 # without the cache being baked into the image.
 #
 # Build:   docker build -t cogant:latest .
-# Run:     docker run --rm -p 8080:8080 cogant:latest
+# Run after exporting a nonempty COGANT_AUTH_TOKEN in the host shell:
+# docker run --rm -p 127.0.0.1:8080:8080 -e COGANT_AUTH_TOKEN cogant:latest
 # Health:  curl -f http://localhost:8080/health
 
 FROM python:3.12-slim

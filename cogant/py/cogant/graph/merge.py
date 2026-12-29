@@ -1,5 +1,6 @@
 """Graph merging for combining static and dynamic evidence graphs."""
 
+from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -79,7 +80,11 @@ class MergeProvenance:
 
 
 class GraphMerger:
-    """Merges multiple program graphs while handling conflicts and recording provenance."""
+    """Combine evidence into an independent graph and record merge provenance.
+
+    Nodes, edges and their nested metadata belong to the result. Callers may
+    compare the original inputs or reuse them in another merge.
+    """
 
     def __init__(self) -> None:
         """Initialize the graph merger."""
@@ -99,7 +104,7 @@ class GraphMerger:
             raise ValueError("Must provide at least one graph to merge")
 
         if len(graphs) == 1:
-            return graphs[0]
+            return deepcopy(graphs[0])
 
         # Merge graphs pairwise
         result = graphs[0]
@@ -201,13 +206,13 @@ class GraphMerger:
 
         # Add all nodes from static graph
         for node in static_graph.nodes.values():
-            merged.add_node(node)
+            merged.add_node(deepcopy(node))
             nodes_added += 1
 
         # Add nodes from dynamic graph not in static
         for node in dynamic_graph.nodes.values():
             if node.id not in merged.nodes:
-                merged.add_node(node)
+                merged.add_node(deepcopy(node))
                 nodes_added += 1
 
         return nodes_added
@@ -237,7 +242,7 @@ class GraphMerger:
         # Add edges from static graph
         for edge in static_graph.edges.values():
             if edge.source_id in merged.nodes and edge.target_id in merged.nodes:
-                merged.add_edge(edge)
+                merged.add_edge(deepcopy(edge))
                 edges_added += 1
 
         # Merge edges from dynamic graph
@@ -281,7 +286,7 @@ class GraphMerger:
                     edges_updated += 1
             else:
                 # New edge
-                merged.add_edge(dynamic_edge)
+                merged.add_edge(deepcopy(dynamic_edge))
                 edges_added += 1
 
         return edges_added, edges_updated, conflicts
@@ -343,12 +348,7 @@ class GraphMerger:
         if not graphs:
             raise ValueError("No graphs to merge")
 
-        merged = graphs[0][1]
-
-        for _name, graph in graphs[1:]:
-            merged, _ = self.merge_graphs(merged, graph)
-
-        return merged
+        return self.merge([graph for _name, graph in graphs])
 
     def get_merge_statistics(self) -> dict[str, Any]:
         """Get statistics about merges performed.
@@ -393,22 +393,22 @@ class GraphMerger:
 
         # Add all nodes from base
         for node in base.nodes.values():
-            merged.add_node(node)
+            merged.add_node(deepcopy(node))
 
         # Add/update nodes from delta
         for node in delta.nodes.values():
             if node.id in merged.nodes:
                 # Update existing node metadata
                 existing = merged.nodes[node.id]
-                existing.metadata.update(node.metadata)
+                existing.metadata.update(deepcopy(node.metadata))
             else:
                 # Add new node
-                merged.add_node(node)
+                merged.add_node(deepcopy(node))
 
         # Add all edges from base
         for edge in base.edges.values():
             if edge.source_id in merged.nodes and edge.target_id in merged.nodes:
-                merged.add_edge(edge)
+                merged.add_edge(deepcopy(edge))
 
         # Add/update edges from delta
         for delta_edge in delta.edges.values():
@@ -434,7 +434,7 @@ class GraphMerger:
                             existing_edge.evidence_sources.append(source)
             else:
                 # Add new edge
-                merged.add_edge(delta_edge)
+                merged.add_edge(deepcopy(delta_edge))
 
         return merged
 

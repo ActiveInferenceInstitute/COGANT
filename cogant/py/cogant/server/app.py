@@ -36,9 +36,11 @@ import tempfile
 import time
 import uuid
 import zipfile
-from collections import Counter, defaultdict, deque
+from collections import Counter, OrderedDict, defaultdict, deque
 from collections.abc import Callable, Iterable
+from contextvars import copy_context
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -52,7 +54,7 @@ except ImportError:  # pragma: no cover - FastAPI extra not installed
 import cogant
 from cogant.api.bundle import ArtifactKey, Bundle
 from cogant.api.pipeline import PipelineConfig, PipelineRunner
-from cogant.config.schema import ProjectConfig
+from cogant.config.schema import DEFAULT_RATE_LIMITED_PATHS, ProjectConfig
 from cogant.observability.logging import get_logger
 from cogant.reverse import (
     parse_gnn,
@@ -238,7 +240,7 @@ class _MetricsStore:
 
 
 # ---------------------------------------------------------------------------
-# Token-bucket rate limiter.
+# Sliding-window rate limiter.
 # ---------------------------------------------------------------------------
 
 
@@ -261,7 +263,7 @@ class _RateLimiter:
 
     max_requests: int = 10
     window_s: float = 60.0
-    _history: dict[str, deque[float]] = field(default_factory=dict)
+    _history: OrderedDict[str, deque[float]] = field(default_factory=OrderedDict)
 
     def check(self, key: str) -> bool:
         """Return ``True`` if ``key`` may proceed, ``False`` if throttled.
@@ -272,19 +274,64 @@ class _RateLimiter:
         """
         now = time.monotonic()
         window_start = now - self.window_s
+        # Order by most recent accepted hit. Expired clients form a prefix,
+        # including clients that never return. Rejected hits don't refresh it.
+        while self._history:
+            oldest = next(iter(self._history.values()))
+            if oldest[-1] >= window_start:
+                break
+            self._history.popitem(last=False)
         bucket = self._history.setdefault(key, deque())
         while bucket and bucket[0] < window_start:
             bucket.popleft()
         if len(bucket) >= self.max_requests:
             return False
-        # Prune keys whose window has fully drained so ``_history`` does not
-        # grow without bound across many distinct client IPs. The key is
-        # recreated on the next request, so behavior is unchanged.
-        if not bucket:
-            self._history.pop(key, None)
-            bucket = self._history.setdefault(key, deque())
         bucket.append(now)
+        self._history.move_to_end(key)
         return True
+
+
+@dataclass
+class _RequestWork:
+    """Keep admission until both dispatch and its blocking job have finished."""
+
+    state: Any
+    gated: bool
+    worker: asyncio.Future[Any] | None = None
+    waiter: asyncio.Future[Any] | None = None
+    closed: bool = False
+
+    async def run[T](self, func: Callable[..., T], /, *args: Any, **kwargs: Any) -> T:
+        # Starlette may dispatch the endpoint in a separate task that outlives
+        # call_next. Never start a job after its admission has expired.
+        if self.closed:
+            raise asyncio.CancelledError
+        job = partial(func, *args, **kwargs)
+        worker: asyncio.Future[T] = asyncio.get_running_loop().run_in_executor(
+            None, copy_context().run, job
+        )
+        self.worker = worker
+        # Only cancel the handler's wait. The executor future must reflect the
+        # actual lifetime of the thread, even after a 504 or client disconnect.
+        waiter = asyncio.shield(worker)
+        self.waiter = waiter
+        return await waiter
+
+    def finish(self) -> None:
+        self.closed = True
+        if self.waiter is not None:
+            self.waiter.cancel()
+        if self.worker is not None and not self.worker.done():
+            self.worker.add_done_callback(self._release)
+        else:
+            self._release(self.worker)
+
+    def _release(self, worker: asyncio.Future[Any] | None) -> None:
+        if worker is not None and not worker.cancelled():
+            worker.exception()  # Retrieve late failures after the waiter has gone.
+        if self.gated:
+            self.state.active_sessions -= 1
+            self.state.request_semaphore.release()
 
 
 # ---------------------------------------------------------------------------
@@ -561,16 +608,7 @@ def create_app(
         window_s=rate_limit_window_s,
     )
     app.state.rate_limited_paths = frozenset(
-        rate_limited_paths
-        if rate_limited_paths is not None
-        else (
-            "/analyze",
-            "/roundtrip",
-            "/reverse",
-            "/api/v1/analyze",
-            "/api/v1/roundtrip",
-            "/api/v1/visualize",
-        )
+        rate_limited_paths if rate_limited_paths is not None else DEFAULT_RATE_LIMITED_PATHS
     )
     app.state.unlimited_paths = frozenset(unlimited_paths)
     app.state.workspace_root = root
@@ -747,7 +785,7 @@ def create_app(
                     },
                 )
 
-        acquired = False
+        work: _RequestWork | None = None
         gated = (
             path in request.app.state.rate_limited_paths
             and path not in request.app.state.unlimited_paths
@@ -767,8 +805,9 @@ def create_app(
                         },
                     )
                 await semaphore.acquire()
-                acquired = True
                 request.app.state.active_sessions += 1
+            work = _RequestWork(request.app.state, gated)
+            request.state.work = work
             response = await asyncio.wait_for(
                 call_next(request), timeout=request.app.state.request_timeout_s
             )
@@ -808,9 +847,8 @@ def create_app(
                 },
             )
         finally:
-            if acquired:
-                request.app.state.active_sessions -= 1
-                request.app.state.request_semaphore.release()
+            if work is not None:
+                work.finish()
 
         duration = time.perf_counter() - start
         metrics.record(metric_method, metric_path, status_code, duration)
@@ -928,7 +966,7 @@ def create_app(
             500: {"model": ErrorResponse, "description": "Pipeline execution failed."},
         },
     )
-    async def analyze(body: AnalyzeRequest) -> AnalyzeResponse:
+    async def analyze(request: Request, body: AnalyzeRequest) -> AnalyzeResponse:
         """Run the forward pipeline on ``body.repo_path`` and return a summary.
 
         The endpoint resolves relative paths beneath the configured
@@ -945,10 +983,7 @@ def create_app(
                     allow_absolute=app.state.allow_absolute_paths,
                 )
             )
-            # Run the CPU-bound pipeline off the event loop so a slow analysis
-            # cannot stall /health, /ready, /metrics, or other requests, and so
-            # the middleware's wait_for timeout can actually interrupt it.
-            bundle = await asyncio.to_thread(
+            bundle = await request.state.work.run(
                 _run_forward_pipeline,
                 resolved_path,
                 stages=body.stages,
@@ -975,17 +1010,11 @@ def create_app(
             500: {"model": ErrorResponse, "description": "Synthesis failed."},
         },
     )
-    async def reverse(body: ReverseRequest) -> dict[str, Any]:
-        """Accept ``{"gnn_text": str}`` and return a base64 zip of the package.
-
-        The body is a bare dict rather than a Pydantic model because
-        GNN text can be large and multi-line; we validate the
-        ``gnn_text`` key by hand to produce a friendly error when it
-        is missing or empty.
-        """
+    async def reverse(request: Request, body: ReverseRequest) -> dict[str, Any]:
+        """Accept ``{"gnn_text": str}`` and return a base64 zip of the package."""
         gnn_text = body.gnn_text
         try:
-            zip_b64, file_count = await asyncio.to_thread(
+            zip_b64, file_count = await request.state.work.run(
                 _synthesize_zip_from_gnn_text,
                 gnn_text,
                 max_text_bytes=app.state.max_gnn_text_bytes,
@@ -1015,7 +1044,7 @@ def create_app(
             500: {"model": ErrorResponse, "description": "Round-trip execution failed."},
         },
     )
-    async def roundtrip(body: RoundtripRequest) -> RoundtripResponse:
+    async def roundtrip(request: Request, body: RoundtripRequest) -> RoundtripResponse:
         """Run :func:`cogant.reverse.verify_repo_roundtrip` and shape the result.
 
         The underlying helper already tolerates missing artifacts by
@@ -1034,7 +1063,7 @@ def create_app(
         except FileNotFoundError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         try:
-            result = await asyncio.to_thread(
+            result = await request.state.work.run(
                 verify_repo_roundtrip, path, role_threshold=body.threshold
             )
         except (ValueError, RuntimeError, KeyError) as exc:
@@ -1274,7 +1303,7 @@ def create_app(
                 app.state.workspace_root,
                 allow_absolute=app.state.allow_absolute_paths,
             )
-            bundle = await asyncio.to_thread(
+            bundle = await request.state.work.run(
                 _run_forward_pipeline,
                 str(path),
                 stages=body.stages,
@@ -1332,7 +1361,7 @@ def create_app(
         except FileNotFoundError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         try:
-            result = await asyncio.to_thread(
+            result = await request.state.work.run(
                 verify_repo_roundtrip, path, role_threshold=body.threshold
             )
         except (ValueError, RuntimeError, KeyError) as exc:
@@ -1381,7 +1410,6 @@ def create_app(
         * ``"graphml"`` — GraphML XML via
           :class:`cogant.export.graphml.GraphMLExporter`.
         """
-        import asyncio
         import json as _json
 
         from cogant.api.bundle import ArtifactKey, _json_default
@@ -1393,7 +1421,7 @@ def create_app(
         request_id: str = getattr(request.state, "request_id", str(uuid.uuid4()))
 
         try:
-            bundle = await asyncio.to_thread(
+            bundle = await request.state.work.run(
                 translate_source,
                 body.language,
                 body.source_code,
@@ -1535,7 +1563,7 @@ def run_server(
     so callers can do::
 
         from cogant.server import run_server
-        run_server(host="0.0.0.0", port=8080)
+        run_server(host="127.0.0.1", port=8080)
 
     If FastAPI or uvicorn are not installed the function raises a
     clear :class:`RuntimeError` describing the missing dependency.
