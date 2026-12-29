@@ -40,7 +40,7 @@ def test_published_model_stubs_match_required_and_optional_fields() -> None:
         assert declared == {key: field.is_required() for key, field in fields.items()}, name
 
 
-def test_route_table_matches_openapi_and_untyped_responses(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_route_table_matches_openapi_and_untyped_responses() -> None:
     app = create_app()
     schema = app.openapi()
     paths = schema["paths"]
@@ -50,14 +50,15 @@ def test_route_table_matches_openapi_and_untyped_responses(monkeypatch: pytest.M
         (verb, path) for path, operations in paths.items() for verb in operations
     }
 
-    # /ready and /reverse build dictionaries directly. Check the envelopes
-    # without running a synthesizer in the documentation gate.
-    monkeypatch.setattr("cogant.server.app._synthesize_zip_from_gnn_text", lambda *a, **kw: ("", 0))
+    # These endpoints build dictionaries directly. Exercise the documented
+    # success responses with the shipped minimal model.
+    model = (PACKAGE / "examples/zoo/04_pomdp_minimal/model.gnn.md").read_text(encoding="utf-8")
     with TestClient(app) as client:
-        untyped = {
-            "/ready": client.get("/ready").json(),
-            "/reverse": client.post("/reverse", json={"gnn_text": "example"}).json(),
-        }
+        ready = client.get("/ready")
+        reverse = client.post("/reverse", json={"gnn_text": model})
+        assert ready.status_code == 200, ready.text
+        assert reverse.status_code == 200, reverse.text
+        untyped = {"/ready": ready.json(), "/reverse": reverse.json()}
         assert _fields(REFERENCE.split("Each rule has ", 1)[1].split(".", 1)[0]) == set(
             models.RuleMetadata.model_fields
         )
