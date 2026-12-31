@@ -21,10 +21,11 @@ from __future__ import annotations
 import logging
 import os
 import subprocess
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from cogant.ingest.files import LANGUAGE_EXTENSIONS
+from cogant.ingest.files import LANGUAGE_EXTENSIONS, FileEnumerator
 
 logger = logging.getLogger(__name__)
 
@@ -110,10 +111,14 @@ class IncrementalIngester:
         When ``repo_path`` is a subdirectory of the git work tree only
         changes below it are reported, as paths under ``repo_path``.
         """
+        return self._parse_name_status(self._diff_since(ref))
+
+    def _diff_since(self, ref: str) -> str:
+        """Read the raw diff once, before selecting paths for a particular caller."""
         self.diff_succeeded = False
         if not self._git_available:
             logger.warning("Not a git repository, cannot do incremental analysis")
-            return []
+            return ""
 
         try:
             result = subprocess.run(
@@ -136,14 +141,14 @@ class IncrementalIngester:
             )
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             logger.warning("git diff error: %s", exc)
-            return []
+            return ""
 
         if result.returncode != 0:
             logger.warning("git diff failed: %s", result.stderr.strip())
-            return []
+            return ""
 
         self.diff_succeeded = True
-        return self._parse_name_status(os.fsdecode(result.stdout))
+        return os.fsdecode(result.stdout)
 
     def changed_since_commit(self, commit_hash: str) -> list[ChangedFile]:
         """Return files changed since a specific commit."""
@@ -223,15 +228,30 @@ class IncrementalIngester:
         ref: str = "HEAD~1",
         extensions: set[str] | None = None,
     ) -> list[ChangedFile]:
-        """Return source changes, retaining deletions and rename metadata.
+        """Return changes to ingested sources, including removals.
 
-        The older path-only helper intentionally omits deleted files for
-        callers that immediately open each path. Cache invalidation needs the
-        complete change record so a deletion or rename cannot look like a
-        zero-change run.
+        A rename out of the source inventory removes the original path.
+        A copy leaves its original in place. The cache separately checks
+        the digest of root manifests, ignore rules and package identity.
         """
+        diff = self._diff_since(ref)
+        if not diff:
+            return []
         exts = extensions or self._SOURCE_EXTENSIONS
-        return [change for change in self.changed_since(ref) if change.path.suffix.lower() in exts]
+        enumerator = FileEnumerator(self.repo_path)
+
+        def included(name: str) -> bool:
+            # Keep lexical names even for deleted files and symlink aliases.
+            path = enumerator.repo_root / name
+            return path.suffix.lower() in exts and not enumerator.should_ignore(path)
+
+        changes = []
+        for kind, name, old_name in self._name_status_records(diff):
+            if included(name):
+                changes.append(ChangedFile(self.repo_path / name, kind))
+            elif kind == "R" and old_name and included(old_name):
+                changes.append(ChangedFile(self.repo_path / old_name, "D"))
+        return changes
 
     # ------------------------------------------------------------------
     # Helpers
@@ -239,18 +259,24 @@ class IncrementalIngester:
 
     def _parse_name_status(self, stdout: str) -> list[ChangedFile]:
         """Parse ``git diff --name-status`` output into ChangedFile list."""
-        changed: list[ChangedFile] = []
+        return [
+            ChangedFile(self.repo_path / name, kind)
+            for kind, name, _ in self._name_status_records(stdout)
+        ]
+
+    @staticmethod
+    def _name_status_records(stdout: str) -> Iterator[tuple[str, str, str | None]]:
+        """Yield the status, destination and optional original name relative to the target."""
         if "\0" in stdout:
             fields = iter(stdout.split("\0"))
             for status in fields:
                 if not status:
                     continue
-                if status[0] in {"R", "C"}:
-                    next(fields, None)  # old path
+                old_name = next(fields, None) if status[0] in {"R", "C"} else None
                 path = next(fields, None)
                 if path:
-                    changed.append(ChangedFile(self.repo_path / path, status[0]))
-            return changed
+                    yield status[0], path, old_name
+            return
 
         # Retain the helper's line-oriented form for non -z inputs.
         for line in stdout.strip().splitlines():
@@ -262,17 +288,9 @@ class IncrementalIngester:
             raw_status = parts[0]
             # Rename / copy entries have 3 columns: R100\told\tnew
             if raw_status[0] in {"R", "C"} and len(parts) >= 3:
-                path = parts[-1]
+                yield raw_status[0], parts[-1].strip(), parts[1].strip()
             else:
-                path = parts[1]
-            change_type = raw_status[0]
-            changed.append(
-                ChangedFile(
-                    path=self.repo_path / path.strip(),
-                    change_type=change_type,
-                )
-            )
-        return changed
+                yield raw_status[0], parts[1].strip(), None
 
 
 # ----------------------------------------------------------------------

@@ -6,6 +6,8 @@ strategies, metadata merging, and the statistics roll-up.
 
 from __future__ import annotations
 
+from dataclasses import asdict
+
 import pytest
 
 from cogant.graph.merge import GraphMerger, MergeProvenance
@@ -64,12 +66,16 @@ def test_merge_with_no_graphs_raises_valueerror():
         GraphMerger().merge_multiple_graphs([])
 
 
-def test_merge_single_graph_returns_it_unchanged():
-    """Merging a singleton returns the same graph instance."""
+def test_merge_single_graph_returns_an_independent_copy():
     g = _graph("file:///tmp/only")
     g.add_node(_node("a"))
-    result = GraphMerger().merge([g])
-    assert result is g
+    for result in (GraphMerger().merge([g]), GraphMerger().merge_multiple_graphs([("only", g)])):
+        assert result == g
+        assert result is not g
+        result.nodes["a"].metadata["added"] = True
+        result.metadata.languages.add("go")
+        assert not g.nodes["a"].metadata
+        assert not g.metadata.languages
 
 
 # --------------------------- pairwise merge ----------------------------- #
@@ -132,6 +138,36 @@ def _conflicting_pair() -> tuple[ProgramGraph, ProgramGraph]:
     dynamic_g.add_node(_node("b"))
     dynamic_g.add_edge(_edge("e_dynamic", "a", "b", weight=1.0, evidence_sources=["dynamic"]))
     return static_g, dynamic_g
+
+
+@pytest.mark.parametrize("incremental", [False, True])
+@pytest.mark.parametrize("weight", [0.55, 1.0])
+def test_merge_preserves_both_inputs_and_nested_metadata(incremental: bool, weight: float):
+    base, delta = _conflicting_pair()
+    base.nodes["a"].metadata["static"] = {"flags": [1]}
+    delta.nodes["a"].metadata["dynamic"] = {"flags": [2]}
+    delta.edges["e_dynamic"].weight = weight
+    delta.add_node(_node("c"))
+    delta.add_edge(_edge("added", "b", "c", evidence_sources=["trace"]))
+    before = asdict(base), asdict(delta)
+    merger = GraphMerger()
+
+    def combine() -> ProgramGraph:
+        if incremental:
+            return merger.merge_incremental(base, delta)
+        return merger.merge_graphs(base, delta)[0]
+
+    merged = combine()
+    assert merged.edges["e_static"].weight == weight
+    assert (asdict(base), asdict(delta)) == before
+    merged.nodes["a"].metadata["static"]["flags"].append(3)
+    if incremental:
+        merged.nodes["a"].metadata["dynamic"]["flags"].append(4)
+    merged.nodes["c"].metadata["extra"] = True
+    merged.edges["added"].evidence_sources.append("other")
+    merged.edges["e_static"].evidence_sources.clear()
+    assert (asdict(base), asdict(delta)) == before
+    assert combine().edges["added"].evidence_sources == ["trace"]
 
 
 def test_merge_graphs_union_strategy_picks_max_weight():

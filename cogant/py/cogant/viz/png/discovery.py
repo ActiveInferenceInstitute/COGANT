@@ -51,8 +51,11 @@ def load_process_model_from_json(p: Path) -> Any | None:
     if not isinstance(data, dict):
         return None
     return SimpleNamespace(
-        process_id=data.get("process_id"),
+        process_id=data.get("process_id") or data.get("id"),
+        entry_stage_id=data.get("entry_stage_id"),
+        exit_stage_ids=data.get("exit_stage_ids") or [],
         stages=data.get("stages") or [],
+        connections=data.get("connections") or [],
         policies=data.get("policies") or [],
         timelines=data.get("timelines") or [],
     )

@@ -128,6 +128,11 @@ ARMS: dict[str, Arm] = {
         ("dev",),
         (
             _audit("audit_docs_constants.py"),
+            Step(
+                "server reference",
+                ("uv", "run", "pytest", "tests/unit/test_server_reference.py", "-q", "--no-cov"),
+                timeout=300,
+            ),
             _audit("audit_folder_docs.py"),
             _audit("audit_stage_list.py"),
             _audit("audit_test_names.py"),
@@ -418,6 +423,8 @@ STEPS.update(
                 "pytest",
                 "tests/integration/test_server.py",
                 "tests/unit/test_server_app_routes_and_metrics.py",
+                "tests/unit/test_server_request_limits.py",
+                "tests/unit/test_server_reference.py",
                 "-q",
                 "--no-cov",
             ),

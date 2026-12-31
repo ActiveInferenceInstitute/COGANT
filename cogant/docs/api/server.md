@@ -1,286 +1,198 @@
 # FastAPI Server Reference
 
-> **What this page is:** Reference for COGANT's packaged/demo FastAPI application (`cogant.server.app`) and all 11 exposed HTTP routes.
->
-> **Prerequisites:** [Installation](installation.md) and familiarity with the [analysis pipeline](overview.md).
->
-> **Reading time:** ~10 minutes
->
-> **Next steps:** [Complete Example](complete_example.md) · [API Stability](api_stability.md) · [Performance Tips](performance_tips.md)
+The packaged server analyzes repositories in a configured workspace, synthesizes
+Python packages from GNN Markdown, and reports roundtrip checks. Start it from
+the inner `cogant/` directory so the bundled examples are in the workspace.
+See [Installation](installation.md) for the package setup. The `server` extra
+includes uvicorn.
 
-## Overview
+## Starting the server
 
-`cogant.server.app` exposes a FastAPI application for analyzing codebases and operating the reverse pipeline via HTTP. The server provides JSON endpoints for translation, reverse synthesis, roundtrip validation, and metrics retrieval. It is packaged as a runnable demo/container surface (`cogant/Dockerfile`, `docker-compose.yml`) and can also be started directly from Python. It is not a turnkey internet-facing service: token authentication, TLS termination, stricter CORS, and reverse-proxy policy are caller-owned.
+### Python
 
-## Routes
-
-| Method | Path | Description | Request | Response |
-|--------|------|-------------|---------|----------|
-| GET | `/health` | Service health check | none | `{"status": "ok", "version": "..."}` |
-| GET | `/ready` | Readiness probe with dependency checks | none | `{"ready": bool, "checks": {...}}` |
-| GET | `/metrics` | Prometheus-format text metrics | none | Plain text (Prometheus format) |
-| POST | `/analyze` | Full translation pipeline | `{"repo_path": str, "config"?: {...}}` | GNN bundle JSON |
-| POST | `/reverse` | GNN-to-code synthesis | `{"gnn_text": str}` | `{"package_zip_b64": str, "file_count": int, "cogant_version": str}` |
-| POST | `/roundtrip` | Forward-then-reverse validation | `{"repo_path": str}` | `{"isomorphism_score": float, "result": str}` |
-| GET | `/api/v1/rules` | List all active translation rules | none | `[{"name": str, "family": str, "priority": int}, ...]` |
-| POST | `/api/v1/analyze` | Alias for `/analyze` | `{"repo_path": str, "config"?: {...}}` | GNN bundle JSON |
-| POST | `/api/v1/roundtrip` | Alias for `/roundtrip` | `{"repo_path": str}` | `{"isomorphism_score": float, "result": str}` |
-| POST | `/api/v1/visualize` | Generate graph visualizations | `{"gnn_bundle": {...}}` | `{"svg": str, "mermaid": str}` |
-| GET | `/api/v1/metrics` | Structured JSON metrics | none | `{"rule_counts": {...}, "graph_size": {...}, ...}` |
-
-## Request/Response Details
-
-### POST /analyze
-
-**Request:**
-```json
-{
-  "repo_path": "/path/to/repo",
-  "config": {
-    "output_dir": "output/",
-    "no_dynamic": false,
-    "min_confidence": 0.4,
-    "markov_seed": "auto"
-  }
-}
-```
-
-**Response:** Full GNN bundle as JSON (same format as `cogant translate --output`).
-
-### POST /reverse
-
-**Request:**
-```json
-{
-  "gnn_text": "# GNN\n[HIDDEN_STATE x]\n..."
-}
-```
-
-**Response:** The synthesized Python package returned as a base64-encoded
-zip plus a small metadata envelope.
-
-```json
-{
-  "package_zip_b64": "UEsDBBQAAAAIAA...",
-  "file_count": 6,
-  "cogant_version": "0.8.0"
-}
-```
-
-`package_zip_b64` decodes to a standard zip containing the same module
-layout `cogant.reverse.synthesizer.synthesize_package` would write to
-disk. `file_count` is the number of files inside the zip (driver
-helpers + per-state / per-action / per-observation modules).
-
-### GET /api/v1/rules
-
-**Response:**
-```json
-[
-  {"name": "MutatingSubsystemRule", "family": "structural", "priority": 10},
-  {"name": "ActionRule", "family": "semantic", "priority": 15},
-  ...
-]
-```
-
-### POST /api/v1/visualize
-
-**Request:**
-```json
-{
-  "gnn_bundle": { ... },
-  "options": {
-    "show_confidence": true,
-    "highlight_low_confidence": false
-  }
-}
-```
-
-**Response:**
-```json
-{
-  "svg": "<svg>...</svg>",
-  "mermaid": "graph TD; ...",
-  "json_format": "..."
-}
-```
-
-## Starting the Server
-
-### Python (Direct)
+With the server extra installed, run the following in Python. The public
+`run_server` entry point passes the same host to the application's authentication
+check and to uvicorn.
 
 ```python
-from cogant.server.app import create_app
-import uvicorn
+from cogant.server import run_server
 
-app = create_app()
-uvicorn.run(app, host="0.0.0.0", port=8080, workers=1)
+run_server(host="127.0.0.1", port=8080)
 ```
+
+For a non-loopback host, supply a nonempty `auth_token` argument from your
+secret store. If you use `create_app` directly, pass the actual uvicorn host
+as `bind_host`. The factory cannot infer a later change to the listening
+address. Keep this service on a trusted network and restrict the workspace to
+repositories you trust.
 
 ### Docker
 
-The build context must be the package root (the directory holding
-`Dockerfile`, `pyproject.toml`, and `uv.lock`); the image installs the
-committed lockfile with `uv sync --frozen --no-dev` and fails fast if it is
-missing.
+The image listens on `0.0.0.0` inside the container and requires a token at
+startup, even when only the host loopback port is published. Export a secret
+as `COGANT_AUTH_TOKEN` in your shell before running either example. Pass it by
+name to keep the value out of the command history.
 
 ```bash
-# Build image (from the repository root; use `.` when already inside cogant/)
-docker build -t cogant:latest cogant/
-
-# Run container
-docker run -p 8080:8080 \
-  -e COGANT_RATE_LIMIT=100 \
-  -e LOG_LEVEL=info \
-  cogant:latest
+docker build -t cogant:latest .
+docker run --rm -p 127.0.0.1:8080:8080 -e COGANT_AUTH_TOKEN cogant:latest
 ```
 
 ### Docker Compose
 
 ```bash
-# From the repository root (or drop -f when already inside cogant/)
-docker compose -f cogant/docker-compose.yml up --build
-
-# Logs (the compose service is named `cogant`)
-docker compose -f cogant/docker-compose.yml logs -f cogant
+docker compose up --build
 ```
 
-The `docker-compose.yml` exposes port 8080 and sets standard logging.
+Compose requires the same environment variable and publishes
+`127.0.0.1:8080`. Repository paths are relative to the container's `/app`
+workspace. Mount any additional trusted sources beneath that directory.
 
-## Configuration
+## Routes
 
-Server behavior is controlled via environment variables:
+The table lists top-level JSON keys. A question mark marks an optional
+request field. Unknown request keys receive HTTP 422. Open `/docs` for the
+interactive schema or fetch `/openapi.json`.
 
-| Variable | Default | Purpose |
-|----------|---------|---------|
-| `COGANT_RATE_LIMIT` | `100` | Requests per minute per IP (middleware rate limiter) |
-| `COGANT_TIMEOUT` | `300` | Request timeout in seconds |
-| `COGANT_MAX_WORKERS` | `4` | Number of uvicorn worker processes |
-| `COGANT_LOG_LEVEL` | `"info"` | Log level (debug, info, warning, error) |
-| `COGANT_CORS_ORIGINS` | `["*"]` | CORS allowed origins (comma-separated or JSON list) |
-
-## Authentication & Security
-
-The packaged server binds to loopback by default. Configuring a non-loopback
-bind requires an authentication token. When a token is configured, non-public
-routes require an `Authorization: Bearer ...` header. This is a local analysis
-service, not a sandbox for arbitrary code. The application also implements:
-
-- **Rate limiting** (configurable via `COGANT_RATE_LIMIT` env var): 100 requests/minute per IP by default.
-- **CORS middleware** (default: all origins allowed; tighten via `COGANT_CORS_ORIGINS`).
-- **Request timeouts** (configurable via `COGANT_TIMEOUT`).
-
-For production-like deployments, place the server behind a reverse proxy (nginx, Envoy, or equivalent) with API key or identity enforcement, TLS termination, request-size limits, and stricter CORS policies before exposing it outside a trusted network.
-
-## Error Responses
-
-All endpoints return JSON errors in this format:
-
-```json
-{
-  "detail": "Human-readable error message",
-  "status": 400,
-  "error_code": "INVALID_REPO_PATH"
-}
-```
-
-Common error codes:
-
-- `INVALID_REPO_PATH` — `repo_path` does not exist or is not readable
-- `PARSE_ERROR` — Python/JS/TS parsing failed (syntax error or unsupported grammar)
-- `TRANSLATION_FAILED` — GNN translation did not produce valid mappings
-- `VALIDATION_FAILED` — Output bundle failed validation checks
-- `TIMEOUT` — Request exceeded `COGANT_TIMEOUT` threshold
-
-## Health Checks
-
-### /health
-
-Lightweight check; always returns 200 if the server is running.
-
-```bash
-curl http://localhost:8080/health
-# {"status": "ok", "version": "..."}
-```
-
-### /ready
-
-Detailed readiness; returns 503 if dependencies are missing or misconfigured.
-
-```bash
-curl http://localhost:8080/ready
-# {
-#   "ready": true,
-#   "checks": {
-#     "python_parser": "ok",
-#     "tree_sitter": "ok",
-#     "rust_backend": "unavailable"
-#   }
-# }
-```
-
-## Metrics
-
-### GET /metrics (Prometheus format)
-
-```
-# TYPE cogant_analysis_total counter
-cogant_analysis_total{status="success"} 42
-# TYPE cogant_analysis_duration_seconds histogram
-cogant_analysis_duration_seconds_bucket{le="1.0"} 10
-```
-
-### GET /api/v1/metrics (JSON)
-
-```json
-{
-  "total_analyses": 42,
-  "successful_analyses": 40,
-  "failed_analyses": 2,
-  "mean_duration_seconds": 2.3,
-  "rule_counts": {
-    "MutatingSubsystemRule": 156,
-    "ActionRule": 89,
-    ...
-  }
-}
-```
+| Method | Path | Request fields | Success response fields |
+| --- | --- | --- | --- |
+| GET | `/health` | — | `status`, `version`, `docs` |
+| GET | `/ready` | — | `status`, `version`, `checks` |
+| GET | `/metrics` | — | Prometheus text |
+| POST | `/analyze` | `repo_path`, `stages`?, `skip_dynamic`? | `nodes`, `edges`, `mappings`, `roles`, `errors`, `pipeline_status` |
+| POST | `/reverse` | `gnn_text` | `package_zip_b64`, `file_count`, `cogant_version` |
+| POST | `/roundtrip` | `repo_path`, `threshold`? | `roundtrip_status`, `role_preservation_score`, `role_preserved`, `structurally_isomorphic`, `matrix_preserved`, `gnn_sections_preserved`, `generated_code_ok`, `invariants`, `original_roles`, `synthesized_roles`, `threshold`, `errors` |
+| GET | `/api/v1/rules` | — | `rules`, `count` |
+| POST | `/api/v1/analyze` | `repo_path`, `stages`?, `skip_dynamic`? | `request_id`, `nodes`, `edges`, `mappings`, `roles`, `errors`, `pipeline_status`, `timing` |
+| POST | `/api/v1/roundtrip` | `repo_path`, `threshold`? | `request_id`, `roundtrip_status`, `role_preservation_score`, `role_preserved`, `structurally_isomorphic`, `matrix_preserved`, `gnn_sections_preserved`, `generated_code_ok`, `invariants`, `original_roles`, `synthesized_roles`, `threshold`, `errors`, `timing` |
+| POST | `/api/v1/visualize` | `source_code`, `language`, `format`? | `request_id`, `diagram`, `format` |
+| GET | `/api/v1/metrics` | — | `requests_total`, `active_sessions`, `avg_latency_ms` |
 
 ## Examples
 
-### Analyze a repository
+These commands target a token-protected server. For the unauthenticated
+loopback Python example, omit the `Authorization` header.
+
+### Analysis and roundtrip
 
 ```bash
-curl -X POST http://localhost:8080/analyze \
-  -H "Content-Type: application/json" \
-  -d '{"repo_path": "/path/to/repo", "config": {"no_dynamic": true}}'
+curl -sS http://127.0.0.1:8080/analyze \
+  -H "Authorization: Bearer $COGANT_AUTH_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"repo_path":"examples/control_positive/calculator","skip_dynamic":true}'
+
+curl -sS http://127.0.0.1:8080/api/v1/roundtrip \
+  -H "Authorization: Bearer $COGANT_AUTH_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"repo_path":"examples/control_positive/calculator","threshold":0.7}'
 ```
 
-### Reverse a GNN
+`repo_path` must name an existing directory on the server. Relative paths
+resolve beneath `workspace_root`, which defaults to the working directory.
+Absolute paths require `allow_absolute_paths=True` and must still resolve
+inside the workspace.
+
+Analysis returns a summary with node, edge and mapping counts, a role
+histogram, errors and an aggregate pipeline status. Check `pipeline_status`
+even on HTTP 200. By default `skip_dynamic` is true. To select stages, pass
+`stages` as an array of supported stage names in pipeline order.
+
+Roundtrip compares the original and synthesized results. The role threshold
+defaults to 0.7 and ranges from 0 to 1. A `ROLE_PRESERVED` result describes
+role overlap alone. Read `structurally_isomorphic` separately, along with the
+matrix, section and generated-code checks. The other statuses are
+`STRUCTURALLY_ISOMORPHIC`, `DRIFT` and `FAILED`. The v1 analysis and roundtrip
+responses add a request ID and `timing.total_ms`.
+
+### Reverse synthesis
+
+Pass the complete text of an exported `model.gnn.md`. This example uses
+`jq` to encode newlines and other JSON characters.
 
 ```bash
-curl -X POST http://localhost:8080/reverse \
-  -H "Content-Type: application/json" \
-  -d '{"gnn_text": "# GNN\n[HIDDEN_STATE x]\n..."}'
+jq -Rs '{gnn_text: .}' < model.gnn.md | \
+  curl -sS http://127.0.0.1:8080/reverse \
+    -H "Authorization: Bearer $COGANT_AUTH_TOKEN" \
+    -H 'Content-Type: application/json' --data-binary @-
 ```
 
-### Get active rules
+Decode `package_zip_b64` to obtain the zip archive. The remaining fields give
+the file count and producing COGANT version.
+
+### Rules and visualization
 
 ```bash
-curl http://localhost:8080/api/v1/rules | jq '.[] | .name'
+curl -sS http://127.0.0.1:8080/api/v1/rules \
+  -H "Authorization: Bearer $COGANT_AUTH_TOKEN" | jq '.rules[].name'
+
+curl -sS http://127.0.0.1:8080/api/v1/visualize \
+  -H "Authorization: Bearer $COGANT_AUTH_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"source_code":"def answer():\n    return 42\n","language":"python","format":"mermaid"}'
 ```
 
-### Generate visualizations
+Each rule has `name`, `family`, `description`, `confidence_min` and
+`confidence_max`. For visualization, `language` accepts `python`,
+`javascript` or `typescript`. The `diagram` field is a string in the requested
+format, either `json` (default), `mermaid` or `graphml`.
+
+## Configuration and security
+
+The module-level app `cogant.server.app:app` reads `COGANT_BIND_HOST`
+(default `127.0.0.1`) and `COGANT_AUTH_TOKEN` (unset by default). Set the
+former to match uvicorn's listening host. These variables configure the
+module-level app. For explicit factories, supply parameters directly or
+pass a validated `ProjectConfig` to `create_app_from_config` or
+`run_server(config=...)`. The default `ServerConfig` port is 8000. The
+direct `run_server` default and container port are 8080.
+
+A configured token requires `Authorization: Bearer <token>` on every route
+except `/health`, `/ready`, `/metrics`, `/openapi.json` and `/docs` by default.
+The app installs no CORS middleware. Configure TLS, allowed browser origins
+and any additional access controls at a trusted reverse proxy.
+
+| `ServerConfig` field | Default | Meaning |
+| --- | --- | --- |
+| `rate_limit_requests`, `rate_limit_window_seconds` | 10, 60 | Accepted requests per client IP per route in a sliding window |
+| `rate_limit_paths` | All six POST routes above | Routes subject to rate and concurrency limits |
+| `max_concurrent_requests` | 4 | Shared capacity across gated routes |
+| `request_timeout_seconds` | 300 | Dispatch timeout after request body collection |
+| `max_request_bytes`, `max_gnn_text_bytes` | 2,000,000 and 1,000,000 | Body and inline GNN byte limits |
+| `max_archive_bytes`, `max_archive_files` | 25,000,000 and 1,000 | Reverse archive limits |
+
+The limiter, capacity and metrics are local to each server process. A timed-out
+request can leave a worker running. Its slot remains occupied until that job
+finishes.
+
+## Errors and monitoring
+
+Application errors include `detail`, `error_type` and `request_id`. Common HTTP
+statuses are 400 for malformed content length, 401 for missing or invalid
+credentials, 403 for prohibited paths, 404 for a missing repository, 413 for
+oversized bodies, 422 for invalid input, 429 for rate limiting, 500 for
+processing errors, 503 for exhausted capacity and 504 for dispatch timeout.
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/visualize \
-  -H "Content-Type: application/json" \
-  -d '{"gnn_bundle": {...}}'
+curl -sS http://127.0.0.1:8080/health
+curl -sS http://127.0.0.1:8080/ready
+curl -sS http://127.0.0.1:8080/metrics
+curl -sS http://127.0.0.1:8080/api/v1/metrics \
+  -H "Authorization: Bearer $COGANT_AUTH_TOKEN"
 ```
 
-## See Also
+Liveness returns `status` of `ok`. Readiness probes `cogant.api.pipeline`,
+`cogant.reverse`, `networkx` and `pydantic`. It returns `ready` with HTTP 200 or
+`not_ready` with HTTP 503 and per-dependency results in `checks`.
 
-- [Complete Example](complete_example.md) — full worked example with error handling
-- [Performance Tips](performance_tips.md) — scaling considerations
-- [FAQ #38: How do I run the FastAPI server?](../faq.md#38-how-do-i-run-the-fastapi-server)
-- [`examples/demo_server.py`](https://github.com/ActiveInferenceInstitute/COGANT/tree/main/cogant/examples/demo_server.py) — standalone server startup example
+Prometheus exposes `cogant_http_requests_total`, `cogant_http_errors_total`,
+`cogant_http_rate_limited_total`, the `cogant_http_request_duration_seconds`
+summary (sum and count), and `cogant_build_info`. The JSON metrics endpoint
+reports request count, active gated sessions and mean latency in milliseconds.
+
+## See also
+
+- [Analysis pipeline](overview.md)
+- [Complete example](complete_example.md)
+- [API stability](api_stability.md)
+- [Performance tips](performance_tips.md)
+- [Server FAQ](../faq.md#38-how-do-i-run-the-fastapi-server)

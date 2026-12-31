@@ -25,6 +25,7 @@ from collections import defaultdict
 from datetime import UTC, datetime
 from typing import Any
 
+from cogant.gnn._coverage import semantic_coverage
 from cogant.process.extractor import ProcessModel
 from cogant.schemas.core import EdgeKind, NodeKind
 from cogant.schemas.graph import ProgramGraph
@@ -138,17 +139,10 @@ class _MetadataSectionsMixin:
         lines.extend(_fmt_count_table("Nodes by Kind", node_counts, len(self.graph.nodes)))
         lines.extend(_fmt_count_table("Edges by Kind", edge_counts, len(self.graph.edges)))
 
-        # Semantic coverage: count nodes that appear in at least one mapping
-        covered_nodes = set()
-        for mapping in self.mappings.values():
-            if hasattr(mapping, "graph_fragment_node_ids"):
-                covered_nodes.update(mapping.graph_fragment_node_ids)
-
-        if len(self.graph.nodes) > 0:
-            coverage = (len(covered_nodes) / len(self.graph.nodes)) * 100
-            lines.append(
-                f"- **Semantic Coverage**: {coverage:.1f}% ({len(covered_nodes)}/{len(self.graph.nodes)} nodes appear in semantic mappings)"
-            )
+        covered, coverage = semantic_coverage(self.graph, self.mappings)
+        lines.append(
+            f"- **Semantic Coverage**: {coverage:.1f}% ({covered}/{len(self.graph.nodes)} nodes appear in semantic mappings)"
+        )
         lines.append("")
 
         return "\n".join(lines)

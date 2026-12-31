@@ -330,17 +330,10 @@ class _DynamicsSectionsMixin:
         lines.append("")
         lines.append(f"- **Time Regime**: {self.state_space.time_regime.value}")
 
-        # Extract time settings from metadata
+        # TimeRegime describes execution order, independently of time scale.
+        step_unit = (self.state_space.metadata or {}).get("step_unit", "discrete")
+        lines.append(f"- **Step Unit**: {step_unit}")
         if self.state_space.metadata:
-            # Step unit
-            if "step_unit" in self.state_space.metadata:
-                lines.append(f"- **Step Unit**: {self.state_space.metadata['step_unit']}")
-            else:
-                # Default based on time regime
-                lines.append(
-                    f"- **Step Unit**: {'discrete' if self.state_space.time_regime.value == 'discrete' else 'continuous'}"
-                )
-
             # Synchronization mode
             if "is_async" in self.state_space.metadata:
                 async_flag = (

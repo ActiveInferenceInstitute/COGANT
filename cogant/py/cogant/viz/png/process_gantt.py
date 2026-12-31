@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 from cogant.viz.png.config import (
@@ -16,6 +17,32 @@ from cogant.viz.png.config import (
 logger = logging.getLogger(__name__)
 
 
+def _stage_bar(stage: Any, index: int) -> tuple[str, float, float, str, int]:
+    """Read extracted stages, JSON records and legacy ID-only sidecars."""
+    if isinstance(stage, dict):
+        stage = SimpleNamespace(**stage)
+    elif isinstance(stage, str):
+        stage = SimpleNamespace(id=stage)
+    name = getattr(stage, "name", None) or getattr(stage, "id", None) or f"stage_{index}"
+    kind = (
+        getattr(stage, "type", None)
+        or getattr(stage, "kind", None)
+        or getattr(stage, "pattern_type", None)
+        or "stage"
+    )
+    start = getattr(stage, "start", None)
+    duration = getattr(stage, "duration", None)
+    if duration is None:
+        duration = getattr(stage, "expected_duration", None)
+    return (
+        truncate(str(name), 36),
+        float(index if start is None else start),
+        1.0 if duration is None else max(float(duration), 0.0),
+        str(kind),
+        len(getattr(stage, "side_effects", None) or []),
+    )
+
+
 def render_process_gantt_png(
     process_model: Any,
     output_png: Path,
@@ -27,8 +54,8 @@ def render_process_gantt_png(
 ) -> bool:
     """Render a ProcessModel as a rich Gantt timeline PNG.
 
-    Includes stage names, predecessor/successor edges, duration bars colored
-    by stage type, banner with stage/policy counts, and legend.
+    Includes stage names, duration bars colored by stage type, counts of
+    stages, policies and recorded side effects, and a legend.
     """
     cfg = cfg or DEFAULT_CONFIG
     figsize = figsize or cfg.figsize
@@ -65,14 +92,8 @@ def render_process_gantt_png(
         original_stage_n = len(stage_list)
         stage_list = stage_list[:gantt_cap]
 
-        names, starts, durations, types = [], [], [], []
-        for i, st in enumerate(stage_list):
-            name = getattr(st, "name", None) or getattr(st, "id", f"stage_{i}")
-            stype = getattr(st, "type", None) or getattr(st, "kind", None) or "stage"
-            names.append(truncate(str(name), 36))
-            starts.append(getattr(st, "start", None) or i)
-            durations.append(getattr(st, "duration", None) or 1)
-            types.append(str(stype))
+        bars = [_stage_bar(stage, i) for i, stage in enumerate(stage_list)]
+        names, starts, durations, types, effects = zip(*bars, strict=True)
 
         type_colors_palette = [
             "#4A76D8",
@@ -96,7 +117,7 @@ def render_process_gantt_png(
         for i, (start, dur, t) in enumerate(zip(starts, durations, types, strict=False)):
             ax.barh(
                 i,
-                max(dur, 1),
+                dur,
                 left=start,
                 height=0.6,
                 color=type_colors[t],
@@ -104,7 +125,7 @@ def render_process_gantt_png(
                 linewidth=0.9,
             )
             ax.text(
-                start + max(dur, 1) / 2,
+                start + dur / 2,
                 i,
                 names[i],
                 ha="center",
@@ -136,6 +157,7 @@ def render_process_gantt_png(
                 "stages": stage_stat,
                 "types": len(unique_types),
                 "policies": n_policies,
+                "effects": sum(effects),
             },
             cfg=cfg,
         )

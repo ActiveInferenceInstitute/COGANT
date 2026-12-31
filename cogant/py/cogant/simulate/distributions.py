@@ -160,9 +160,15 @@ class TransitionMatrix:
         self.transitions: dict[str, dict[str, CategoricalDistribution]] = {
             action: {} for action in actions
         }
+        # Only targets assigned through set_transition are fixed. The other
+        # entries in each materialized row share the remaining probability.
+        self._assigned: dict[tuple[str, str], dict[str, float]] = {}
 
     def set_transition(self, state: str, action: str, next_state: str, prob: float) -> None:
-        """Set a single transition probability.
+        """Set or replace one target without changing earlier assignments.
+
+        Unassigned targets divide the remaining mass equally. A complete
+        row must sum to one. Invalid updates leave the prior row intact.
 
         Args:
             state: Current state.
@@ -177,27 +183,22 @@ class TransitionMatrix:
         if next_state not in self.states:
             raise ValueError(f"Unknown next_state: {next_state}")
 
-        if state not in self.transitions[action]:
-            # Create new distribution for this state (uniform)
-            n = len(self.states)
-            self.transitions[action][state] = CategoricalDistribution(self.states, [1.0 / n] * n)
+        if not 0.0 <= prob <= 1.0:
+            raise ValueError("Transition probability must be finite and between 0 and 1")
 
-        # Update the distribution
-        current_dist = self.transitions[action][state]
-        probs = list(current_dist.probabilities)
-        idx = self.states.index(next_state)
-
-        # Set the probability for this transition
-        # Adjust other probabilities to sum to 1
-        probs[idx] = prob
-        remaining_prob = 1.0 - prob
-        other_indices = [i for i in range(len(self.states)) if i != idx]
-        if other_indices:
-            other_prob = remaining_prob / len(other_indices)
-            for i in other_indices:
-                probs[i] = other_prob
-
+        key = (action, state)
+        assigned = {**self._assigned.get(key, {}), next_state: prob}
+        total = math.fsum(assigned.values())
+        remaining = len(self.states) - len(assigned)
+        complete = math.isclose(total, 1.0, rel_tol=0.0, abs_tol=1e-12)
+        if total > 1.0 and not complete:
+            raise ValueError("Assigned transition probabilities cannot exceed 1 in total")
+        if not remaining and not complete:
+            raise ValueError("Transition probabilities must sum to 1 when the row is complete")
+        share = max(0.0, 1.0 - total) / remaining if remaining else 0.0
+        probs = [assigned.get(target, share) for target in self.states]
         self.transitions[action][state] = CategoricalDistribution(self.states, probs)
+        self._assigned[key] = assigned
 
     def get_next_state_dist(self, state: str, action: str) -> CategoricalDistribution:
         """Get the distribution over next states.
@@ -258,10 +259,8 @@ class TransitionMatrix:
                 for target in targets:
                     transition_counts[(source, action_id, target)] += 1
 
-        # Convert counts to probabilities. Each observed (action, source) row
-        # is built in one go from its normalised count vector: going through
-        # ``set_transition`` per target would re-spread the remaining mass
-        # uniformly on every call and overwrite earlier targets.
+        # Normalize each observed row once. Count-derived probabilities are
+        # inferred defaults, separate from explicit set_transition requests.
         row_counts: dict[tuple[str, str], list[int]] = {}
         for (source, action, target), count in transition_counts.items():
             row = row_counts.setdefault((action, source), [0] * len(states))

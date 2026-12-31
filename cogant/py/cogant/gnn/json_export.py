@@ -10,9 +10,11 @@ import json
 import logging
 from collections import defaultdict
 from datetime import UTC, datetime
-from importlib.metadata import PackageNotFoundError, version
+from importlib import metadata
 from typing import Any
 
+from cogant import __version__
+from cogant.gnn._coverage import semantic_coverage
 from cogant.gnn.matrices import GNNMatrices
 from cogant.markov.blanket import serialize_blanket
 from cogant.markov.extractor import MarkovBlanketExtractor
@@ -25,9 +27,9 @@ logger = logging.getLogger(__name__)
 
 def _cogant_version() -> str:
     try:
-        return version("cogant")
-    except PackageNotFoundError:
-        return "0.6.0"
+        return metadata.version("cogant")
+    except metadata.PackageNotFoundError:
+        return __version__
 
 
 _CONFIDENCE_LEVEL_VALUES: dict[str, float] = {
@@ -271,20 +273,27 @@ class GNNJSONExporter:
         return {}
 
     def _export_source_coverage(self) -> dict[str, Any]:
-        """Export source coverage information."""
-        return {
+        """Report mapping coverage over nodes, independent of source file counts."""
+        meta = self.graph.metadata
+        custom = (meta.custom_metadata or {}) if meta else {}
+        paths = {node.path for node in self.graph.nodes.values() if node.path}
+        coverage = {
             "nodes": len(self.graph.nodes),
             "edges": len(self.graph.edges),
-            "evidence_sources": self.graph.metadata.evidence_sources if self.graph.metadata else [],
+            "evidence_sources": meta.evidence_sources if meta else [],
+            "total_files": custom.get("total_files", len(paths)),
+            "analyzed_files": custom.get("analyzed_files", len(paths)),
             "coverage_percentage": self._compute_coverage(),
         }
+        # Overlapping node spans cannot establish a source line count.
+        for key in ("total_lines", "analyzed_lines", "excluded_patterns"):
+            if key in custom:
+                coverage[key] = custom[key]
+        return coverage
 
     def _compute_coverage(self) -> float:
-        """Compute coverage percentage."""
-        if not self.graph.nodes:
-            return 0.0
-        # Coverage is based on all nodes being covered
-        return 100.0
+        """Percentage of graph nodes covered by at least one semantic mapping."""
+        return semantic_coverage(self.graph, self.mappings)[1]
 
     def _export_observation_modalities(self) -> dict[str, Any]:
         """Export observation modalities section."""
@@ -450,12 +459,13 @@ class GNNJSONExporter:
 
     def _export_time_settings(self) -> dict[str, Any]:
         """Export time regime and settings."""
+        metadata = self.state_space.metadata or {}
         return {
             "time_regime": self.state_space.time_regime.value
             if hasattr(self.state_space.time_regime, "value")
             else str(self.state_space.time_regime),
-            "time_scale": "discrete",
-            "synchronous": True,
+            "time_scale": metadata.get("step_unit", "discrete"),
+            "synchronous": not metadata.get("is_async", False),
         }
 
     def _export_parameterization(self) -> dict[str, Any]:
@@ -935,6 +945,27 @@ class GNNJSONExporter:
         }
 
 
+def _matrix_metadata(matrices: dict[str, Any]) -> tuple[dict[str, int], dict[str, Any] | None]:
+    """Read current to_dict() output and legacy flat to_plain_dict() records."""
+    nested = matrices.get("dimensions") or {}
+    dimensions = {
+        key: nested.get(key, matrices.get(key, 0)) for key in ("n_states", "n_obs", "n_actions")
+    }
+    truncation = matrices.get("truncation")
+    if isinstance(truncation, dict) and truncation and truncation.get("applied", True):
+        # Preserve the public helper flag as well as the current axis metadata.
+        return dimensions, {**truncation, "truncated": True}
+    if matrices.get("b_truncated"):
+        return dimensions, {
+            "applied": True,
+            "truncated": True,
+            "n_states_full": matrices.get("b_n_states_full"),
+            "n_states_kept": matrices.get("b_n_states_kept"),
+            "kept_state_indices": matrices.get("b_kept_state_indices"),
+        }
+    return dimensions, None
+
+
 def export_for_pymdp(bundle: dict[str, Any]) -> dict[str, Any]:
     """Export matrices in pymdp-compatible format.
 
@@ -950,6 +981,7 @@ def export_for_pymdp(bundle: dict[str, Any]) -> dict[str, Any]:
         in pymdp format, plus metadata about shapes and truncation.
     """
     matrices = bundle.get("matrices", {})
+    dimensions, truncation = _matrix_metadata(matrices)
 
     result: dict[str, Any] = {
         "A": matrices.get("A", []),
@@ -957,22 +989,13 @@ def export_for_pymdp(bundle: dict[str, Any]) -> dict[str, Any]:
         "C": matrices.get("C", []),
         "D": matrices.get("D", []),
         "metadata": {
-            "n_states": matrices.get("n_states", 0),
-            "n_obs": matrices.get("n_obs", 0),
-            "n_actions": matrices.get("n_actions", 0),
+            **dimensions,
             "exported_at": datetime.now(UTC).isoformat(),
         },
     }
 
-    # Include truncation info if present
-    if matrices.get("b_truncated"):
-        result["metadata"]["b_truncation"] = {
-            "truncated": True,
-            "n_states_full": matrices.get("b_n_states_full"),
-            "n_states_kept": matrices.get("b_n_states_kept"),
-            # B index j is full hidden state kept_state_indices[j].
-            "kept_state_indices": matrices.get("b_kept_state_indices"),
-        }
+    if truncation is not None:
+        result["metadata"]["b_truncation"] = truncation
 
     return result
 
@@ -989,22 +1012,30 @@ def export_summary(bundle: dict[str, Any]) -> dict[str, Any]:
     """
     matrices = bundle.get("matrices", {})
     state_space = bundle.get("state_space", {})
+    dimensions, truncation = _matrix_metadata(matrices)
+    states = dimensions["n_states"]
+    obs = dimensions["n_obs"]
+    # The state axis of B may be smaller than the full axes of A and D.
+    kept = (truncation or {}).get("n_states_kept") or states
+    defaults = {
+        "A": (obs, states),
+        "B": (kept, kept, dimensions["n_actions"]),
+        "C": (obs,),
+        "D": (states,),
+    }
+    shapes = matrices.get("shapes") or {}
 
     summary: dict[str, Any] = {
         "model_id": bundle.get("model_id"),
-        "model_name": state_space.get("model_name", "unknown"),
-        "schema_version": bundle.get("schema_name", "unknown"),
-        "dimensions": {
-            "n_states": matrices.get("n_states", 0),
-            "n_obs": matrices.get("n_obs", 0),
-            "n_actions": matrices.get("n_actions", 0),
-        },
-        "matrix_shapes": {
-            "A": f"({matrices.get('n_obs', 0)}, {matrices.get('n_states', 0)})",
-            "B": f"({matrices.get('n_states', 0)}, {matrices.get('n_states', 0)}, {matrices.get('n_actions', 0)})",
-            "C": f"({matrices.get('n_obs', 0)},)",
-            "D": f"({matrices.get('n_states', 0)},)",
-        },
+        "model_name": state_space.get("summary", {}).get("model_name")
+        or state_space.get("model_name")
+        or bundle.get("model_id")
+        or "unknown",
+        "schema_version": bundle.get("model_metadata", {}).get(
+            "schema_version", bundle.get("schema_name", "unknown")
+        ),
+        "dimensions": dimensions,
+        "matrix_shapes": {key: str(tuple(shapes.get(key, dims))) for key, dims in defaults.items()},
         "coverage": {
             "total_nodes": len(bundle.get("program_graph", {}).get("nodes", {})),
             "total_mappings": len(bundle.get("mappings", {}).get("mappings", [])),
@@ -1012,4 +1043,6 @@ def export_summary(bundle: dict[str, Any]) -> dict[str, Any]:
         "timestamp": bundle.get("provenance", {}).get("timestamp", "unknown"),
     }
 
+    if truncation is not None:
+        summary["b_truncation"] = truncation
     return summary

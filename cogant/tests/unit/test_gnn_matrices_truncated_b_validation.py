@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+from cogant.gnn.json_export import GNNJSONExporter, export_for_pymdp, export_summary
 from cogant.gnn.matrices import GNNMatrices
 from cogant.gnn.package import GNNPackageBuilder
 from cogant.gnn.validator import GNNValidator
@@ -117,11 +118,53 @@ def test_truncated_b_axis_maps_back_to_full_state_axis() -> None:
 @pytest.mark.unit
 @pytest.mark.usefixtures("small_b_cap")
 def test_pymdp_export_carries_kept_state_indices() -> None:
-    from cogant.gnn.json_export import export_for_pymdp
-
     plain = GNNMatrices(_graph(), {}, _state_space()).to_plain_dict()
     meta = export_for_pymdp({"matrices": plain})["metadata"]["b_truncation"]
+    assert meta["truncated"] is True
+    assert meta["applied"] is True
     assert meta["kept_state_indices"] == [1, 3, 5]
+    summary = export_summary({"matrices": plain})
+    assert summary["matrix_shapes"]["B"] == "(3, 3, 3)"
+    assert summary["b_truncation"] == meta
+
+
+@pytest.mark.unit
+@pytest.mark.usefixtures("small_b_cap")
+def test_public_helpers_preserve_exported_dimensions_and_reduced_b_axis() -> None:
+    process = ProcessModel(id="pm", schema_name="current", stages={}, connections={})
+    bundle = GNNJSONExporter(_graph(), _state_space(), process, {}).export()
+    matrices = bundle["matrices"]
+    pymdp = export_for_pymdp(bundle)
+    summary = export_summary(bundle)
+
+    assert summary["model_name"] == bundle["model_id"]
+    assert summary["schema_version"] == bundle["model_metadata"]["schema_version"]
+    assert summary["dimensions"] == {"n_states": N_STATES, "n_obs": 1, "n_actions": N_ACTIONS}
+    for key, size in summary["dimensions"].items():
+        assert pymdp["metadata"][key] == size
+    assert summary["matrix_shapes"] == {"A": "(1, 6)", "B": "(3, 3, 3)", "C": "(1,)", "D": "(6,)"}
+    assert pymdp["metadata"]["b_truncation"] == summary["b_truncation"]
+    assert summary["b_truncation"] == {**matrices["truncation"], "truncated": True}
+    assert summary["b_truncation"]["truncated"] is True
+    assert summary["b_truncation"]["applied"] is True
+    assert "truncated" not in matrices["truncation"]
+    assert summary["b_truncation"]["kept_state_ids"] == ["var_s1", "var_s3", "var_s5"]
+    assert pymdp["B"] == matrices["B"]
+
+
+@pytest.mark.unit
+def test_public_helpers_omit_truncation_for_full_matrices() -> None:
+    matrices = GNNMatrices(_graph(), {}, _state_space())
+    nested = matrices.to_dict()
+    for payload in (
+        nested,
+        matrices.to_plain_dict(),
+        {**nested, "truncation": {}},
+        {**nested, "truncation": {"applied": False}},
+    ):
+        bundle = {"matrices": payload}
+        assert "b_truncation" not in export_for_pymdp(bundle)["metadata"]
+        assert "b_truncation" not in export_summary(bundle)
 
 
 @pytest.mark.unit

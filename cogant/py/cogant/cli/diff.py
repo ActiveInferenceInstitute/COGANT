@@ -59,7 +59,8 @@ def load_bundle(output_dir: Path) -> dict[str, Any]:
     Each artifact is looked up flat in ``output_dir``, then under ``data/``
     (``--layout-output``), then under ``gnn_package/``:
 
-    * ``graph`` from ``program_graph.json``.
+    * ``graph`` from ``program_graph.json`` or the ``program_graph`` section
+      of ``model.gnn.json``.
     * ``state_space`` from ``state_space.json``, falling back to the
       ``state_space`` section of ``model.gnn.json``.
     * ``mappings`` from ``semantic_mappings.json``, falling back to the
@@ -89,6 +90,8 @@ def load_bundle(output_dir: Path) -> dict[str, Any]:
     gnn_data = _read_json(gnn_path) if gnn_path is not None else None
     if not isinstance(gnn_data, dict):
         gnn_data = {}
+    if "graph" not in bundle and isinstance(gnn_data.get("program_graph"), dict):
+        bundle["graph"] = gnn_data["program_graph"]
 
     state_space_path = _find_artifact(output_dir, "state_space.json")
     state_space = _read_json(state_space_path) if state_space_path is not None else None

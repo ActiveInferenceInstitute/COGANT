@@ -19,6 +19,7 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -29,16 +30,24 @@ pytestmark = pytest.mark.unit
 
 
 def _git(repo: Path, *args: str) -> None:
-    env = os.environ.copy()
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     env.update(
         {
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": os.devnull,
             "GIT_AUTHOR_NAME": "Test",
             "GIT_AUTHOR_EMAIL": "test@example.com",
             "GIT_COMMITTER_NAME": "Test",
             "GIT_COMMITTER_EMAIL": "test@example.com",
         }
     )
-    subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, env=env)
+    subprocess.run(
+        ["git", "-c", f"core.hooksPath={os.devnull}", *args],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+        env=env,
+    )
 
 
 @pytest.fixture
@@ -68,6 +77,28 @@ def _config(tmp_path: Path, output_dir: Path) -> PipelineConfig:
         skip_stages=["dynamic", "validate"],
         render_visualizations=False,
     )
+
+
+def test_old_pipeline_contract_misses_then_current_contract_hits(
+    repo: Path, tmp_path: Path
+) -> None:
+    class PreviousPipeline(PipelineRunner):
+        @staticmethod
+        def _digest_payload(payload: Any) -> str:
+            # Reproduce the legacy key with the same files and export paths.
+            if isinstance(payload, dict) and "pipeline_contract_revision" in payload:
+                payload = payload.copy()
+                del payload["pipeline_contract_revision"]
+            return PipelineRunner._digest_payload(payload)
+
+    config = _config(tmp_path, tmp_path / "out")
+    legacy = PreviousPipeline().run(str(repo), config)
+    assert legacy.stage_outcomes["export"] is StageOutcome.SUCCESS
+    refreshed = PipelineRunner().run(str(repo), config)
+    assert refreshed.metadata["incremental_stats"]["cache_hit"] is False
+    assert refreshed.stage_outcomes["export"] is StageOutcome.SUCCESS
+    warm = PipelineRunner().run(str(repo), config)
+    assert warm.metadata["incremental_stats"]["cache_hit"] is True
 
 
 def test_no_change_run_into_new_output_dir_exports_artifacts(repo: Path, tmp_path: Path) -> None:

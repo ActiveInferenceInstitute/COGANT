@@ -274,7 +274,8 @@ class _UpstreamSectionsMixin:
 
         # Time scalar if dynamic
         if self.state_space.transitions:
-            lines.append("t[1,1,type=int]")
+            scalar_type = "float" if self._continuous_time() else "int"
+            lines.append(f"t[1,1,type={scalar_type}]")
 
         if len(lines) == 1:
             lines.append("# No state variables detected; empty block")
@@ -435,16 +436,20 @@ class _UpstreamSectionsMixin:
             ]
         )
 
+    def _continuous_time(self) -> bool:
+        """Use the compiler's step unit for both the time block and the scalar."""
+        return (self.state_space.metadata or {}).get("step_unit") == "continuous"
+
     def _format_time(self) -> str:
         """Emit ``## Time`` — upstream GNN time block.
 
-        Uses ``Static`` when the state space has no transitions and
-        ``Dynamic/Discrete/Time=t/ModelTimeHorizon=Unbounded`` when it does.
+        Uses ``Static`` when the state space has no transitions. Dynamic models
+        default to discrete time when the step unit is absent.
 
         The upstream type-checker (``src/type_checker/checker.py``) treats
         these as separate valid keywords:
           * ``Dynamic``        — model has temporal dynamics
-          * ``Discrete``       — discrete-time (not continuous)
+          * ``Discrete`` or ``Continuous`` — time scale
           * ``Time=t``         — time index variable is ``t``
           * ``ModelTimeHorizon=Unbounded`` — no fixed horizon
 
@@ -455,7 +460,7 @@ class _UpstreamSectionsMixin:
         lines = ["## Time"]
         if self.state_space.transitions:
             lines.append("Dynamic")
-            lines.append("Discrete")
+            lines.append("Continuous" if self._continuous_time() else "Discrete")
             lines.append("Time=t")
             lines.append("ModelTimeHorizon=Unbounded")
         else:

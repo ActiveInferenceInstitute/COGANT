@@ -50,7 +50,7 @@
 | [Runtime (`cogant.runtime`)](runtime.md) | Active Inference agent runtime (multi-episode Bayesian learning) | Advanced |
 | [Simulate (`cogant.simulate`)](simulate.md) | Forward simulation of compiled state-space models | Advanced |
 | [Visualization API](visualization_api.md) | Render program graphs, GNNs, and Markov blanket diagrams | Intermediate |
-| [FastAPI Server (`cogant.server`)](server.md) | REST + WebSocket endpoints for a deployable pipeline | Intermediate |
+| [FastAPI Server (`cogant.server`)](server.md) | HTTP endpoints, request and response fields, and authenticated startup | Intermediate |
 
 ### Extension points
 
