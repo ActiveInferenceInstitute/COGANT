@@ -42,6 +42,11 @@ each job to its arm and records the measured wall time per arm.
 - **What the conformance job parses:** [`.github/GNN.md`](../.github/GNN.md).
 - **Conformance job:** key `gnn-conformance`, display name
   `gnn conformance (pinned)`, in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+- **CI lanes:** pull requests run only `static`, `typecheck` and path-filtered
+  `gnn-conformance`; heavy jobs run on pushes to `main`, the weekly schedule,
+  `workflow_dispatch`, or a pull request labeled `ci:full`; `metrics.yml` is
+  push/schedule/dispatch only with `metrics-fresh.yml` covering pull requests.
+  See [`guides/RUN_GUIDE.md`](guides/RUN_GUIDE.md#ci-mapping).
 - **Python setup:** every job uses the org composite action
   `ActiveInferenceInstitute/.github/.github/actions/setup-python-uv@7159e67315330aac8e414aebae0ad1e999a41448`.
 - **Manuscript render:** `uv run --directory cogant python ../scripts/render_manuscript.py`

@@ -110,6 +110,21 @@ hosted run is not evidence. The evidence for a change is a local
 `python run_gate.py all`. The workflows stay as the contract for when hosted
 CI returns.
 
+When hosted CI returns, the workflow shape keeps ordinary pull requests cheap:
+
+- `ci.yml`: pull requests run only `static`, `typecheck`, the git-only `changes`
+  path filter, and `gnn-conformance` when `changes` reports a changed GNN
+  conformance input. The heavy `test`, `rust-build`, `clean-wheel` and
+  `pre-commit` jobs run on pushes to `main`, the weekly schedule (Mondays 05:17
+  UTC), `workflow_dispatch`, or a pull request labeled `ci:full`. The `push`
+  trigger covers `main` only; `feat/**` and `fix/**` pushes no longer duplicate
+  the pull-request run.
+- `metrics.yml`: full regeneration runs on pushes to `main`, the weekly schedule
+  (Mondays 05:43 UTC) and `workflow_dispatch` only. `metrics-fresh.yml` covers
+  pull requests.
+- `docs.yml`: deploy serialization is unchanged. `perf-smoke.yml`: weekly
+  schedule plus `workflow_dispatch`, unchanged.
+
 | Workflow job (key / display) | Gate invocation |
 | --- | --- |
 | `static` / Static gates (lint, content, docs) | `python ../run_gate.py --prepare lint content docs` |
@@ -121,10 +136,12 @@ CI returns.
 | `gnn-conformance` / gnn conformance (pinned) | `python ../run_gate.py --prepare gnn` |
 | `pre-commit` / Pre-commit hooks | third-party file-hygiene hooks only; ruff is not a hook |
 
-`pre-commit` is the one job that does not run a gate arm: it executes
+`pre-commit` is the one check job that does not run a gate arm: it executes
 third-party hygiene hooks (trailing whitespace, end-of-file, YAML syntax, large
 files) that no arm covers. Ruff was removed from the hook set so the repository
-has exactly one ruff invocation, `run_gate.py lint`.
+has exactly one ruff invocation, `run_gate.py lint`. The `changes` job also runs
+no gate arm; it only computes the `gnn` changed-path output for
+`gnn-conformance` on pull requests.
 
 ## GNN conformance pin
 

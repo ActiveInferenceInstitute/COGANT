@@ -7,8 +7,8 @@ through `uv run` so CI matches local development.
 
 | File | Trigger(s) | Jobs | Purpose |
 |------|-----------|------|---------|
-| [`ci.yml`](ci.yml) | `push` to `main`/`feat/**`/`fix/**`, `pull_request`, `workflow_dispatch` | `static`, `typecheck`, `test (3.12/3.13/3.14)`, `rust-build`, `clean-wheel`, `gnn-conformance` (`gnn conformance (pinned)`), `pre-commit` | Primary quality gate. Every check runs through the root [`run_gate.py`](../../run_gate.py) entry point, so the commands live in one place: `static` runs `lint content docs` with one checkout and one `uv sync`; `typecheck` keeps the mypy check-run name and runs `types`; 3.12 runs `test-full` (coverage gate `--cov-fail-under=89`), 3.13–3.14 run `test-fast`; `rust-build` runs `rust`; `clean-wheel` runs `wheel`; `gnn-conformance` runs `gnn`; `pre-commit` runs only third-party hygiene hooks (ruff is not a hook). See [`docs/guides/RUN_GUIDE.md`](../../docs/guides/RUN_GUIDE.md). |
-| [`metrics.yml`](metrics.yml) | `push`/`pull_request` to `main` | `metrics` | Regenerate `cogant/evaluation/METRICS.yaml` against the live tree and refuse to merge if any structural field drifted (env-dependent fields like `generated_at`, `test_count_*`, `suite_runtime_s`, and `coverage_percent` are tolerated via `git diff -I`). |
+| [`ci.yml`](ci.yml) | `push` to `main` only, `pull_request` to `main` (types `opened`, `synchronize`, `reopened`, `labeled`), weekly `schedule: 17 5 * * 1`, `workflow_dispatch` | `static`, `typecheck`, `changes`, `gnn-conformance` (`gnn conformance (pinned)`), `test (3.12/3.13/3.14)`, `rust-build`, `clean-wheel`, `pre-commit` | Primary quality gate. Ordinary pull requests run only `static`, `typecheck`, the git-only `changes` path filter, and `gnn-conformance` when `changes` reports a GNN-surface change; `test`, `rust-build`, `clean-wheel` and `pre-commit` run on pushes to `main`, the weekly schedule, `workflow_dispatch`, or a pull request labeled `ci:full`. Every Python check runs through the root [`run_gate.py`](../../run_gate.py) entry point, so the commands live in one place: `static` runs `lint content docs` with one checkout and one `uv sync`; `typecheck` keeps the mypy check-run name and runs `types`; 3.12 runs `test-full` (coverage gate `--cov-fail-under=89`), 3.13–3.14 run `test-fast`; `rust-build` runs `rust`; `clean-wheel` runs `wheel`; `gnn-conformance` runs `gnn`; `pre-commit` runs only third-party hygiene hooks (ruff is not a hook). See [`docs/guides/RUN_GUIDE.md`](../../docs/guides/RUN_GUIDE.md). |
+| [`metrics.yml`](metrics.yml) | `push` to `main`, weekly `schedule: 43 5 * * 1`, `workflow_dispatch` (no `pull_request`; `metrics-fresh.yml` covers pull requests) | `metrics` | Regenerate `cogant/evaluation/METRICS.yaml` against the live tree and refuse to merge if any structural field drifted (env-dependent fields like `generated_at`, `test_count_*`, `suite_runtime_s`, and `coverage_percent` are tolerated via `git diff -I`). |
 | [`metrics-fresh.yml`](metrics-fresh.yml) | `pull_request` | `check-metrics` | Checks coverage and source changes since the recorded generation commit. Runs `tools/check_metrics_fresh.py` and verifies declared render sources using `tools/check_render_receipt.py`. |
 | [`docs.yml`](docs.yml) | `push` to `main` (paths `cogant/docs/**`, `cogant/mkdocs.yml`, `cogant/py/**`); `workflow_run: [CI] completed`; `workflow_dispatch` | `deploy` | `run_gate.py --prepare docs` (notebook export check, strict MkDocs build and link verification) and GitHub Pages deploy via `peaceiris/actions-gh-pages`. The workflow_run trigger requires successful CI. Direct pushes and manual runs have separate triggers. |
 | [`perf-smoke.yml`](perf-smoke.yml) | `schedule: 0 6 * * 1` (Mondays 06:00 UTC); `workflow_dispatch` | `perf` | Weekly graph-build benchmark; uploads `perf_results.txt` for 90 days. |
@@ -54,8 +54,12 @@ When bumping any of these, update this table, the dependent
 
 * Every check must be reachable as a `run_gate.py` arm. Workflows invoke the
   arm, never a copy of its commands; a new command goes into `run_gate.py`
-  first. [`docs/guides/RUN_GUIDE.md`](../../docs/guides/RUN_GUIDE.md) is the job-to-arm map
+  first. The `changes` job is the one exception: it runs no gate command and
+  only computes the pull-request path filter for `gnn-conformance`.
+  [`docs/guides/RUN_GUIDE.md`](../../docs/guides/RUN_GUIDE.md) is the job-to-arm map
   and records the measured wall time per arm.
+* Heavy jobs stay off ordinary pull requests; keep the `ci:full` label opt-in
+  and the `static`/`typecheck` job names stable when editing triggers.
 * Edit alongside [`../../cogant/docs/CI.md`](../../cogant/docs/CI.md)
   whenever job names, gates, or artefact paths change.
 * The CI `cov-fail-under` (89, 3.12 leg only) matches the
