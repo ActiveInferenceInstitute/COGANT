@@ -1,13 +1,21 @@
 # Hosted GitHub Actions is currently unavailable for the organization, so this
 # workflow does not run. Local evidence: `python run_gate.py all`
 # (see docs/guides/RUN_GUIDE.md). The file stays as the contract.
+#
+# When hosted Actions return, pull requests run only `static`, `typecheck` and
+# the path-filtered `gnn-conformance` job. The heavy `test`, `rust-build`,
+# `clean-wheel` and `pre-commit` jobs run on push to `main`, the weekly
+# schedule, `workflow_dispatch`, or a pull request carrying the `ci:full` label.
 name: CI
 
 on:
   push:
-    branches: [main, 'feat/**', 'fix/**']
+    branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled]
+  schedule:
+    - cron: '17 5 * * 1'  # weekly Monday 05:17 UTC
   workflow_dispatch:
 
 concurrency:
@@ -104,6 +112,13 @@ jobs:
     # former full-suite leg ran the suite three times (fast, property, coverage).
     timeout-minutes: 90
     needs: static
+    # Heavy leg: push to main, weekly schedule, manual dispatch, or a PR with
+    # the ci:full label; ordinary pull requests skip it.
+    if: >-
+      github.event_name == 'push' ||
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:full'))
     strategy:
       fail-fast: false
       matrix:
@@ -141,6 +156,13 @@ jobs:
 
   rust-build:
     name: Rust backend checks
+    # Heavy leg: push to main, weekly schedule, manual dispatch, or a PR with
+    # the ci:full label; ordinary pull requests skip it.
+    if: >-
+      github.event_name == 'push' ||
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:full'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -171,6 +193,13 @@ jobs:
 
   clean-wheel:
     name: Clean wheel install smoke
+    # Heavy leg: push to main, weekly schedule, manual dispatch, or a PR with
+    # the ci:full label; ordinary pull requests skip it.
+    if: >-
+      github.event_name == 'push' ||
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:full'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     needs: static
@@ -195,15 +224,54 @@ jobs:
         # twice and compares bytes.
         run: python ../run_gate.py --prepare wheel
 
+  changes:
+    name: Detect changed paths
+    # Git-only job (no Python environment) that decides whether a pull request
+    # touches the pinned upstream GNN conformance surface. Non-pull-request
+    # events always run gnn-conformance.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      gnn: ${{ steps.filter.outputs.gnn }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Classify pull-request changes
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "gnn=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --name-only "$BASE_SHA...$HEAD_SHA" > "$RUNNER_TEMP/changed-paths.txt"
+          if grep -Eq '^(\.github/(GNN\.md|gnn-pin\.json|prepare-gnn-inputs\.sh|workflows/ci\.yml)|run_gate\.py|tests/test_gnn_upstream_audit_surface\.py|cogant/(py|tests|scripts|examples/zoo)/|cogant/(pyproject\.toml|uv\.lock)|tools/)' "$RUNNER_TEMP/changed-paths.txt"; then
+            echo "gnn=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "gnn=false" >> "$GITHUB_OUTPUT"
+          fi
+
   gnn-conformance:
     name: gnn conformance (pinned)
     # The upstream checkout stays out of the ``all`` extra, but this lane is
-    # the stable conformance check for every pull request and push. It keeps
-    # the same bounded, job-local cache and remains available from the Actions
-    # UI through ``workflow_dispatch``. The full manual pipeline is still
-    # reachable through ``cogant upstream-gnn`` and
-    # ``cogant analyze --upstream-gnn-pipeline``; this job exercises the
-    # selected parse/type-check/validation steps and the bridge tests.
+    # the stable conformance check for every push, schedule run, manual
+    # dispatch, and pull request that touches its pinned inputs (the
+    # ``changes`` job supplies the path filter). It keeps the same bounded,
+    # job-local cache and remains available from the Actions UI through
+    # ``workflow_dispatch``. The full manual pipeline is still reachable through
+    # ``cogant upstream-gnn`` and ``cogant analyze --upstream-gnn-pipeline``;
+    # this job exercises the selected parse/type-check/validation steps and the
+    # bridge tests.
+    needs: changes
+    if: needs.changes.outputs.gnn == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -236,6 +304,13 @@ jobs:
 
   pre-commit:
     name: Pre-commit hooks
+    # Heavy leg: push to main, weekly schedule, manual dispatch, or a PR with
+    # the ci:full label; ordinary pull requests skip it.
+    if: >-
+      github.event_name == 'push' ||
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:full'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

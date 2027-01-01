@@ -60,11 +60,19 @@ site. Regenerate both files using the [notebook setup](notebooks/README.md).
 
 ## Pull request evidence checks
 
-The `check-metrics` job validates the recorded metrics and roundtrip ledger,
-then checks the source files declared by the manuscript receipt. A fresh
-checkout can run `uv run python ../tools/check_render_receipt.py` from
-`cogant/`. The PDF stays outside Git. The full release gate also requires
-the generated chapters, figures and exact PDF bytes.
+The `check-metrics` job in `metrics-fresh.yml` runs on pull requests and
+validates the recorded metrics and roundtrip ledger, then checks the source
+files declared by the manuscript receipt. The full `metrics.yml` regeneration
+(which runs the pytest suite and pipeline probes) is limited to pushes to
+`main`, a weekly schedule and manual dispatch. A fresh checkout can run
+`uv run python ../tools/check_render_receipt.py` from `cogant/`. The PDF stays
+outside Git. The full release gate also requires the generated chapters,
+figures and exact PDF bytes.
+
+In `ci.yml`, ordinary pull requests run only `static`, `typecheck` and the
+path-filtered `gnn-conformance` job; the heavy `test`, `rust-build`,
+`clean-wheel` and `pre-commit` jobs run on pushes to `main`, the weekly
+schedule, `workflow_dispatch`, or a pull request labeled `ci:full`.
 
 ## Reproduce the metrics environment
 

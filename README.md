@@ -240,6 +240,11 @@ python run_gate.py all                       # everything
 **Hosted CI is currently unavailable.** GitHub Actions is unavailable for the
 organization, so the workflow does not run. Until hosted runs return, the merge
 evidence is a local `python run_gate.py all` on the exact commit being merged.
+When hosted Actions return, ordinary pull requests run only `static`,
+`typecheck` and the path-filtered `gnn-conformance` job; `test`, `rust-build`,
+`clean-wheel` and `pre-commit` run on pushes to `main`, the weekly schedule,
+`workflow_dispatch`, or a pull request labeled `ci:full`. `metrics.yml` is
+push/schedule/dispatch only and `metrics-fresh.yml` covers pull requests.
 
 The installable package suite lives in the inner [`cogant/`](cogant/) package root (the tests run there pick up `cogant/py/cogant/`):
 

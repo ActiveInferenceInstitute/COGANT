@@ -76,7 +76,9 @@ def test_workflows_select_the_requested_locked_python() -> None:
     for path in [*directory.glob("*.yml"), ROOT / "cogant/.github/workflows/docs.yml"]:
         workflow = yaml.safe_load(path.read_text())
         for name, job in workflow["jobs"].items():
-            if name == "rust-build":
+            # rust-build installs Rust rather than the Python toolchain; changes
+            # is the git-only pull-request path filter.
+            if name in {"rust-build", "changes"}:
                 continue
             actions = [s for s in job["steps"] if s.get("uses", "").startswith(setup)]
             assert len(actions) == 1, (path, name)
