@@ -443,7 +443,9 @@ class GNNValidator:
         if not isinstance(transitions, dict):
             errors.append("Transitions must be a dict")
         else:
-            if not isinstance(transitions.get("transition_count"), int):
+            transition_count = transitions.get("transition_count")
+            # bool subclasses int, but a transition count is a cardinality.
+            if isinstance(transition_count, bool) or not isinstance(transition_count, int):
                 errors.append("Transitions must declare an integer transition_count")
             if not isinstance(transitions.get("time_regime"), str) or not transitions.get(
                 "time_regime"
