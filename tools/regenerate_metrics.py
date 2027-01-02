@@ -222,8 +222,8 @@ def get_test_count_total() -> int:
         if m:
             return int(m.group(1))
         raise MetricsProbeError(f"Could not parse pytest collection count:\n{out}")
-    except subprocess.TimeoutExpired:
-        raise MetricsProbeError("pytest collection timed out")
+    except subprocess.TimeoutExpired as exc:
+        raise MetricsProbeError("pytest collection timed out") from exc
 
 
 # ---------------------------------------------------------------------------
