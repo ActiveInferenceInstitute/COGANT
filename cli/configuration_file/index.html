@@ -2842,6 +2842,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../command_index/" class="md-nav__link">
         
   
@@ -2958,6 +2986,28 @@
     <span class="md-ellipsis">
       
         Configuration File
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-a-preset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing a preset
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#overrides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overrides
       
     </span>
   </a>
@@ -12131,7 +12181,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12159,7 +12209,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12187,7 +12237,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12215,7 +12265,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12243,7 +12293,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12271,7 +12321,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12299,7 +12349,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12327,7 +12377,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12355,7 +12405,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12383,7 +12433,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12411,7 +12461,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12439,7 +12489,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12576,6 +12626,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#choosing-a-preset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing a preset
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#overrides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overrides
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -12620,10 +12692,28 @@ canonical <code>ProjectConfig</code> sections, so it can be passed straight to
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>Values are layered as <code>defaults &lt; preset &lt; file &lt; environment &lt; CLI</code>.
-Flat legacy keys such as a top-level <code>output_dir</code> or <code>stages</code> are still
-normalized into their sections for one deprecation cycle and emit a
-<code>ConfigMigrationWarning</code>; unknown keys are rejected.</p>
+<h2 id="choosing-a-preset">Choosing a preset</h2>
+<p>From the package root, try the calculator fixture with the shipped YAML file.
+Install the development environment (<code>uv sync --locked --extra all</code>) for YAML
+and visualization support. JSON works with the core installation.</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>cogant<span class="w"> </span>translate<span class="w"> </span>examples/control_positive/calculator<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--preset<span class="w"> </span>gnn-focused<span class="w"> </span>--config<span class="w"> </span>cogant.yaml<span class="w"> </span>--output<span class="w"> </span>output/calculator
+</code></pre></div>
+<p><code>default</code> and <code>standard</code> use the standard pipeline. <code>minimal</code> and <code>security</code>
+export and validate graph results without building a GNN package. Choose
+<code>gnn-focused</code> to include state-space and process models while skipping the
+dynamic stage, or <code>comprehensive</code> to enable profiling and visualization.</p>
+<h2 id="overrides">Overrides</h2>
+<p>The loader applies defaults, the chosen preset, the file, environment values
+and explicitly supplied CLI options in that order. For example, setting
+<code>COGANT_PIPELINE__OUTPUT_DIR=output/env</code> overrides the file. Passing
+<code>--output output/calculator</code> overrides both. An invalid field in the file
+still fails validation if a later layer would overwrite it.</p>
+<p>Use the string <code>"1.0"</code> for <code>schema_version</code>. Move legacy top-level
+<code>output_dir</code> and <code>stages</code> under <code>pipeline</code> before running the command.
+Unknown keys are rejected. The nested <code>pipeline.ingest</code>, <code>graph</code>,
+<code>translate</code>, <code>statespace</code>, <code>gnn</code> and <code>reverse</code> settings are reserved.
+Setting these fields produces a warning because the stages do not consume them.</p>
 
 
 

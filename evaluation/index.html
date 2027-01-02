@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../cli/command_index/" class="md-nav__link">
         
   
@@ -12157,7 +12185,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12185,7 +12213,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12213,7 +12241,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12241,7 +12269,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12269,7 +12297,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12297,7 +12325,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12325,7 +12353,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12353,7 +12381,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12381,7 +12409,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12409,7 +12437,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12437,7 +12465,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12465,7 +12493,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12648,8 +12676,8 @@
 
 <h1 id="evaluation">Evaluation</h1>
 <p>Current evidence for COGANT's release-facing claims.</p>
-<p>Machine-readable artifacts live under the repository-level <code>evaluation/</code>
-directory. The most important files are:</p>
+<p>The project stores the measurements and the underlying Python fixture rows
+under <code>cogant/evaluation/</code>.</p>
 <ul>
 <li><a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/METRICS.yaml"><code>evaluation/METRICS.yaml</code></a></li>
 <li><a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/dataset/roundtrip_results.jsonl"><code>evaluation/dataset/roundtrip_results.jsonl</code></a></li>
@@ -12677,7 +12705,11 @@ directory. The most important files are:</p>
 </tr>
 <tr>
 <td><a href="ROUNDTRIP_EVAL/">Roundtrip evaluation</a></td>
-<td>Native 25-target role-preservation ledger with one strict minimal fixed point</td>
+<td>Native Python fixture scores, role counts and strict structural results</td>
+</tr>
+<tr>
+<td><a href="heldout_pilot/">Held-out pilot</a></td>
+<td>Exploratory results for separate external packages</td>
 </tr>
 <tr>
 <td><a href="ROUNDTRIP_VALIDATION/">Roundtrip validation contract</a></td>
@@ -12709,7 +12741,7 @@ directory. The most important files are:</p>
 </tr>
 <tr>
 <td><a href="GNN_UPSTREAM_AUDIT_SURFACE/">GNN upstream audit surface</a></td>
-<td>Versioned GNN v5.1.0 integration scope and separately dated historical evidence</td>
+<td>Current pinned integration scope and dated compatibility evidence</td>
 </tr>
 <tr>
 <td><a href="MUTATION_REPORT/">Mutation report</a></td>
@@ -12739,7 +12771,7 @@ directory. The most important files are:</p>
 <h2 id="required-gates">Required Gates</h2>
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>--directory<span class="w"> </span>cogant<span class="w"> </span>pytest<span class="w"> </span>tests/<span class="w"> </span>-q
 uv<span class="w"> </span>run<span class="w"> </span>--directory<span class="w"> </span>cogant<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>py/cogant<span class="w"> </span>tests
-uv<span class="w"> </span>run<span class="w"> </span>--directory<span class="w"> </span>cogant<span class="w"> </span>mypy<span class="w"> </span>py/cogant
+python<span class="w"> </span>run_gate.py<span class="w"> </span>types
 uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tools/check_metrics_fresh.py
 uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tools/audit_docs_constants.py
 uv<span class="w"> </span>run<span class="w"> </span>--directory<span class="w"> </span>cogant<span class="w"> </span>python<span class="w"> </span>docs/verify_doc_links.py

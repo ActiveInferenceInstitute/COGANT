@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -12190,7 +12218,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12218,7 +12246,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12246,7 +12274,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12274,7 +12302,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12302,7 +12330,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12330,7 +12358,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12358,7 +12386,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12386,7 +12414,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12414,7 +12442,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12442,7 +12470,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12470,7 +12498,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12498,7 +12526,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12715,12 +12743,32 @@
 <h1 id="roundtrip-validation-contract">Roundtrip Validation Contract</h1>
 <p><strong>Current source of truth:</strong> <a href="../ROUNDTRIP_EVAL/"><code>ROUNDTRIP_EVAL.md</code></a>, <a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/METRICS.yaml"><code>evaluation/METRICS.yaml</code></a>, and <a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/dataset/roundtrip_results.jsonl"><code>evaluation/dataset/roundtrip_results.jsonl</code></a>.</p>
 <h2 id="claim-under-test">Claim Under Test</h2>
-<p>For each supported Python fixture, COGANT measures whether semantic roles survive:</p>
-<div class="highlight"><pre><span></span><code>source repo -&gt; forward bundle -&gt; reverse synthesized package -&gt; forward bundle
+<p>A repository roundtrip asks how much of an extracted Python program graph
+survives a write, synthesis and fresh analysis cycle. The verifier selects
+a reconstruction method before scoring and never retries based on the result.</p>
+<ul>
+<li><code>gnn-tables</code> uses the existing Source Coverage and Program Graph Connections
+  tables for an unambiguous single Python module. No extra record is needed.</li>
+<li><code>gnn-structure-v1</code> uses a bounded <code>cogant-structure-v1</code> fence when the
+  tables are ambiguous, span modules or omit rows. It carries relative
+  module paths, declaration kinds and names, async flags and typed links.
+  It contains no function bodies, source expressions, role verdicts or scores.</li>
+</ul>
+<div class="highlight"><pre><span></span><code>repository -&gt; first extraction -&gt; GNN Markdown
+                                  |-- runtime package -&gt; compile
+                                  |-- structural Python projection -&gt; compile
+                                      -&gt; fresh extraction -&gt; compare with first extraction
 </code></pre></div>
-<p>The primary release metric is <code>role_preservation_score</code>, classified by
-<code>roundtrip_status</code>.</p>
+<p>Read <code>synthesis_mode</code> to identify what the second pass analysed. Both
+structural modes measure the <strong>projection</strong> at <code>projection_path</code>.
+The runtime package at <code>package_path</code> must compile separately.
+The <code>runtime</code> and <code>minimal</code> modes analyse their generated package directly.
+For unsupported structures the verifier retains the runtime synthesis path.
+See <a href="../ROUNDTRIP_IMPROVEMENT/">how the profiles differ</a> before comparing
+results from repository, runtime-only and standalone GNN runs.</p>
 <h2 id="current-classification">Current Classification</h2>
+<p><code>cogant.reverse.idempotency</code> checks the following conditions in order.
+The first match determines the public status.</p>
 <table>
 <thead>
 <tr>
@@ -12730,60 +12778,56 @@
 </thead>
 <tbody>
 <tr>
+<td><code>FAILED</code></td>
+<td>The roundtrip reports errors.</td>
+</tr>
+<tr>
+<td><code>STRUCTURALLY_ISOMORPHIC</code></td>
+<td>The role threshold and every strict structural check pass.</td>
+</tr>
+<tr>
 <td><code>ROLE_PRESERVED</code></td>
-<td><code>role_preservation_score &gt;= 0.5</code></td>
+<td>The symmetric score meets the configured threshold, which defaults to 0.5.</td>
 </tr>
 <tr>
 <td><code>DRIFT</code></td>
-<td><code>role_preservation_score &lt; 0.5</code> or role introduction/loss dominates</td>
-</tr>
-<tr>
-<td><code>FAILED</code></td>
-<td>roundtrip execution fails</td>
+<td>The score falls below the threshold.</td>
 </tr>
 </tbody>
 </table>
-<p>Strict structural isomorphism is tracked separately. It requires zero graph
-deltas, preserved edge-kind counts, preserved matrix shapes and values,
-preserved GNN sections, and generated-code success.</p>
+<p>The score averages the smaller count divided by the larger count for each
+role in the union of the two multisets. A role that appears on only one
+side contributes zero. The scorer flags an empty union as vacuous. The
+freshness gate rejects control-positive rows with no original role evidence.</p>
+<p>For a repository to reach the strict tier, the following checks must all pass.</p>
+<ol>
+<li>Both extractions succeed and the generated Python compiles. When the
+   projection is present, the runtime code must also compile.</li>
+<li>The compared role multisets agree exactly and contain evidence. On the
+   structural path the verifier uses raw roles from both extractions,
+   without a semantic-target filter. The assigned roles must also agree
+   for each symbol. Swapping roles could preserve their totals.</li>
+<li>The state, observation and action dimensions agree exactly.</li>
+<li>Node and edge totals and edge-kind counts agree. A bijection between
+   nodes must preserve node kinds, edge directions, endpoints, kinds and
+   multiplicities. For projections, the same correspondence must preserve
+   relative paths and qualified names. Swapping two same-kind callees
+   cannot rescue a redirected call.</li>
+<li>Both parsed models contain comparable, finite numerical evidence. The
+   verifier checks matrix source, declarations, shapes and values within
+   its absolute tolerance. Empty axes can make a matrix inapplicable, but
+   a run with no comparable arrays or degraded parsing cannot pass.</li>
+<li>The regenerated GNN preserves the section headings and their multiplicities.
+   The verifier also compares the ordered <code>InitialParameterization</code> tokens,
+   ignoring intervening whitespace.</li>
+</ol>
+<p>The aggregate <code>role_preserved_count</code> includes strict rows. The status
+<code>ROLE_PRESERVED</code> on a single row means that the role score passed while
+at least one strict check did not.</p>
 <h2 id="current-result">Current Result</h2>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th style="text-align: right;">Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Targets</td>
-<td style="text-align: right;">24</td>
-</tr>
-<tr>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">24</td>
-</tr>
-<tr>
-<td>DRIFT</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>FAILED</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>Strict structural isomorphism</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>Mean role-preservation score</td>
-<td style="text-align: right;">0.9819</td>
-</tr>
-</tbody>
-</table>
-<p>No current ledger row meets the strict structural-isomorphism contract.
-Role-preservation scores below 1.0 reflect differences in role counts even when
-the public threshold is met.</p>
+<p>The <a href="../ROUNDTRIP_EVAL/">native target table</a> reports scores, statuses and
+role counts for the Python fixtures. A passing score can coexist with
+different role counts or a failed structural check.</p>
 <h2 id="validation-procedure">Validation Procedure</h2>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>cogant
 uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>../tools/regenerate_roundtrip_ledger.py
@@ -12798,21 +12842,33 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
 <li>graph node and edge counts</li>
 <li>generated-code status</li>
 <li>strict structural flags</li>
+<li>the synthesis mode, named invariant results and graph and matrix deltas
+  for completed comparisons</li>
 </ul>
 <p><code>tools/check_metrics_fresh.py</code> re-derives the aggregate counts from the JSONL
 and fails if <code>METRICS.yaml</code> reports incompatible values.</p>
+<p>For a paired check from the package root, use separate output directories.</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>cogant<span class="w"> </span>roundtrip<span class="w"> </span>examples/control_positive/calculator<span class="w"> </span>--json<span class="w"> </span>-o<span class="w"> </span>output/paired/default
+uv<span class="w"> </span>run<span class="w"> </span>cogant<span class="w"> </span>roundtrip<span class="w"> </span>examples/control_positive/calculator<span class="w"> </span>--runtime-only<span class="w"> </span>--json<span class="w"> </span>-o<span class="w"> </span>output/paired/runtime
+</code></pre></div>
+<p>Compare <code>synthesis_mode</code>, <code>roundtrip_status</code>, <code>graph_delta</code> and <code>invariants</code>
+in the two <code>metrics.json</code> files. The command's success exit code checks
+role preservation. A strict requirement needs the explicit
+<code>STRUCTURALLY_ISOMORPHIC</code> status.</p>
 <h2 id="interpretation-boundaries">Interpretation Boundaries</h2>
-<p>Roundtrip validation is evidence for role-population preservation on the measured
-fixtures. It is not evidence for arbitrary-program semantic equivalence,
-reference-device runtime behavior, calibrated probabilities, or strict graph
-identity on the current fixture set.</p>
+<p>A strict match applies to the static graph and observed model data at the
+recorded revision. Both structural modes use COGANT-specific information. The score cannot establish that the plain GNN recovers the
+graph, that the runtime package has the same topology, or that executing
+either generated artifact reproduces the original program's behaviour.
+Matrix agreement measures consistency of the derivation. Calibration
+requires independent observations.</p>
 <h2 id="required-extensions">Required Extensions</h2>
 <ul>
 <li>Promote the existing held-out pilot into a frozen metrics/claim pipeline selected before any further rule changes.</li>
 <li>Add native JS/TS roundtrip rows or keep cross-language evidence in a separate
   table.</li>
-<li>Track strict graph, matrix, GNN-section, and generated-code deltas as release
-  criteria rather than relying on role counts alone.</li>
+<li>Compare the projection and runtime-only profiles on the same unseen inputs
+  and retain the failed invariants for each profile.</li>
 </ul>
 
 

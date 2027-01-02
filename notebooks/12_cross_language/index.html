@@ -27,7 +27,7 @@
     
     
       
-        <title>12 Cross-language Round-trip (planned) - COGANT — Codebase-to-GNN Translation Engine</title>
+        <title>12 Cross-language Role Comparison - COGANT — Codebase-to-GNN Translation Engine</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#12-cross-language-round-trip" class="md-skip">
+        <a href="#12-compare-javascript-and-python-role-assignments" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              12 Cross-language Round-trip (planned)
+              12 Cross-language Role Comparison
             
           </span>
         </div>
@@ -2819,6 +2819,34 @@
     
   
     Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
   
 
     
@@ -12077,7 +12105,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12105,7 +12133,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12133,7 +12161,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12161,7 +12189,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12189,7 +12217,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12217,7 +12245,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12245,7 +12273,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12273,7 +12301,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12301,7 +12329,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12329,7 +12357,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12357,7 +12385,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12387,6 +12415,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 Cross-language Role Comparison
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -12394,7 +12440,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12403,6 +12449,102 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-initialize-the-javascript-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Initialize the JavaScript plugin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-parse-a-javascript-snippet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Parse a JavaScript snippet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-construct-a-programgraph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Construct a ProgramGraph
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-assign-roles-using-three-shared-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Assign roles using three shared rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-parse-a-python-counterpart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Parse a Python counterpart
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-validate-both-sets-of-assignments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Validate both sets of assignments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-interpret-the-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Interpret the comparison
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -12517,6 +12659,91 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-initialize-the-javascript-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Initialize the JavaScript plugin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-parse-a-javascript-snippet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Parse a JavaScript snippet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-construct-a-programgraph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Construct a ProgramGraph
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-assign-roles-using-three-shared-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Assign roles using three shared rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-parse-a-python-counterpart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Parse a Python counterpart
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-validate-both-sets-of-assignments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Validate both sets of assignments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-interpret-the-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Interpret the comparison
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -12535,23 +12762,220 @@
   
 
 
-<!-- Auto-generated from 12_cross_language.ipynb -->
+<h1 id="12-compare-javascript-and-python-role-assignments">12 — Compare JavaScript and Python role assignments</h1>
+<p>Parse a JavaScript example using tree-sitter, then apply the same three rules to an independently parsed Python counterpart. We compare the names and roles selected by those rules. The comparison cannot establish program equivalence.</p>
+<p>Use the <a href="../">notebook setup</a> with the <code>multilang</code> extra installed.</p>
+<h2 id="1-initialize-the-javascript-plugin">1. Initialize the JavaScript plugin</h2>
+<p>The JavaScript grammar is required for this exercise. Stop if the parser cannot extract the symbols from the sample.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<h1 id="12-cross-language-round-trip">12 — Cross-language Round-trip</h1>
-<p>Coming soon. This tutorial demonstrates COGANT's cross-language path:
-parse a JavaScript snippet with the bundled tree-sitter <code>LanguagePlugin</code>,
-wrap the result in a <code>ProgramGraph</code>, run the forward pipeline through to
-GNN roles, and discuss how to measure round-trip fidelity (ε) across a
-language boundary.</p>
-<blockquote>
-<p><strong>Background:</strong> The <code>LanguagePlugin</code> contract the JS plugin implements is
-documented in <a href="../../api/plugin_api/">api/plugin_api.md</a>. The
-language-agnostic <code>ProgramGraph</code> layer the forward pipeline operates on is
-described in <a href="../../concepts/program_graph/">concepts/program_graph.md</a>,
-and the ε isomorphism score used to measure round-trip fidelity is
-defined in <a href="../../concepts/roundtrip/">concepts/roundtrip.md</a>.</p>
-</blockquote>
-<p>See <a href="../../">related docs</a> for now.</p>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cogant.plugins.js_plugin</span><span class="w"> </span><span class="kn">import</span> <span class="n">JsLanguagePlugin</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cogant.static</span><span class="w"> </span><span class="kn">import</span> <span class="n">treesitter_parser</span> <span class="k">as</span> <span class="n">_ts</span>
+
+<span class="n">plugin</span> <span class="o">=</span> <span class="n">JsLanguagePlugin</span><span class="p">()</span>
+<span class="n">plugin</span><span class="o">.</span><span class="n">initialize</span><span class="p">({})</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Plugin          : </span><span class="si">{</span><span class="n">plugin</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> v</span><span class="si">{</span><span class="n">plugin</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">version</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Supports        : </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">plugin</span><span class="o">.</span><span class="n">supported_languages</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"tree-sitter OK  : </span><span class="si">{</span><span class="n">_ts</span><span class="o">.</span><span class="n">HAS_TREESITTER</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Plugin          : cogant.plugins.js v0.1.0
+Supports        : ['javascript', 'jsx', 'tsx', 'typescript']
+tree-sitter OK  : True
+</code></pre></div>
+<h2 id="2-parse-a-javascript-snippet">2. Parse a JavaScript snippet</h2>
+<p>Inspect the class, its method, the validation function and the imported dependency.</p>
+<div class="highlight"><pre><span></span><code><span class="n">JS_SNIPPET</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">import { compute } from './core.js';</span>
+
+<span class="s2">export class SensorReader {</span>
+<span class="s2">    read() { return compute(42); }</span>
+<span class="s2">}</span>
+
+<span class="s2">export function validateReading(value) {</span>
+<span class="s2">    return value &gt;= 0 &amp;&amp; value &lt; 1000;</span>
+<span class="s2">}</span>
+<span class="s2">"""</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+<span class="n">ast</span> <span class="o">=</span> <span class="n">plugin</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">JS_SNIPPET</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"AST envelope keys :"</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">ast</span><span class="o">.</span><span class="n">keys</span><span class="p">()))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"language          :"</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"language"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"parsed available  :"</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"available"</span><span class="p">))</span>
+
+<span class="n">symbols</span> <span class="o">=</span> <span class="n">plugin</span><span class="o">.</span><span class="n">extract_symbols</span><span class="p">(</span><span class="n">ast</span><span class="p">)</span>
+<span class="n">imports</span> <span class="o">=</span> <span class="n">plugin</span><span class="o">.</span><span class="n">resolve_imports</span><span class="p">(</span><span class="n">ast</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Symbols (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">symbols</span><span class="p">)</span><span class="si">}</span><span class="s2">):"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">symbols</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  - </span><span class="si">{</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'kind'</span><span class="p">,</span><span class="w"> </span><span class="s1">'?'</span><span class="p">)</span><span class="si">:</span><span class="s2">&lt;10</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'name'</span><span class="p">,</span><span class="w"> </span><span class="s1">'?'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Imports (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">imports</span><span class="p">)</span><span class="si">}</span><span class="s2">):"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">imp</span> <span class="ow">in</span> <span class="n">imports</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  - </span><span class="si">{</span><span class="n">imp</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">ast</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"available"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">symbols</span><span class="p">,</span> <span class="s2">"Install the multilang extra and restart the kernel."</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>AST envelope keys : ['available', 'language', 'parsed']
+language          : javascript
+parsed available  : True
+Symbols (3):
+  - class      SensorReader
+  - method     read
+  - function   validateReading
+Imports (1):
+  - import { compute } from './core.js';
+</code></pre></div>
+<h2 id="3-construct-a-programgraph">3. Construct a <code>ProgramGraph</code></h2>
+<p>Map the symbols produced by the parser to graph nodes. Use a module node to hold the declarations and an <code>IMPORTS</code> edge for the external dependency.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cogant.schemas.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Edge</span><span class="p">,</span> <span class="n">EdgeKind</span><span class="p">,</span> <span class="n">Node</span><span class="p">,</span> <span class="n">NodeKind</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cogant.schemas.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphMetadata</span><span class="p">,</span> <span class="n">ProgramGraph</span>
+
+<span class="n">KIND_MAP</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"class"</span><span class="p">:</span> <span class="n">NodeKind</span><span class="o">.</span><span class="n">CLASS</span><span class="p">,</span>
+    <span class="s2">"function"</span><span class="p">:</span> <span class="n">NodeKind</span><span class="o">.</span><span class="n">FUNCTION</span><span class="p">,</span>
+    <span class="s2">"method"</span><span class="p">:</span> <span class="n">NodeKind</span><span class="o">.</span><span class="n">METHOD</span><span class="p">,</span>
+    <span class="s2">"const"</span><span class="p">:</span> <span class="n">NodeKind</span><span class="o">.</span><span class="n">VARIABLE</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">DEFAULT_KIND</span> <span class="o">=</span> <span class="n">NodeKind</span><span class="o">.</span><span class="n">VARIABLE</span>
+
+<span class="n">graph</span> <span class="o">=</span> <span class="n">ProgramGraph</span><span class="p">(</span><span class="n">metadata</span><span class="o">=</span><span class="n">GraphMetadata</span><span class="p">(</span><span class="n">repo_uri</span><span class="o">=</span><span class="s2">"synthetic://js-snippet"</span><span class="p">))</span>
+
+<span class="n">mod_id</span> <span class="o">=</span> <span class="s2">"mod:snippet"</span>
+<span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">Node</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">mod_id</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">NodeKind</span><span class="o">.</span><span class="n">MODULE</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"snippet"</span><span class="p">,</span> <span class="n">qualified_name</span><span class="o">=</span><span class="s2">"snippet.js"</span><span class="p">))</span>
+
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">sym</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">symbols</span><span class="p">):</span>
+    <span class="n">nid</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"sym:</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">sym</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">kind</span> <span class="o">=</span> <span class="n">KIND_MAP</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">sym</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"kind"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="n">DEFAULT_KIND</span><span class="p">)</span>
+    <span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span>
+        <span class="n">Node</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">nid</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">sym</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">qualified_name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"snippet.</span><span class="si">{</span><span class="n">sym</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span>
+        <span class="n">Edge</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="sa">f</span><span class="s2">"e:contains:</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">source_id</span><span class="o">=</span><span class="n">mod_id</span><span class="p">,</span> <span class="n">target_id</span><span class="o">=</span><span class="n">nid</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">EdgeKind</span><span class="o">.</span><span class="n">CONTAINS</span><span class="p">)</span>
+    <span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_re</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_clean_import_target</span><span class="p">(</span><span class="n">raw</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Pull the quoted module path out of a raw JS import line."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">raw</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">raw</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">_re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?P&lt;quote&gt;['</span><span class="se">\"</span><span class="s2">])(?P&lt;target&gt;[^'</span><span class="se">\"</span><span class="s2">]+)(?P=quote)"</span><span class="p">,</span> <span class="n">raw</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="s2">"target"</span><span class="p">)</span> <span class="k">if</span> <span class="n">m</span> <span class="k">else</span> <span class="n">raw</span>
+
+
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">raw_target</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">imports</span><span class="p">):</span>
+    <span class="n">target</span> <span class="o">=</span> <span class="n">_clean_import_target</span><span class="p">(</span><span class="n">raw_target</span><span class="p">)</span>
+    <span class="n">tid</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"ext:</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">target</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">Node</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">tid</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">NodeKind</span><span class="o">.</span><span class="n">MODULE</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">target</span><span class="p">,</span> <span class="n">qualified_name</span><span class="o">=</span><span class="n">target</span><span class="p">))</span>
+    <span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span>
+        <span class="n">Edge</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="sa">f</span><span class="s2">"e:imports:</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">source_id</span><span class="o">=</span><span class="n">mod_id</span><span class="p">,</span> <span class="n">target_id</span><span class="o">=</span><span class="n">tid</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">EdgeKind</span><span class="o">.</span><span class="n">IMPORTS</span><span class="p">)</span>
+    <span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Graph: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span><span class="si">}</span><span class="s2"> nodes, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">edges</span><span class="p">)</span><span class="si">}</span><span class="s2"> edges"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">n</span><span class="o">.</span><span class="n">id</span><span class="si">:</span><span class="s2">&lt;28</span><span class="si">}</span><span class="s2"> kind=</span><span class="si">{</span><span class="n">n</span><span class="o">.</span><span class="n">kind</span><span class="o">.</span><span class="n">value</span><span class="si">:</span><span class="s2">&lt;10</span><span class="si">}</span><span class="s2"> name=</span><span class="si">{</span><span class="n">n</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Graph: 5 nodes, 4 edges
+  mod:snippet                  kind=module     name=snippet
+  sym:0:SensorReader           kind=class      name=SensorReader
+  sym:1:read                   kind=method     name=read
+  sym:2:validateReading        kind=function   name=validateReading
+  ext:0:./core.js              kind=module     name=./core.js
+</code></pre></div>
+<h2 id="4-assign-roles-using-three-shared-rules">4. Assign roles using three shared rules</h2>
+<p>The rules match a sensor class, its read method and the validation function by kind and name. Use the highest confidence when more than one rule matches.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cogant.translate.dsl</span><span class="w"> </span><span class="kn">import</span> <span class="n">compile_ruleset</span><span class="p">,</span> <span class="n">load_rules_from_dict</span>
+
+<span class="n">RULES_YAML</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">rules:</span>
+<span class="s2">  - name: SensorClassObservation</span>
+<span class="s2">    role: OBSERVATION</span>
+<span class="s2">    confidence: 0.90</span>
+<span class="s2">    conditions:</span>
+<span class="s2">      - node_kind: class</span>
+<span class="s2">        name_pattern: 'Sensor*'</span>
+
+<span class="s2">  - name: ValidateFunctionConstraint</span>
+<span class="s2">    role: CONSTRAINT</span>
+<span class="s2">    confidence: 0.85</span>
+<span class="s2">    conditions:</span>
+<span class="s2">      - node_kind: function</span>
+<span class="s2">        name_pattern: 'validate*'</span>
+
+<span class="s2">  - name: ReadMethodObservation</span>
+<span class="s2">    role: OBSERVATION</span>
+<span class="s2">    confidence: 0.70</span>
+<span class="s2">    conditions:</span>
+<span class="s2">      - node_kind: method</span>
+<span class="s2">        name_pattern: 'read*'</span>
+<span class="s2">"""</span>
+
+<span class="n">compiled</span> <span class="o">=</span> <span class="n">compile_ruleset</span><span class="p">(</span><span class="n">load_rules_from_dict</span><span class="p">(</span><span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">RULES_YAML</span><span class="p">)))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">assign_roles</span><span class="p">(</span><span class="n">program_graph</span><span class="p">):</span>
+    <span class="n">assignments</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">program_graph</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">rule</span> <span class="ow">in</span> <span class="n">compiled</span><span class="p">:</span>
+            <span class="n">score</span> <span class="o">=</span> <span class="n">rule</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">program_graph</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">score</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">score</span> <span class="o">&gt;</span> <span class="n">assignments</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="mi">0</span><span class="p">))[</span><span class="mi">1</span><span class="p">]:</span>
+                <span class="n">assignments</span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">rule</span><span class="o">.</span><span class="n">role</span><span class="p">,</span> <span class="n">score</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">assignments</span>
+
+
+<span class="n">js_roles</span> <span class="o">=</span> <span class="n">assign_roles</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">role</span><span class="p">,</span> <span class="n">score</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">js_roles</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">&lt;20</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">role</span><span class="si">:</span><span class="s2">&lt;15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">score</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>SensorReader         OBSERVATION     0.90
+read                 OBSERVATION     0.70
+validateReading      CONSTRAINT      0.85
+</code></pre></div>
+<h2 id="5-parse-a-python-counterpart">5. Parse a Python counterpart</h2>
+<p>Build a Python graph independently and reuse the same rules. These small examples have unique names, so a direct comparison by name is possible. Real repositories also require module and class context to disambiguate symbols.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cogant.api.session</span><span class="w"> </span><span class="kn">import</span> <span class="n">Session</span>
+
+<span class="n">python_source</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">from core import compute</span>
+
+<span class="s2">class SensorReader:</span>
+<span class="s2">    def read(self):</span>
+<span class="s2">        return compute(42)</span>
+
+<span class="s2">def validateReading(value):</span>
+<span class="s2">    return 0 &lt;= value &lt; 1000</span>
+<span class="s2">"""</span>
+<span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">directory</span><span class="p">:</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span>
+    <span class="p">(</span><span class="n">source</span> <span class="o">/</span> <span class="s2">"snippet.py"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">python_source</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="n">session</span> <span class="o">=</span> <span class="n">Session</span><span class="p">(</span><span class="n">repo_path</span><span class="o">=</span><span class="n">source</span><span class="p">)</span>
+    <span class="n">session</span><span class="o">.</span><span class="n">build_graph</span><span class="p">()</span>
+    <span class="c1"># The public summary is a dict. The rule API expects the typed graph.</span>
+    <span class="n">python_roles</span> <span class="o">=</span> <span class="n">assign_roles</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">_bundle</span><span class="o">.</span><span class="n">artifacts</span><span class="p">[</span><span class="s2">"_program_graph"</span><span class="p">])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'Symbol'</span><span class="si">:</span><span class="s2">&lt;20</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'JavaScript'</span><span class="si">:</span><span class="s2">&lt;15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'Python'</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">js_roles</span><span class="p">)</span> <span class="o">|</span> <span class="nb">set</span><span class="p">(</span><span class="n">python_roles</span><span class="p">)):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">&lt;20</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">js_roles</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="s1">'-'</span><span class="p">,))[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">&lt;15</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">python_roles</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="s1">'-'</span><span class="p">,))[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Symbol               JavaScript      Python
+SensorReader         OBSERVATION     OBSERVATION
+read                 OBSERVATION     OBSERVATION
+validateReading      CONSTRAINT      CONSTRAINT
+</code></pre></div>
+<h2 id="6-validate-both-sets-of-assignments">6. Validate both sets of assignments</h2>
+<p>Verify which symbols were recognized and compare their assigned roles and scores.</p>
+<div class="highlight"><pre><span></span><code><span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">js_roles</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span><span class="s2">"SensorReader"</span><span class="p">,</span> <span class="s2">"read"</span><span class="p">,</span> <span class="s2">"validateReading"</span><span class="p">}</span>
+<span class="k">assert</span> <span class="n">js_roles</span> <span class="o">==</span> <span class="n">python_roles</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Both parsers supplied matching names and kinds for the three rules."</span><span class="p">)</span>
+<span class="n">plugin</span><span class="o">.</span><span class="n">shutdown</span><span class="p">()</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Both parsers supplied matching names and kinds for the three rules.
+</code></pre></div>
+<h2 id="7-interpret-the-comparison">7. Interpret the comparison</h2>
+<p>These two snippets were written separately. The result tests a shared rule set across the two parsers. It leaves behavior, control flow and reverse synthesis untested. See <a href="../04_roundtrip/">notebook 04</a> for an actual Python round trip.</p>
 
 
 

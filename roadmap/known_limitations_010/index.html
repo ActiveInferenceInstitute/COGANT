@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#known-limitations-v06-snapshot" class="md-skip">
+        <a href="#known-limitations" class="md-skip">
           Skip to content
         </a>
       
@@ -2819,6 +2819,34 @@
     
   
     Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
   
 
     
@@ -11750,10 +11778,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#9-metricsyaml-regeneration-pitfall" class="md-nav__link">
+  <a href="#9-metrics-provenance" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9. METRICS.yaml Regeneration Pitfall
+        9. Metrics provenance
       
     </span>
   </a>
@@ -11766,10 +11794,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recently-resolved-limitations" class="md-nav__link">
+  <a href="#resolved-limitations" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recently Resolved Limitations
+        Resolved limitations
       
     </span>
   </a>
@@ -12251,7 +12279,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12279,7 +12307,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12307,7 +12335,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12335,7 +12363,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12363,7 +12391,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12391,7 +12419,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12419,7 +12447,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12447,7 +12475,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12475,7 +12503,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12503,7 +12531,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12531,7 +12559,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12559,7 +12587,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12788,10 +12816,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#9-metricsyaml-regeneration-pitfall" class="md-nav__link">
+  <a href="#9-metrics-provenance" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9. METRICS.yaml Regeneration Pitfall
+        9. Metrics provenance
       
     </span>
   </a>
@@ -12804,10 +12832,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#recently-resolved-limitations" class="md-nav__link">
+  <a href="#resolved-limitations" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Recently Resolved Limitations
+        Resolved limitations
       
     </span>
   </a>
@@ -12834,9 +12862,9 @@
   
 
 
-<h1 id="known-limitations-v06-snapshot">Known Limitations (v0.6 Snapshot)</h1>
-<p>Last updated: 2026-08-02. Limitations are ordered by impact.
-See <code>feature_backlog.md</code> for the planned fix target for each item.</p>
+<h1 id="known-limitations">Known limitations</h1>
+<p>See the <a href="../overview/">overview</a> and the repository's <code>TODO.md</code> for current
+priorities. Proposed improvements have no guaranteed release date.</p>
 <hr />
 <h2 id="active-limitations">Active Limitations</h2>
 <h3 id="1-language-support-parsers-for-pythonjsts-plus-experimental-rustgo">1. Language Support: Parsers for Python/JS/TS Plus Experimental Rust/Go</h3>
@@ -12844,127 +12872,74 @@ See <code>feature_backlog.md</code> for the planned fix target for each item.</p
 (tree-sitter-preferred with a structural fallback), and experimental structural
 parsers for Rust and Go. Java, C/C++, Ruby, PHP, and other languages have no
 parser, though file enumeration recognizes their extensions.</p>
-<p><strong>Workaround:</strong> Manually annotate cross-language boundary nodes using the YAML rule DSL.
-<strong>Target fix:</strong> Java parser planned (see <code>feature_backlog.md</code>).</p>
+<p>File discovery can also send Cython files to Python's AST parser. For
+example, PyYAML's <code>yaml/_yaml.pyx</code> contains Cython syntax and fails to
+parse even when the rest of the repository yields a graph. Check each
+file's parse errors before treating the graph as complete.</p>
+<p>The repository roundtrip verifier uses the Python-oriented
+<code>Session.extract_static()</code> path. Use the language plugin directly for the
+<a href="../../notebooks/12_cross_language/">JavaScript and Python comparison</a>.</p>
+<p>Manual annotations do not establish parser coverage. The <a href="../feature_backlog/">feature
+backlog</a> describes proposed extensions.</p>
 <hr />
 <h3 id="2-no-self-generated-runtime-traces">2. No Self-Generated Runtime Traces</h3>
 <p>COGANT does not execute the analyzed code. The <code>dynamic</code> stage can enrich the
 graph with runtime evidence (coverage databases, execution traces) when such data
-is supplied, and <code>ConfidenceTier.RUNTIME_ONLY</code> / <code>STATIC_PLUS_RUNTIME</code> tiers
-reflect that evidence, but no runtime data is produced by the pipeline itself.</p>
+is supplied. Set <code>coverage_path</code> or <code>trace_path</code> on <code>PipelineConfig</code> or use a
+target with a <code>.coverage</code> file. The stage reports a skip when no data is
+available.</p>
 <p><strong>Impact:</strong> Dynamic dispatch, monkey-patching, and probabilistic runtime branching are not modeled.
 OBSERVATION false negatives occur when a value is conditionally observed only at runtime.</p>
-<p><strong>Workaround:</strong> Use <code>PipelineConfig.incremental_since</code> with coverage data to indirectly capture
-execution paths (changed lines = hot paths).</p>
-<p><strong>Target fix:</strong> Dynamic analysis integration planned for v0.7.x.</p>
+<p>Supply coverage or traces collected separately. A change since a Git revision
+provides no evidence that the changed lines executed.</p>
 <hr />
 <h3 id="3-single-repository-analysis">3. Single-Repository Analysis</h3>
 <p><code>ProgramGraph</code> models one repo at a time. Cross-service relationships (microservices, monorepos
 with multiple packages) are invisible to the Markov blanket partition.</p>
-<p><strong>Workaround:</strong> Run <code>cogant translate</code> separately per repo; merge Parquet exports for joint analysis.</p>
-<p><strong>Target fix:</strong> Multi-root <code>ProgramGraph</code> + <code>INTER_REPO</code> edge kind planned for v0.7.x.</p>
+<p>Analyze each repository separately and retain its identity. Cross-repository
+analysis still needs explicit package boundaries and collision checks.</p>
 <hr />
 <h3 id="4-limited-type-inference">4. Limited Type Inference</h3>
 <p>Translation rules use type annotations where present. Un-annotated Python code (Django,
 Flask scripts, data science notebooks) has lower rule confidence due to missing type evidence.</p>
 <p><strong>Impact:</strong> <code>ObservationRule</code> and <code>ActionRule</code> false negatives increase without type hints.</p>
 <p><strong>Workaround:</strong> Add <code>from __future__ import annotations</code> + minimal type hints to critical paths.</p>
-<p><strong>Target fix:</strong> Intra-procedural type inference engine planned for v0.6.x.</p>
+<p>Intra-procedural type inference remains a proposal.</p>
 <hr />
 <h3 id="5-dulwich-edge-density-regression-risk">5. Dulwich Edge-Density Regression Risk</h3>
-<p>Recorded Dulwich-derived graphs at ~1.80 edges/node hit a performance cliff
-(~380s, 8.5 GB RAM). Wave-15 fixes reduced the documented run to ~65s and a
-206 MB generated package, so this is now a regression watch item rather than a
-current v1.0 blocker.</p>
+<p>Dense graphs can increase time and memory costs. Compare runs on the same
+Dulwich revision and record graph size, machine details, elapsed time and
+peak memory before drawing conclusions about a regression.</p>
 <p><strong>Workaround:</strong> Use <code>cogant analyze --incremental &lt;git-ref&gt;</code> for unchanged-snapshot cache reuse.
 Split large monorepos by module: <code>cogant translate --include src/core/</code>.</p>
 <p><strong>Target fix:</strong> Keep Dulwich-class fixtures in the performance suite and add streaming graph/export
 paths for larger held-out repositories.</p>
 <hr />
 <h3 id="6-no-ide-integration">6. No IDE Integration</h3>
-<p>No VSCode, JetBrains, or other IDE plugin. COGANT is CLI + Python API only.</p>
+<p>No bundled VS Code or JetBrains plugin is available.</p>
 <p><strong>Workaround:</strong> Use <code>cogant visualize</code> to generate PNG/PDF/HTML reports for manual review.</p>
 <p><strong>Target fix:</strong> VSCode extension planned for v1.0 (depends on API freeze).</p>
 <hr />
 <h3 id="7-alias-analysis-missing">7. Alias Analysis Missing</h3>
 <p>Assignment aliasing (<code>x = y</code>) creates spurious WRITES edges. This inflates node degree
 and can cause <code>MutatingSubsystemRule</code> false positives.</p>
-<p><strong>Target fix:</strong> Alias analysis planned for v0.6.x.</p>
+<p>Alias analysis remains a proposal.</p>
 <hr />
 <h3 id="8-sandbox-environment-constraints">8. Sandbox Environment Constraints</h3>
-<p>In restricted environments (sandboxed containers), the following may not work:
-- <code>uv</code> Python download blocked by GitHub CDN timeouts → use <code>python3 -m py_compile</code> for syntax checking
-- <code>.git/index.lock</code> immutable → use <code>GIT_INDEX_FILE=/tmp/alt_index</code> plumbing workaround
-- GitHub network access blocked → push via authenticated git credential or SSH outside sandbox</p>
-<p>These are environment constraints, not COGANT bugs.</p>
+<p>Restricted environments may prevent dependency downloads, Git writes or
+network access. Use a prepared offline environment for core tests. Document
+which optional checks require additional resources and which checks ran.</p>
 <hr />
-<h3 id="9-metricsyaml-regeneration-pitfall">9. <code>METRICS.yaml</code> Regeneration Pitfall</h3>
-<p>If <code>regenerate_metrics.py</code> is run from the wrong directory or without optional deps,
-<code>test_count_passing</code> can land at 0. Always verify the value is non-zero before trusting
-the generated file. Confirm live with <code>uv run pytest tests/ -q --cov=py/cogant</code> from the package root and compare the result to <code>evaluation/METRICS.yaml</code> before using manuscript-facing counts.</p>
-<hr />
-<h2 id="recently-resolved-limitations">Recently Resolved Limitations</h2>
-<table>
-<thead>
-<tr>
-<th>Limitation</th>
-<th>Fixed in</th>
-<th>How</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Single-language (Python only)</td>
-<td>v0.4.0</td>
-<td>JS/TS tree-sitter parser added</td>
-</tr>
-<tr>
-<td>No round-trip</td>
-<td>current</td>
-<td><code>cogant.reverse</code> + <code>cogant roundtrip</code> added</td>
-</tr>
-<tr>
-<td>Roundtrip role preservation below 1.0</td>
-<td>Current native ledger</td>
-<td>Resolved for the current in-sample ledger: metrics record 25/25 role-preserved targets and 0 drift targets; strict structural isomorphism is tracked separately at 1/25, confined to <code>roundtrip_strict_minimal</code>.</td>
-</tr>
-<tr>
-<td>No incremental analysis</td>
-<td>current</td>
-<td><code>--incremental &lt;git-ref&gt;</code> + <code>incremental_since</code></td>
-</tr>
-<tr>
-<td>No static analysis</td>
-<td>April 2026 hardening</td>
-<td><code>cogant.static</code> module: complexity, coupling, dead code, Halstead</td>
-</tr>
-<tr>
-<td>No visualization beyond HTML</td>
-<td>April 2026 hardening</td>
-<td><code>cogant.viz</code>: PDF, PNG, Mermaid, SVG, 8-page report</td>
-</tr>
-<tr>
-<td>Basic export only (JSON, GraphML)</td>
-<td>April 2026 hardening</td>
-<td>9 formats: JSON, GraphML, Parquet, SVG, PNG, PDF, Mermaid, DOT, JSONLINES</td>
-</tr>
-<tr>
-<td>No type system for protocols</td>
-<td>April 2026 hardening</td>
-<td>14 <code>@runtime_checkable</code> Protocols, 231 .pyi stubs</td>
-</tr>
-<tr>
-<td>No network/graph analysis</td>
-<td>April 2026 hardening</td>
-<td><code>GraphAnalyzer</code>: centrality, community, SCC</td>
-</tr>
-<tr>
-<td>No streaming / WebSocket API</td>
-<td>April 2026 hardening</td>
-<td><code>WS /ws/translate</code> + <code>translate_batch()</code></td>
-</tr>
-</tbody>
-</table>
+<h3 id="9-metrics-provenance">9. Metrics provenance</h3>
+<p>Run <code>uv run python ../tools/regenerate_metrics.py</code> from <code>cogant/</code> when
+refreshing measurements. Verify the recorded source revision and run the
+metrics freshness gate before using <code>evaluation/METRICS.yaml</code> in manuscript
+claims.</p>
+<h2 id="resolved-limitations">Resolved limitations</h2>
+<p>See the <a href="../../changelog/">changelog</a> for shipped fixes. For roundtrip results,
+consult the native ledger and <code>evaluation/METRICS.yaml</code> at the relevant
+revision. Report role preservation separately from strict structural
+isomorphism.</p>
 
 
 

@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -11016,17 +11044,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See Also
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -12179,7 +12196,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12207,7 +12224,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12235,7 +12252,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12263,7 +12280,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12291,7 +12308,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12319,7 +12336,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12347,7 +12364,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12375,7 +12392,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12403,7 +12420,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12431,7 +12448,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12459,7 +12476,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12487,7 +12504,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12659,17 +12676,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#see-also" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        See Also
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -12691,16 +12697,10 @@
 
 
 <h1 id="cogant-roundtrip-evaluation">COGANT Roundtrip Evaluation</h1>
-<p>Generated from current native ledger: 2026-10-15
-Tooling: <code>tools/regenerate_roundtrip_ledger.py</code> plus <code>tools/regenerate_metrics.py</code>
-Public threshold: <code>role_preservation_score &gt;= 0.5</code> = <code>ROLE_PRESERVED</code></p>
-<blockquote>
-<p><strong>Source of truth for headline numbers:</strong> <a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/METRICS.yaml"><code>evaluation/METRICS.yaml</code></a>
-and <a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/dataset/roundtrip_results.jsonl"><code>evaluation/dataset/roundtrip_results.jsonl</code></a>.
-The current checked-in JSONL is a native ledger: every row carries
-<code>roundtrip_status</code>, <code>role_preservation_score</code>, role-count fields, graph size,
-file/LOC, and generated-code status.</p>
-</blockquote>
+<p>The <a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/dataset/roundtrip_results.jsonl">native ledger</a>
+records one row per Python fixture. The <code>evaluation.roundtrip</code> section of
+<a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/METRICS.yaml"><code>METRICS.yaml</code></a>
+summarizes those rows. Its role-preservation threshold is 0.5.</p>
 <h2 id="current-summary">Current Summary</h2>
 <table>
 <thead>
@@ -12732,11 +12732,11 @@ file/LOC, and generated-code status.</p>
 </tr>
 <tr>
 <td>Strict structural isomorphism</td>
-<td style="text-align: right;">0</td>
+<td style="text-align: right;">22</td>
 </tr>
 <tr>
 <td>Mean role-preservation score</td>
-<td style="text-align: right;">0.9819</td>
+<td style="text-align: right;">1.0000</td>
 </tr>
 <tr>
 <td>Median role-preservation score</td>
@@ -12744,7 +12744,7 @@ file/LOC, and generated-code status.</p>
 </tr>
 <tr>
 <td>Min / max role-preservation score</td>
-<td style="text-align: right;">0.8667 / 1.0000</td>
+<td style="text-align: right;">1.0000 / 1.0000</td>
 </tr>
 <tr>
 <td>Score source</td>
@@ -12752,20 +12752,11 @@ file/LOC, and generated-code status.</p>
 </tr>
 </tbody>
 </table>
-<p>Interpretation: the current benchmark is strong in-sample evidence for
-role-population preservation on the shipped Python fixtures and reductions, but it is not a
-strict graph-isomorphism result. <code>ROLE_PRESERVED</code> means the semantic-role
-overlap score meets the public threshold in the forward -&gt; reverse -&gt; forward loop.
-Scores below 1.0 can include extra synthesized roles or dropped source roles.
-Strict structural success additionally requires zero node/edge deltas, preserved
-edge-kind counts, matrix value preservation, GNN-section preservation, and
-generated-code success. No current ledger row clears that stricter bar.
-The former <code>roundtrip_strict_minimal</code> row is not present in the current shipped
-fixture set and is excluded from the refreshed ledger.</p>
-<p>The previous <code>DRIFT</code> rows (<code>cli_tool</code>, <code>notebook_module</code>) now carry source
-HIDDEN_STATE, OBSERVATION, and ACTION roles and roundtrip as <code>ROLE_PRESERVED</code>.
-The freshness gate still rejects zero-origin control-positive rows, so generated
-scaffolding cannot by itself launder a row into role-preserved evidence.</p>
+<p>The role-preserved aggregate includes strict successes. The individual
+verdicts below are mutually exclusive. All targets had exact role counts,
+correct assignment to named symbols and a typed graph bijection. The two
+action-only controls, <code>data_pipeline</code> and <code>multi_package_workspace</code>, have
+zero comparable A/B/C/D arrays. They remain below the strict tier.</p>
 <h2 id="current-native-target-table">Current Native Target Table</h2>
 <table>
 <thead>
@@ -12777,7 +12768,6 @@ scaffolding cannot by itself launder a row into role-preserved evidence.</p>
 <th>Status</th>
 <th style="text-align: right;">Orig H/O/A</th>
 <th style="text-align: right;">Synth H/O/A</th>
-<th style="text-align: right;">Elapsed s</th>
 </tr>
 </thead>
 <tbody>
@@ -12786,30 +12776,27 @@ scaffolding cannot by itself launder a row into role-preserved evidence.</p>
 <td>control_positive</td>
 <td><code>async_service</code></td>
 <td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
 <td style="text-align: right;">1 / 2 / 2</td>
 <td style="text-align: right;">1 / 2 / 2</td>
-<td style="text-align: right;">0.094</td>
 </tr>
 <tr>
 <td style="text-align: right;">2</td>
 <td>control_positive</td>
 <td><code>calculator</code></td>
 <td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
 <td style="text-align: right;">1 / 3 / 6</td>
 <td style="text-align: right;">1 / 3 / 6</td>
-<td style="text-align: right;">0.103</td>
 </tr>
 <tr>
 <td style="text-align: right;">3</td>
 <td>control_positive</td>
 <td><code>cli_tool</code></td>
 <td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
 <td style="text-align: right;">1 / 2 / 1</td>
 <td style="text-align: right;">1 / 2 / 1</td>
-<td style="text-align: right;">0.086</td>
 </tr>
 <tr>
 <td style="text-align: right;">4</td>
@@ -12819,252 +12806,265 @@ scaffolding cannot by itself launder a row into role-preserved evidence.</p>
 <td>ROLE_PRESERVED</td>
 <td style="text-align: right;">0 / 0 / 2</td>
 <td style="text-align: right;">0 / 0 / 2</td>
-<td style="text-align: right;">0.079</td>
 </tr>
 <tr>
 <td style="text-align: right;">5</td>
+<td>control_positive</td>
+<td><code>event_pipeline</code></td>
+<td style="text-align: right;">1.0000</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">3 / 8 / 9</td>
+<td style="text-align: right;">3 / 8 / 9</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>control_positive</td>
+<td><code>flask_mini</code></td>
+<td style="text-align: right;">1.0000</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">5 / 2 / 12</td>
+<td style="text-align: right;">5 / 2 / 12</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
 <td>control_positive</td>
 <td><code>multi_package_workspace</code></td>
 <td style="text-align: right;">1.0000</td>
 <td>ROLE_PRESERVED</td>
 <td style="text-align: right;">0 / 0 / 1</td>
 <td style="text-align: right;">0 / 0 / 1</td>
-<td style="text-align: right;">0.094</td>
-</tr>
-<tr>
-<td style="text-align: right;">6</td>
-<td>control_positive</td>
-<td><code>notebook_module</code></td>
-<td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">1 / 2 / 1</td>
-<td style="text-align: right;">1 / 2 / 1</td>
-<td style="text-align: right;">0.095</td>
-</tr>
-<tr>
-<td style="text-align: right;">7</td>
-<td>control_positive</td>
-<td><code>plugin_architecture</code></td>
-<td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">0 / 3 / 3</td>
-<td style="text-align: right;">0 / 3 / 3</td>
-<td style="text-align: right;">0.103</td>
 </tr>
 <tr>
 <td style="text-align: right;">8</td>
-<td>real_world</td>
-<td><code>json_stdlib</code></td>
+<td>control_positive</td>
+<td><code>notebook_module</code></td>
 <td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">3 / 2 / 11</td>
-<td style="text-align: right;">3 / 2 / 11</td>
-<td style="text-align: right;">0.124</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">1 / 2 / 1</td>
+<td style="text-align: right;">1 / 2 / 1</td>
 </tr>
 <tr>
 <td style="text-align: right;">9</td>
-<td>zoo</td>
-<td><code>01_simple_state</code></td>
+<td>control_positive</td>
+<td><code>plugin_architecture</code></td>
 <td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">1 / 1 / 2</td>
-<td style="text-align: right;">1 / 1 / 2</td>
-<td style="text-align: right;">0.109</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">0 / 3 / 3</td>
+<td style="text-align: right;">0 / 3 / 3</td>
 </tr>
 <tr>
 <td style="text-align: right;">10</td>
-<td>zoo</td>
-<td><code>02_observer</code></td>
+<td>real_world</td>
+<td><code>flask_app</code></td>
 <td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">1 / 3 / 1</td>
-<td style="text-align: right;">1 / 3 / 1</td>
-<td style="text-align: right;">0.094</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">10 / 31 / 23</td>
+<td style="text-align: right;">10 / 31 / 23</td>
 </tr>
 <tr>
 <td style="text-align: right;">11</td>
-<td>zoo</td>
-<td><code>03_actor</code></td>
+<td>real_world</td>
+<td><code>json_stdlib</code></td>
 <td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">1 / 0 / 4</td>
-<td style="text-align: right;">1 / 0 / 4</td>
-<td style="text-align: right;">0.094</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">3 / 2 / 11</td>
+<td style="text-align: right;">3 / 2 / 11</td>
 </tr>
 <tr>
 <td style="text-align: right;">12</td>
-<td>zoo</td>
-<td><code>04_pomdp_minimal</code></td>
+<td>real_world</td>
+<td><code>requests_lib</code></td>
 <td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">1 / 2 / 3</td>
-<td style="text-align: right;">1 / 2 / 3</td>
-<td style="text-align: right;">0.096</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">7 / 44 / 15</td>
+<td style="text-align: right;">7 / 44 / 15</td>
 </tr>
 <tr>
 <td style="text-align: right;">13</td>
 <td>zoo</td>
-<td><code>05_multi_factor</code></td>
+<td><code>01_simple_state</code></td>
 <td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">1 / 2 / 3</td>
-<td style="text-align: right;">1 / 2 / 3</td>
-<td style="text-align: right;">0.101</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">1 / 1 / 2</td>
+<td style="text-align: right;">1 / 1 / 2</td>
 </tr>
 <tr>
 <td style="text-align: right;">14</td>
 <td>zoo</td>
-<td><code>06_hierarchical</code></td>
+<td><code>02_observer</code></td>
 <td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">2 / 2 / 4</td>
-<td style="text-align: right;">2 / 2 / 4</td>
-<td style="text-align: right;">0.101</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">1 / 3 / 1</td>
+<td style="text-align: right;">1 / 3 / 1</td>
 </tr>
 <tr>
 <td style="text-align: right;">15</td>
 <td>zoo</td>
-<td><code>08_preferences</code></td>
+<td><code>03_actor</code></td>
 <td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">1 / 1 / 1</td>
-<td style="text-align: right;">1 / 1 / 1</td>
-<td style="text-align: right;">0.094</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">1 / 0 / 4</td>
+<td style="text-align: right;">1 / 0 / 4</td>
 </tr>
 <tr>
 <td style="text-align: right;">16</td>
 <td>zoo</td>
-<td><code>10_constraint</code></td>
+<td><code>04_pomdp_minimal</code></td>
 <td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">1 / 1 / 1</td>
-<td style="text-align: right;">1 / 1 / 1</td>
-<td style="text-align: right;">0.095</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">1 / 2 / 3</td>
+<td style="text-align: right;">1 / 2 / 3</td>
 </tr>
 <tr>
 <td style="text-align: right;">17</td>
 <td>zoo</td>
-<td><code>11_sensor_fusion</code></td>
+<td><code>05_multi_factor</code></td>
 <td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">3 / 3 / 6</td>
-<td style="text-align: right;">3 / 3 / 6</td>
-<td style="text-align: right;">0.099</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">1 / 2 / 3</td>
+<td style="text-align: right;">1 / 2 / 3</td>
 </tr>
 <tr>
 <td style="text-align: right;">18</td>
 <td>zoo</td>
-<td><code>12_full_pomdp</code></td>
+<td><code>06_hierarchical</code></td>
 <td style="text-align: right;">1.0000</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">5 / 4 / 8</td>
-<td style="text-align: right;">5 / 4 / 8</td>
-<td style="text-align: right;">0.120</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">2 / 2 / 4</td>
+<td style="text-align: right;">2 / 2 / 4</td>
 </tr>
 <tr>
 <td style="text-align: right;">19</td>
-<td>real_world</td>
-<td><code>flask_app</code></td>
-<td style="text-align: right;">0.9602</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">10 / 31 / 23</td>
-<td style="text-align: right;">11 / 31 / 27</td>
-<td style="text-align: right;">0.229</td>
+<td>zoo</td>
+<td><code>07_event_driven</code></td>
+<td style="text-align: right;">1.0000</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">0 / 4 / 3</td>
+<td style="text-align: right;">0 / 4 / 3</td>
 </tr>
 <tr>
 <td style="text-align: right;">20</td>
-<td>control_positive</td>
-<td><code>event_pipeline</code></td>
-<td style="text-align: right;">0.9545</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">3 / 8 / 9</td>
-<td style="text-align: right;">3 / 8 / 11</td>
-<td style="text-align: right;">0.111</td>
+<td>zoo</td>
+<td><code>08_preferences</code></td>
+<td style="text-align: right;">1.0000</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">1 / 1 / 1</td>
+<td style="text-align: right;">1 / 1 / 1</td>
 </tr>
 <tr>
 <td style="text-align: right;">21</td>
 <td>zoo</td>
 <td><code>09_policy</code></td>
-<td style="text-align: right;">0.9375</td>
-<td>ROLE_PRESERVED</td>
+<td style="text-align: right;">1.0000</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
 <td style="text-align: right;">1 / 1 / 3</td>
-<td style="text-align: right;">1 / 1 / 4</td>
-<td style="text-align: right;">0.096</td>
+<td style="text-align: right;">1 / 1 / 3</td>
 </tr>
 <tr>
 <td style="text-align: right;">22</td>
-<td>control_positive</td>
-<td><code>flask_mini</code></td>
-<td style="text-align: right;">0.9265</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">5 / 2 / 12</td>
-<td style="text-align: right;">5 / 2 / 17</td>
-<td style="text-align: right;">0.122</td>
+<td>zoo</td>
+<td><code>10_constraint</code></td>
+<td style="text-align: right;">1.0000</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">1 / 1 / 1</td>
+<td style="text-align: right;">1 / 1 / 1</td>
 </tr>
 <tr>
 <td style="text-align: right;">23</td>
-<td>real_world</td>
-<td><code>requests_lib</code></td>
-<td style="text-align: right;">0.9206</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">8 / 44 / 15</td>
-<td style="text-align: right;">10 / 44 / 17</td>
-<td style="text-align: right;">0.215</td>
+<td>zoo</td>
+<td><code>11_sensor_fusion</code></td>
+<td style="text-align: right;">1.0000</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">3 / 3 / 6</td>
+<td style="text-align: right;">3 / 3 / 6</td>
 </tr>
 <tr>
 <td style="text-align: right;">24</td>
 <td>zoo</td>
-<td><code>07_event_driven</code></td>
-<td style="text-align: right;">0.8667</td>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">0 / 4 / 3</td>
-<td style="text-align: right;">0 / 4 / 5</td>
-<td style="text-align: right;">0.092</td>
+<td><code>12_full_pomdp</code></td>
+<td style="text-align: right;">1.0000</td>
+<td>STRUCTURALLY_ISOMORPHIC</td>
+<td style="text-align: right;">5 / 4 / 8</td>
+<td style="text-align: right;">5 / 4 / 8</td>
 </tr>
 </tbody>
 </table>
+<p>H/O/A denotes hidden states, observations and actions. The verifier also
+compares the other roles present in either extraction.</p>
 <h2 id="method">Method</h2>
-<p>The current ledger is generated by:</p>
+<table>
+<thead>
+<tr>
+<th>Measured Python output</th>
+<th style="text-align: right;">Targets</th>
+<th style="text-align: right;">Strict</th>
+<th>Evidence used by the reconstruction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gnn-tables</code></td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">11</td>
+<td>The existing Source Coverage and Program Graph Connections tables</td>
+</tr>
+<tr>
+<td><code>gnn-structure-v1</code></td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">11</td>
+<td>Extended GNN with scoped declarations, module paths and typed links</td>
+</tr>
+<tr>
+<td>Runtime-only comparison, same cohort</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0</td>
+<td>Conventional reverse synthesis, including the minimal profile</td>
+</tr>
+</tbody>
+</table>
+<p>The first two rows partition the cohort. The final row repeats it as a
+<a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/dataset/roundtrip_runtime_only.jsonl">paired comparison</a>.
+In the runtime-only run, all targets changed graph counts and edge kinds.
+The full runtime adds matrix helpers, control logic and other declarations.
+The compact minimal profile can also lose relationships. A perfect count
+of roles alone cannot establish a structural match.</p>
+<p>The verifier selects the representation <strong>before</strong> scoring. A full set of
+unique names and containment relationships in a single module can be
+recovered directly. A second module, ambiguous names or the 50-row display
+limit can discard essential identity information. The bounded structural
+record supplies that information without Python bodies, role assignments or
+answers from the verifier. Unsupported inputs use the runtime path. A
+failed structural comparison never triggers a search for a better score.</p>
+<p>The runtime remains under <code>reverse/</code>. For structural modes the second
+forward pass analyzes only the Python declarations in <code>projection/</code>.
+The <a href="../ROUNDTRIP_VALIDATION/">validation contract</a> describes the independent
+graph, matrix, role and compilation checks. A projection supports static
+analysis. Use the runtime package for simulation. No target is certified
+for behavioral equivalence.</p>
+<p>Run the following from the package directory to inspect both paths.</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>cogant<span class="w"> </span>roundtrip<span class="w"> </span>examples/control_positive/calculator<span class="w"> </span>--require-strict<span class="w"> </span>--json<span class="w"> </span>--output<span class="w"> </span>output/structural
+uv<span class="w"> </span>run<span class="w"> </span>cogant<span class="w"> </span>roundtrip<span class="w"> </span>examples/control_positive/calculator<span class="w"> </span>--runtime-only<span class="w"> </span>--json<span class="w"> </span>--output<span class="w"> </span>output/runtime
+</code></pre></div>
+<p>Generate both ledgers over the same Python fixtures under <code>examples/zoo/</code>,
+<code>examples/control_positive/</code> and <code>examples/real_world/</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>cogant
 uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>../tools/regenerate_roundtrip_ledger.py
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>../tools/regenerate_roundtrip_ledger.py<span class="w"> </span>--runtime-only<span class="w"> </span>--output<span class="w"> </span>evaluation/dataset/roundtrip_runtime_only.jsonl
 uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>../tools/regenerate_metrics.py
 </code></pre></div>
-<p>For each locally available Python fixture under <code>examples/zoo/</code>,
-<code>examples/control_positive/</code>, and <code>examples/real_world/</code>, the generator runs
-<code>verify_repo_roundtrip</code>:</p>
-<div class="highlight"><pre><span></span><code>source repo -&gt; forward COGANT bundle -&gt; reverse synthesized package -&gt; forward COGANT bundle
-</code></pre></div>
-<p>Each row records:</p>
-<ul>
-<li><code>roundtrip_status</code></li>
-<li><code>role_preservation_score</code></li>
-<li><code>structurally_isomorphic</code></li>
-<li>matrix and structural scores</li>
-<li>generated-code status</li>
-<li>original and synthesized HIDDEN_STATE / OBSERVATION / ACTION counts</li>
-<li>source file count, LOC, graph node count, edge count, and elapsed seconds</li>
-</ul>
-<p><code>tools/check_metrics_fresh.py</code> re-derives the status distribution and native
-score aggregates from <code>roundtrip_results.jsonl</code>. If <code>METRICS.yaml</code> claims richer
-role-preservation counts than the JSONL can support, the freshness gate fails.</p>
+<p>For a single fixture, <code>--only calculator</code> prints JSONL without replacing the
+full ledger. Inspect <code>synthesis_mode</code>, <code>invariants</code>, <code>failed_invariants</code>,
+<code>graph_delta</code>, <code>matrix_delta</code> and <code>role_delta</code> in each row. Timings vary by run.
+The freshness gate reconciles both shipped ledgers against the Python
+fixtures and each other. It checks the original measurement counts and
+the mode of each row. Strict rows must also substantiate their graph,
+role, GNN section and matrix claims with matching recorded deltas.</p>
 <h2 id="scope-limits">Scope Limits</h2>
-<ul>
-<li>The benchmark is in-sample: the rules and reverse synthesizer have been
-  developed against these fixture families.</li>
-<li>JS-only fixtures are not in this Python-front-end ledger. Cross-language
-  evidence is documented separately in <a href="../CROSS_LANG_ROUNDTRIP/">CROSS_LANG_ROUNDTRIP.md</a>.</li>
-<li>Role preservation is not semantic equivalence of arbitrary source programs.
-  It is a measured invariant over emitted semantic-role populations plus the
-  stricter invariant ledger fields listed above.</li>
-</ul>
-<h2 id="see-also">See Also</h2>
-<ul>
-<li><a href="../../concepts/roundtrip/">Conceptual roundtrip explainer</a></li>
-<li><a href="../ROUNDTRIP_VALIDATION/">Roundtrip validation</a></li>
-<li><a href="../CROSS_LANG_ROUNDTRIP/">Cross-language roundtrip</a></li>
-<li><a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/METRICS.yaml">Live metrics</a></li>
-<li><a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/dataset/roundtrip_results.jsonl">Native ledger</a></li>
-</ul>
+<p>These are in-sample fixtures, including local examples modeled on libraries.
+The cohort excludes JS-only inputs and the separate external evaluation
+repositories. The graph describes statically extracted relationships.
+The check cannot establish equivalent return values, control flow, side
+effects, or the semantics of arbitrary source code.</p>
 
 
 

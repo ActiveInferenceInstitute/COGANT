@@ -2734,6 +2734,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#cogant-inspect-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cogant inspect-run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#analysis-visualization-and-export-commands" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3001,6 +3012,34 @@
     
   
     Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
   
 
     
@@ -12256,7 +12295,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12284,7 +12323,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12312,7 +12351,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12340,7 +12379,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12368,7 +12407,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12396,7 +12435,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12424,7 +12463,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12452,7 +12491,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12480,7 +12519,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12508,7 +12547,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12536,7 +12575,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12564,7 +12603,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12691,6 +12730,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#cogant-inspect-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cogant inspect-run
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#analysis-visualization-and-export-commands" class="md-nav__link">
@@ -12845,11 +12895,28 @@
 
 
 <h1 id="cli-reference">CLI Reference</h1>
-<p>COGANT ships a Typer-based CLI (entry point <code>cogant</code>, defined in <code>py/cogant/cli/main.py</code>).
-Every subcommand supports <code>--help</code>; the list below covers common workflows.</p>
-<p>Run <code>cogant --help</code> to see the authoritative, in-tree list (counts change when new commands ship).</p>
+<p>Use <code>cogant --help</code> for the commands available in your installation.
+See the <a href="../cli/command_index/">command index</a> for the complete inventory
+and <a href="../cli/commands/">command examples</a> for individual workflows.</p>
+<h2 id="cogant-inspect-run"><code>cogant inspect-run</code></h2>
+<div class="highlight"><pre><span></span><code>cogant inspect-run BUNDLE [--against BASELINE] [--check-exports DIR]
+                          [--baseline-exports DIR] [--format text|json|html]
+                          [--output PATH] [--strict] [--fail-on-change]
+</code></pre></div>
+<p>Pass a JSON file for either run or a directory containing exactly one of
+<code>bundle.json</code> and <code>data/bundle.json</code>. The report reads saved evidence.
+To check exported bytes on disk, pass <code>--check-exports</code> for the current
+run and <code>--baseline-exports</code> for the baseline. Without an explicit root,
+the corresponding exports remain unchecked.</p>
+<p><code>--strict</code> requires verified exports and no evidence gaps on each run.
+A matrix warning, unavailable artifact or degraded parser can fail this check
+even when the files match. In JSON, inspect <code>strict_ready</code> and each run's
+<code>gaps</code>. With <code>--fail-on-change</code>, evidence failures take priority over changes.</p>
+<p>Use <code>--output</code> to write a <strong>new file outside the checked directories</strong>.
+The <a href="../cli/inspect_run/">inspection guide</a> covers strict verification,
+baseline comparisons and examples.</p>
 <h2 id="analysis-visualization-and-export-commands">Analysis, Visualization, And Export Commands</h2>
-<p>These four top-level commands are real package entry points. Each one can print JSON/table output and can write artifacts for scripts or dashboards:</p>
+<p>Use these commands to analyze source or graph data and write artifacts for scripts or dashboards.</p>
 <table>
 <thead>
 <tr>
@@ -12859,15 +12926,15 @@ Every subcommand supports <code>--help</code>; the list below covers common work
 </thead>
 <tbody>
 <tr>
-<td><code>cogant analyze-static PATH --output report.json --format json|table</code></td>
+<td><code>cogant analyze-static PATH --output report.json --format json\|table</code></td>
 <td>Runs static analyzers over Python source files and reports complexity, dead-code, Halstead, skipped-file, and hotspot data.</td>
 </tr>
 <tr>
-<td><code>cogant analyze-graph PATH_OR_BUNDLE --output graph.json --format json|table</code></td>
+<td><code>cogant analyze-graph PATH_OR_BUNDLE --output graph.json --format json\|table</code></td>
 <td>Loads or builds a <code>ProgramGraph</code>, then reports graph metrics, centrality, cycles, hotspots, node kinds, and edge kinds.</td>
 </tr>
 <tr>
-<td><code>cogant visualize PATH_OR_RUN_DIR --format mermaid|png|svg|pdf|html --output PATH</code></td>
+<td><code>cogant visualize PATH_OR_RUN_DIR --format mermaid\|png\|svg\|pdf\|html --output PATH</code></td>
 <td>Renders a graph visualization artifact using the shipped visualization/export helpers.</td>
 </tr>
 <tr>
@@ -12876,6 +12943,11 @@ Every subcommand supports <code>--help</code>; the list below covers common work
 </tr>
 </tbody>
 </table>
+<p>Install the <code>viz</code> extra for native graph rendering without Graphviz. The
+<code>visualize</code> command replaces its output only after a successful image render.
+The <code>export</code> command records each produced path under <code>files</code> in the manifest.
+A failed or unsupported format gives a nonzero exit status. Inspect <code>failed</code>
+and <code>unsupported</code> for details. Request <code>dot</code> explicitly for Graphviz source.</p>
 <h2 id="cogant-infer"><code>cogant infer</code></h2>
 <div class="highlight"><pre><span></span><code>cogant<span class="w"> </span>infer<span class="w"> </span>MODEL.gnn.md<span class="w"> </span><span class="o">[</span>--steps<span class="w"> </span>N<span class="o">]</span><span class="w"> </span><span class="o">[</span>--observations<span class="w"> </span>indices.json<span class="o">]</span>
 <span class="w">                         </span><span class="o">[</span>--output<span class="w"> </span>trace.json<span class="o">]</span><span class="w"> </span><span class="o">[</span>--overwrite<span class="o">]</span><span class="w"> </span><span class="o">[</span>--max-work-units<span class="w"> </span>N<span class="o">]</span>
@@ -12886,10 +12958,10 @@ observation indices. Missing matrices, impossible observations, stale artifacts,
 and resource-budget violations fail explicitly. See the
 <a href="../api/inference/">inference API guide</a> for timing, objective, and provenance.</p>
 <h2 id="cogant-translate"><code>cogant translate</code></h2>
-<p>Run the full pipeline: ingest → static → normalize → graph → dynamic → translate → statespace → process → export → validate (the <code>dynamic</code> enrichment stage runs by default and is skipped only with <code>--no-dynamic</code>).</p>
-<div class="highlight"><pre><span></span><code>cogant<span class="w"> </span>translate<span class="w"> </span>&lt;repo&gt;<span class="w"> </span><span class="o">[</span>--output<span class="w"> </span>DIR<span class="o">]</span><span class="w"> </span><span class="o">[</span>--layout-output<span class="o">]</span><span class="w"> </span><span class="o">[</span>--no-dynamic<span class="o">]</span>
+<p>Run the full pipeline: ingest → static → normalize → graph → dynamic → translate → statespace → process → export → validate. The dynamic stage uses available coverage or trace data. Pass <code>--no-dynamic</code> to skip enrichment.</p>
+<div class="highlight"><pre><span></span><code>cogant<span class="w"> </span>translate<span class="w"> </span>&lt;repo&gt;<span class="w"> </span><span class="o">[</span>--output<span class="w"> </span>DIR<span class="o">]</span><span class="w"> </span><span class="o">[</span>--layout-output<span class="w"> </span><span class="p">|</span><span class="w"> </span>--no-layout-output<span class="o">]</span><span class="w"> </span><span class="o">[</span>--no-dynamic<span class="o">]</span>
 <span class="w">                        </span><span class="o">[</span>--coverage<span class="w"> </span>PATH<span class="o">]</span><span class="w"> </span><span class="o">[</span>--trace<span class="w"> </span>PATH<span class="o">]</span>
-<span class="w">                        </span><span class="o">[</span>--config<span class="w"> </span>FILE<span class="o">]</span><span class="w"> </span><span class="o">[</span>--skip<span class="w"> </span>STAGES<span class="o">]</span>
+<span class="w">                        </span><span class="o">[</span>--preset<span class="w"> </span>NAME<span class="o">]</span><span class="w"> </span><span class="o">[</span>--config<span class="w"> </span>FILE<span class="o">]</span><span class="w"> </span><span class="o">[</span>--skip<span class="w"> </span>STAGES<span class="o">]</span>
 <span class="w">                        </span><span class="o">[</span>--incremental<span class="w"> </span>REF<span class="o">]</span><span class="w"> </span><span class="o">[</span>--cache-dir<span class="w"> </span>DIR<span class="o">]</span>
 </code></pre></div>
 <table>
@@ -12905,8 +12977,8 @@ and resource-budget violations fail explicitly. See the
 <td>Output directory (default: <code>output</code>).</td>
 </tr>
 <tr>
-<td><code>--layout-output</code></td>
-<td>After export, reorganize artifacts into <code>data/</code>, <code>diagrams/</code>, <code>site/</code>, <code>reports/</code>, <code>figures/</code>. The batch runner (<code>run_all.py</code>) adds <code>analysis/</code>, <code>exports/</code>, <code>gnn_package/</code>, <code>roundtrip/</code> alongside these.</td>
+<td><code>--layout-output</code> / <code>--no-layout-output</code></td>
+<td>Override the configured layout in either direction. The organized layout groups artifacts into <code>data/</code>, <code>diagrams/</code>, <code>site/</code>, <code>reports/</code>, <code>figures/</code>. The batch runner (<code>run_all.py</code>) adds <code>analysis/</code>, <code>exports/</code>, <code>gnn_package/</code>, <code>roundtrip/</code> alongside these.</td>
 </tr>
 <tr>
 <td><code>--no-dynamic</code></td>
@@ -12921,8 +12993,12 @@ and resource-budget violations fail explicitly. See the
 <td>Path to a Chrome DevTools trace JSON file.</td>
 </tr>
 <tr>
+<td><code>--preset</code></td>
+<td>Starting configuration before project, environment and command-line overrides.</td>
+</tr>
+<tr>
 <td><code>--config</code>, <code>-c</code></td>
-<td>YAML or JSON pipeline config file (supports flat or <code>pipeline:</code> nested layout).</td>
+<td>YAML or JSON project configuration. Place runner settings under <code>pipeline</code>.</td>
 </tr>
 <tr>
 <td><code>--skip</code></td>
@@ -12930,7 +13006,7 @@ and resource-budget violations fail explicitly. See the
 </tr>
 <tr>
 <td><code>--incremental</code></td>
-<td>Git ref (e.g. <code>HEAD~1</code>, commit hash, tag) to use as the incremental baseline; only changed files are re-parsed.</td>
+<td>Git reference for cache reuse. A changed input triggers whole-snapshot analysis.</td>
 </tr>
 <tr>
 <td><code>--cache-dir</code></td>
@@ -12958,9 +13034,9 @@ and resource-budget violations fail explicitly. See the
 </tr>
 </tbody>
 </table>
-<p>Writes <code>bundle.json</code> under the output directory and prints a per-stage status table.</p>
+<p>Writes <code>bundle.json</code> under the output directory or its <code>data/</code> subdirectory and prints a per-stage status table.</p>
 <h2 id="cogant-analyze"><code>cogant analyze</code></h2>
-<p>Canonical pipeline entry point with first-class incremental support. Default form is equivalent to <code>cogant translate</code>; with <code>--incremental &lt;commit&gt;</code> it resolves <code>git diff --name-only &lt;commit&gt; HEAD</code>, consults a cached bundle under <code>~/.cache/cogant</code>, and re-parses only the changed files.</p>
+<p>The default run executes the full pipeline. With <code>--incremental REF</code>, the runner checks Git changes, input and configuration digests, stage results and the contents of the recorded exports. A complete hit restores the serialized bundle. A changed snapshot, invalid reference, or missing or modified output triggers a full run. Requested upstream checks always execute.</p>
 <div class="highlight"><pre><span></span><code>cogant<span class="w"> </span>analyze<span class="w"> </span>&lt;repo&gt;<span class="w"> </span><span class="o">[</span>--incremental<span class="w"> </span>REF<span class="o">]</span><span class="w"> </span><span class="o">[</span>--output<span class="w"> </span>DIR<span class="o">]</span><span class="w"> </span><span class="o">[</span>--cache-dir<span class="w"> </span>DIR<span class="o">]</span>
 <span class="w">                      </span><span class="o">[</span>--no-dynamic<span class="o">]</span><span class="w"> </span><span class="o">[</span>--skip<span class="w"> </span>STAGES<span class="o">]</span><span class="w"> </span><span class="o">[</span>--quiet<span class="o">]</span>
 </code></pre></div>
@@ -13040,7 +13116,7 @@ and resource-budget violations fail explicitly. See the
 </tr>
 <tr>
 <td><code>cogant scan &lt;target&gt;</code></td>
-<td>Scan repository and print a summary table (<code>--format table|json</code>).</td>
+<td>Scan repository and print a summary table (<code>--format table\|json</code>).</td>
 </tr>
 <tr>
 <td><code>cogant extract-static &lt;target&gt;</code></td>
@@ -13055,12 +13131,16 @@ and resource-budget violations fail explicitly. See the
 <td>Build the program graph and print node / edge counts.</td>
 </tr>
 <tr>
+<td><code>cogant finite compile</code> / <code>cogant finite verify</code></td>
+<td><a href="../api/finite_models/">Compile an authored finite model and verify the resulting artifact</a>.</td>
+</tr>
+<tr>
 <td><code>cogant statespace &lt;target&gt;</code></td>
 <td>Compile the state-space model and print state / observation / action / policy counts.</td>
 </tr>
 <tr>
 <td><code>cogant export-gnn &lt;bundle&gt;</code></td>
-<td>Export an existing bundle as Markdown / JSON / both (<code>--format all|markdown|json</code>).</td>
+<td>Export an existing bundle as Markdown / JSON / both (<code>--format all\|markdown\|json</code>).</td>
 </tr>
 <tr>
 <td><code>cogant render &lt;bundle&gt;</code></td>
@@ -13068,11 +13148,11 @@ and resource-budget violations fail explicitly. See the
 </tr>
 <tr>
 <td><code>cogant viz &lt;run_dir&gt;</code></td>
-<td>Rasterize every Mermaid / SVG / dot / networkX artifact in a run directory.</td>
+<td>Render diagrams and inspection figures. Use <code>--layout-output</code> for organized data or <code>--no-layout-output</code> for flat data when both are present.</td>
 </tr>
 <tr>
 <td><code>cogant validate &lt;target&gt;</code></td>
-<td>Validate a bundle JSON, a run directory, or a <code>gnn_package/</code> (runs <code>GNNValidator</code>).</td>
+<td>Check bundle structure or run <code>GNNValidator</code> on a GNN package. See <a href="../cli/commands/#validate">input routing</a>.</td>
 </tr>
 <tr>
 <td><code>cogant diff &lt;a&gt; &lt;b&gt;</code></td>
@@ -13092,7 +13172,7 @@ and resource-budget violations fail explicitly. See the
 </tr>
 <tr>
 <td><code>cogant migrate migrate &lt;path&gt;</code></td>
-<td>Migrate GNN files to the current schema version (<code>--target</code>, <code>--dry-run</code>).</td>
+<td>Migrate an old <code>GNN v2.0.0</code> header to <code>GNN v1</code> plus <code>cogant_schema: 2.0.0</code> (<code>--dry-run</code>).</td>
 </tr>
 <tr>
 <td><code>cogant upstream-gnn &lt;package_dir&gt;</code></td>
@@ -13105,12 +13185,25 @@ and resource-budget violations fail explicitly. See the
 </tbody>
 </table>
 <h2 id="upstream-gnn-25-step-pipeline">Upstream GNN 25-step pipeline</h2>
-<p><code>cogant upstream-gnn</code> drives the <strong>optional</strong>, commit-pinned dependency <code>generalized-notation-notation</code> (GNN v5.1.0 release, import package <code>gnn</code>; install with <code>uv sync --extra upstream</code> from the package root — it is not part of <code>all</code>). The bridge runs the selected steps as one <code>python -m gnn.main --only-steps …</code> invocation on the active interpreter and reads per-step results from upstream's <code>00_pipeline_summary/pipeline_execution_summary.json</code> — there is no <code>cogant/_extensions/...</code> checkout inside the COGANT repository. Steps 1 (<code>setup</code>), 2 (<code>tests</code>), 11 (<code>render</code>), and 12 (<code>execute</code>) are skipped by default (<code>--skip-steps ""</code> runs all 25); The bridge passes the skip list explicitly, so skipped steps remain excluded even when selected steps declare them as prerequisites. The command exits 1 when upstream is unavailable or any requested step fails. The same wiring is exposed as opt-in flags on <code>cogant translate</code>, <code>cogant analyze</code>, and <code>cogant validate</code> (see <code>--upstream-gnn-pipeline</code> above).</p>
+<p>For <code>cogant upstream-gnn</code>, install the optional, commit-pinned
+<code>generalized-notation-notation</code> dependency from the package root with
+<code>uv sync --locked --extra upstream</code>. Include <code>upstream</code> explicitly when you
+also install <code>all</code>. See the <a href="../evaluation/GNN_UPSTREAM_AUDIT_SURFACE/#pinned-upstream-release">pinned upstream release</a>.</p>
+<p>The bridge uses the active interpreter to run one <code>python -m gnn.main</code>
+invocation and reads per-step results in
+<code>00_pipeline_summary/pipeline_execution_summary.json</code>. It passes the skip list
+explicitly, so Steps 1 (<code>setup</code>), 2 (<code>tests</code>), 11 (<code>render</code>), and 12 (<code>execute</code>)
+are excluded by default, even when a selected step declares a skipped step as
+a prerequisite. Use <code>--skip-steps ""</code> to clear the exclusions when requesting
+the whole pipeline. The command exits <code>1</code> if upstream is unavailable or a
+requested step fails. <code>cogant translate</code>, <code>cogant analyze</code>, and <code>cogant validate</code>
+also expose the opt-in <code>--upstream-gnn-pipeline</code> flag.</p>
 <div class="highlight"><pre><span></span><code>cogant<span class="w"> </span>upstream-gnn<span class="w"> </span>output/gnn_package
 cogant<span class="w"> </span>upstream-gnn<span class="w"> </span>output/gnn_package<span class="w"> </span>--only-steps<span class="w"> </span><span class="m">3</span>,5,6<span class="w"> </span>--output-dir<span class="w"> </span>output/upstream
 cogant<span class="w"> </span>upstream-gnn<span class="w"> </span>output/gnn_package<span class="w"> </span>--frameworks<span class="w"> </span>pymdp,rxinfer<span class="w"> </span>--verbose
 </code></pre></div>
 <h2 id="exit-codes">Exit codes</h2>
+<p>For <a href="../cli/inspect_run/"><code>inspect-run</code></a>, use these statuses in scripts.</p>
 <table>
 <thead>
 <tr>
@@ -13121,18 +13214,23 @@ cogant<span class="w"> </span>upstream-gnn<span class="w"> </span>output/gnn_pac
 <tbody>
 <tr>
 <td><code>0</code></td>
-<td>Success.</td>
+<td>The report is usable under the requested checks.</td>
 </tr>
 <tr>
 <td><code>1</code></td>
-<td>Validation failed or diagnostic check failed.</td>
+<td>Evidence is incomplete or invalid, or checked bytes differ. Strict mode also rejects missing disk verification or parser gaps.</td>
 </tr>
 <tr>
 <td><code>2</code></td>
-<td>Input path not found, or argument invalid.</td>
+<td>Usage, input or report-writing error.</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>With <code>--fail-on-change</code>, comparable runs show graph or role changes.</td>
 </tr>
 </tbody>
 </table>
+<p>For other commands, see their <a href="../cli/commands/">individual options and exit codes</a>.</p>
 <h2 id="see-also">See also</h2>
 <ul>
 <li><a href="../getting-started/quickstart/">Quick Start</a></li>

@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -13493,7 +13521,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -13521,7 +13549,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -13549,7 +13577,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -13577,7 +13605,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -13605,7 +13633,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -13633,7 +13661,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -13661,7 +13689,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -13689,7 +13717,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -13717,7 +13745,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -13745,7 +13773,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -13773,7 +13801,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -13801,7 +13829,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -17922,7 +17950,17 @@ model.variables  # dict of StateVariable keyed by id
 <span class="normal">1452</span>
 <span class="normal">1453</span>
 <span class="normal">1454</span>
-<span class="normal">1455</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">StateSpaceCompiler</span><span class="p">:</span>
+<span class="normal">1455</span>
+<span class="normal">1456</span>
+<span class="normal">1457</span>
+<span class="normal">1458</span>
+<span class="normal">1459</span>
+<span class="normal">1460</span>
+<span class="normal">1461</span>
+<span class="normal">1462</span>
+<span class="normal">1463</span>
+<span class="normal">1464</span>
+<span class="normal">1465</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">StateSpaceCompiler</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Compile a state-space model from a program graph and semantic mappings.</span>
 
 <span class="sd">    The compiler is the bridge between the symbolic output of the</span>
@@ -17966,6 +18004,18 @@ model.variables  # dict of StateVariable keyed by id
         <span class="bp">self</span><span class="o">.</span><span class="n">schema_name</span> <span class="o">=</span> <span class="n">schema_name</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">var_extractor</span> <span class="o">=</span> <span class="n">StateVariableExtractor</span><span class="p">(</span><span class="n">program_graph</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">temporal_analyzer</span> <span class="o">=</span> <span class="n">TemporalAnalyzer</span><span class="p">(</span><span class="n">program_graph</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_time_metadata</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">regime</span><span class="p">:</span> <span class="n">TimeRegime</span><span class="p">,</span> <span class="n">previous_unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Execution order and the discrete/continuous time scale are independent."""</span>
+        <span class="n">metrics</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">temporal_analyzer</span><span class="o">.</span><span class="n">get_metrics</span><span class="p">()</span>
+        <span class="c1"># A fresh incremental compiler may have no new timing observations.</span>
+        <span class="n">discrete</span> <span class="o">=</span> <span class="n">metrics</span><span class="o">.</span><span class="n">is_discrete</span> <span class="k">if</span> <span class="n">metrics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">previous_unit</span> <span class="o">!=</span> <span class="s2">"continuous"</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"step_unit"</span><span class="p">:</span> <span class="s2">"discrete"</span> <span class="k">if</span> <span class="n">discrete</span> <span class="k">else</span> <span class="s2">"continuous"</span><span class="p">,</span>
+            <span class="s2">"is_async"</span><span class="p">:</span> <span class="n">regime</span> <span class="ow">in</span> <span class="p">{</span><span class="n">TimeRegime</span><span class="o">.</span><span class="n">ASYNCHRONOUS</span><span class="p">,</span> <span class="n">TimeRegime</span><span class="o">.</span><span class="n">HYBRID</span><span class="p">},</span>
+        <span class="p">}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">compile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">semantic_mappings</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SemanticMapping</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">StateSpaceModel</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Compile a complete state space model.</span>
@@ -18021,8 +18071,7 @@ model.variables  # dict of StateVariable keyed by id
 
         <span class="c1"># Build metadata for the state space model</span>
         <span class="n">metadata</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"step_unit"</span><span class="p">:</span> <span class="s2">"discrete"</span> <span class="k">if</span> <span class="n">time_regime</span><span class="o">.</span><span class="n">value</span> <span class="o">==</span> <span class="s2">"discrete"</span> <span class="k">else</span> <span class="s2">"continuous"</span><span class="p">,</span>
-            <span class="s2">"is_async"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># Default to synchronous</span>
+            <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_time_metadata</span><span class="p">(</span><span class="n">time_regime</span><span class="p">),</span>
             <span class="s2">"max_steps"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span>
             <span class="s2">"variable_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">),</span>
             <span class="s2">"observation_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">observations</span><span class="p">),</span>
@@ -18927,8 +18976,7 @@ model.variables  # dict of StateVariable keyed by id
 
         <span class="c1"># Update metadata</span>
         <span class="n">metadata</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"step_unit"</span><span class="p">:</span> <span class="s2">"discrete"</span> <span class="k">if</span> <span class="n">time_regime</span><span class="o">.</span><span class="n">value</span> <span class="o">==</span> <span class="s2">"discrete"</span> <span class="k">else</span> <span class="s2">"continuous"</span><span class="p">,</span>
-            <span class="s2">"is_async"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+            <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_time_metadata</span><span class="p">(</span><span class="n">time_regime</span><span class="p">,</span> <span class="n">prev_result</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"step_unit"</span><span class="p">)),</span>
             <span class="s2">"max_steps"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span>
             <span class="s2">"variable_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">),</span>
             <span class="s2">"observation_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">observations</span><span class="p">),</span>
@@ -19264,19 +19312,7 @@ len(model.variables)
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/statespace/compiler.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">431</span>
-<span class="normal">432</span>
-<span class="normal">433</span>
-<span class="normal">434</span>
-<span class="normal">435</span>
-<span class="normal">436</span>
-<span class="normal">437</span>
-<span class="normal">438</span>
-<span class="normal">439</span>
-<span class="normal">440</span>
-<span class="normal">441</span>
-<span class="normal">442</span>
-<span class="normal">443</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">443</span>
 <span class="normal">444</span>
 <span class="normal">445</span>
 <span class="normal">446</span>
@@ -19361,7 +19397,18 @@ len(model.variables)
 <span class="normal">525</span>
 <span class="normal">526</span>
 <span class="normal">527</span>
-<span class="normal">528</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">semantic_mappings</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SemanticMapping</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">StateSpaceModel</span><span class="p">:</span>
+<span class="normal">528</span>
+<span class="normal">529</span>
+<span class="normal">530</span>
+<span class="normal">531</span>
+<span class="normal">532</span>
+<span class="normal">533</span>
+<span class="normal">534</span>
+<span class="normal">535</span>
+<span class="normal">536</span>
+<span class="normal">537</span>
+<span class="normal">538</span>
+<span class="normal">539</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">semantic_mappings</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SemanticMapping</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">StateSpaceModel</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Compile a complete state space model.</span>
 
 <span class="sd">    Args:</span>
@@ -19415,8 +19462,7 @@ len(model.variables)
 
     <span class="c1"># Build metadata for the state space model</span>
     <span class="n">metadata</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">"step_unit"</span><span class="p">:</span> <span class="s2">"discrete"</span> <span class="k">if</span> <span class="n">time_regime</span><span class="o">.</span><span class="n">value</span> <span class="o">==</span> <span class="s2">"discrete"</span> <span class="k">else</span> <span class="s2">"continuous"</span><span class="p">,</span>
-        <span class="s2">"is_async"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># Default to synchronous</span>
+        <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_time_metadata</span><span class="p">(</span><span class="n">time_regime</span><span class="p">),</span>
         <span class="s2">"max_steps"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span>
         <span class="s2">"variable_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">),</span>
         <span class="s2">"observation_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">observations</span><span class="p">),</span>
@@ -19594,18 +19640,7 @@ model1 = compiler.compile(mappings1)</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/statespace/compiler.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1338</span>
-<span class="normal">1339</span>
-<span class="normal">1340</span>
-<span class="normal">1341</span>
-<span class="normal">1342</span>
-<span class="normal">1343</span>
-<span class="normal">1344</span>
-<span class="normal">1345</span>
-<span class="normal">1346</span>
-<span class="normal">1347</span>
-<span class="normal">1348</span>
-<span class="normal">1349</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1349</span>
 <span class="normal">1350</span>
 <span class="normal">1351</span>
 <span class="normal">1352</span>
@@ -19676,7 +19711,17 @@ model1 = compiler.compile(mappings1)</p>
 <span class="normal">1417</span>
 <span class="normal">1418</span>
 <span class="normal">1419</span>
-<span class="normal">1420</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compile_incremental</span><span class="p">(</span>
+<span class="normal">1420</span>
+<span class="normal">1421</span>
+<span class="normal">1422</span>
+<span class="normal">1423</span>
+<span class="normal">1424</span>
+<span class="normal">1425</span>
+<span class="normal">1426</span>
+<span class="normal">1427</span>
+<span class="normal">1428</span>
+<span class="normal">1429</span>
+<span class="normal">1430</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compile_incremental</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">semantic_mappings</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SemanticMapping</span><span class="p">],</span>
     <span class="n">prev_result</span><span class="p">:</span> <span class="n">StateSpaceModel</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -19729,8 +19774,7 @@ model1 = compiler.compile(mappings1)</p>
 
     <span class="c1"># Update metadata</span>
     <span class="n">metadata</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">"step_unit"</span><span class="p">:</span> <span class="s2">"discrete"</span> <span class="k">if</span> <span class="n">time_regime</span><span class="o">.</span><span class="n">value</span> <span class="o">==</span> <span class="s2">"discrete"</span> <span class="k">else</span> <span class="s2">"continuous"</span><span class="p">,</span>
-        <span class="s2">"is_async"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_time_metadata</span><span class="p">(</span><span class="n">time_regime</span><span class="p">,</span> <span class="n">prev_result</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"step_unit"</span><span class="p">)),</span>
         <span class="s2">"max_steps"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span>
         <span class="s2">"variable_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">),</span>
         <span class="s2">"observation_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">observations</span><span class="p">),</span>
@@ -19868,17 +19912,7 @@ Compiler strategy for schema 'system':
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/statespace/compiler.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1422</span>
-<span class="normal">1423</span>
-<span class="normal">1424</span>
-<span class="normal">1425</span>
-<span class="normal">1426</span>
-<span class="normal">1427</span>
-<span class="normal">1428</span>
-<span class="normal">1429</span>
-<span class="normal">1430</span>
-<span class="normal">1431</span>
-<span class="normal">1432</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1432</span>
 <span class="normal">1433</span>
 <span class="normal">1434</span>
 <span class="normal">1435</span>
@@ -19901,7 +19935,17 @@ Compiler strategy for schema 'system':
 <span class="normal">1452</span>
 <span class="normal">1453</span>
 <span class="normal">1454</span>
-<span class="normal">1455</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">explain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="normal">1455</span>
+<span class="normal">1456</span>
+<span class="normal">1457</span>
+<span class="normal">1458</span>
+<span class="normal">1459</span>
+<span class="normal">1460</span>
+<span class="normal">1461</span>
+<span class="normal">1462</span>
+<span class="normal">1463</span>
+<span class="normal">1464</span>
+<span class="normal">1465</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">explain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Generate a human-readable account of the compilation strategy.</span>
 
 <span class="sd">    Returns:</span>
@@ -20119,8 +20163,8 @@ instances.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Inferred :class:<code>TimeRegime</code> — discrete,
-continuous, or hybrid.</p>
+                <p>Inferred execution regime. The time scale is
+recorded separately in <code>metadata["step_unit"]</code>.</p>
               </div>
             </td>
           </tr>
@@ -20321,8 +20365,8 @@ fell back to identity/uniform matrices due to lack of evidence.</p>
 <span class="sd">            :class:`Likelihood` instances.</span>
 <span class="sd">        preferences: Dict keyed by preference id; values are</span>
 <span class="sd">            :class:`Preference` instances.</span>
-<span class="sd">        time_regime: Inferred :class:`TimeRegime` — discrete,</span>
-<span class="sd">            continuous, or hybrid.</span>
+<span class="sd">        time_regime: Inferred execution regime. The time scale is</span>
+<span class="sd">            recorded separately in ``metadata["step_unit"]``.</span>
 <span class="sd">        metadata: Free-form metadata (step_unit, is_async, max_steps,</span>
 <span class="sd">            counts, compiler version, etc.). Kept as a plain dict for</span>
 <span class="sd">            JSON portability.</span>
@@ -27807,7 +27851,17 @@ model.variables  # dict of StateVariable keyed by id
 <span class="normal">1452</span>
 <span class="normal">1453</span>
 <span class="normal">1454</span>
-<span class="normal">1455</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">StateSpaceCompiler</span><span class="p">:</span>
+<span class="normal">1455</span>
+<span class="normal">1456</span>
+<span class="normal">1457</span>
+<span class="normal">1458</span>
+<span class="normal">1459</span>
+<span class="normal">1460</span>
+<span class="normal">1461</span>
+<span class="normal">1462</span>
+<span class="normal">1463</span>
+<span class="normal">1464</span>
+<span class="normal">1465</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">StateSpaceCompiler</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Compile a state-space model from a program graph and semantic mappings.</span>
 
 <span class="sd">    The compiler is the bridge between the symbolic output of the</span>
@@ -27851,6 +27905,18 @@ model.variables  # dict of StateVariable keyed by id
         <span class="bp">self</span><span class="o">.</span><span class="n">schema_name</span> <span class="o">=</span> <span class="n">schema_name</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">var_extractor</span> <span class="o">=</span> <span class="n">StateVariableExtractor</span><span class="p">(</span><span class="n">program_graph</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">temporal_analyzer</span> <span class="o">=</span> <span class="n">TemporalAnalyzer</span><span class="p">(</span><span class="n">program_graph</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_time_metadata</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">regime</span><span class="p">:</span> <span class="n">TimeRegime</span><span class="p">,</span> <span class="n">previous_unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Execution order and the discrete/continuous time scale are independent."""</span>
+        <span class="n">metrics</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">temporal_analyzer</span><span class="o">.</span><span class="n">get_metrics</span><span class="p">()</span>
+        <span class="c1"># A fresh incremental compiler may have no new timing observations.</span>
+        <span class="n">discrete</span> <span class="o">=</span> <span class="n">metrics</span><span class="o">.</span><span class="n">is_discrete</span> <span class="k">if</span> <span class="n">metrics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">previous_unit</span> <span class="o">!=</span> <span class="s2">"continuous"</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"step_unit"</span><span class="p">:</span> <span class="s2">"discrete"</span> <span class="k">if</span> <span class="n">discrete</span> <span class="k">else</span> <span class="s2">"continuous"</span><span class="p">,</span>
+            <span class="s2">"is_async"</span><span class="p">:</span> <span class="n">regime</span> <span class="ow">in</span> <span class="p">{</span><span class="n">TimeRegime</span><span class="o">.</span><span class="n">ASYNCHRONOUS</span><span class="p">,</span> <span class="n">TimeRegime</span><span class="o">.</span><span class="n">HYBRID</span><span class="p">},</span>
+        <span class="p">}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">compile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">semantic_mappings</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SemanticMapping</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">StateSpaceModel</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Compile a complete state space model.</span>
@@ -27906,8 +27972,7 @@ model.variables  # dict of StateVariable keyed by id
 
         <span class="c1"># Build metadata for the state space model</span>
         <span class="n">metadata</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"step_unit"</span><span class="p">:</span> <span class="s2">"discrete"</span> <span class="k">if</span> <span class="n">time_regime</span><span class="o">.</span><span class="n">value</span> <span class="o">==</span> <span class="s2">"discrete"</span> <span class="k">else</span> <span class="s2">"continuous"</span><span class="p">,</span>
-            <span class="s2">"is_async"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># Default to synchronous</span>
+            <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_time_metadata</span><span class="p">(</span><span class="n">time_regime</span><span class="p">),</span>
             <span class="s2">"max_steps"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span>
             <span class="s2">"variable_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">),</span>
             <span class="s2">"observation_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">observations</span><span class="p">),</span>
@@ -28812,8 +28877,7 @@ model.variables  # dict of StateVariable keyed by id
 
         <span class="c1"># Update metadata</span>
         <span class="n">metadata</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"step_unit"</span><span class="p">:</span> <span class="s2">"discrete"</span> <span class="k">if</span> <span class="n">time_regime</span><span class="o">.</span><span class="n">value</span> <span class="o">==</span> <span class="s2">"discrete"</span> <span class="k">else</span> <span class="s2">"continuous"</span><span class="p">,</span>
-            <span class="s2">"is_async"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+            <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_time_metadata</span><span class="p">(</span><span class="n">time_regime</span><span class="p">,</span> <span class="n">prev_result</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"step_unit"</span><span class="p">)),</span>
             <span class="s2">"max_steps"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span>
             <span class="s2">"variable_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">),</span>
             <span class="s2">"observation_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">observations</span><span class="p">),</span>
@@ -29149,19 +29213,7 @@ len(model.variables)
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/statespace/compiler.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">431</span>
-<span class="normal">432</span>
-<span class="normal">433</span>
-<span class="normal">434</span>
-<span class="normal">435</span>
-<span class="normal">436</span>
-<span class="normal">437</span>
-<span class="normal">438</span>
-<span class="normal">439</span>
-<span class="normal">440</span>
-<span class="normal">441</span>
-<span class="normal">442</span>
-<span class="normal">443</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">443</span>
 <span class="normal">444</span>
 <span class="normal">445</span>
 <span class="normal">446</span>
@@ -29246,7 +29298,18 @@ len(model.variables)
 <span class="normal">525</span>
 <span class="normal">526</span>
 <span class="normal">527</span>
-<span class="normal">528</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">semantic_mappings</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SemanticMapping</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">StateSpaceModel</span><span class="p">:</span>
+<span class="normal">528</span>
+<span class="normal">529</span>
+<span class="normal">530</span>
+<span class="normal">531</span>
+<span class="normal">532</span>
+<span class="normal">533</span>
+<span class="normal">534</span>
+<span class="normal">535</span>
+<span class="normal">536</span>
+<span class="normal">537</span>
+<span class="normal">538</span>
+<span class="normal">539</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">semantic_mappings</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SemanticMapping</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">StateSpaceModel</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Compile a complete state space model.</span>
 
 <span class="sd">    Args:</span>
@@ -29300,8 +29363,7 @@ len(model.variables)
 
     <span class="c1"># Build metadata for the state space model</span>
     <span class="n">metadata</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">"step_unit"</span><span class="p">:</span> <span class="s2">"discrete"</span> <span class="k">if</span> <span class="n">time_regime</span><span class="o">.</span><span class="n">value</span> <span class="o">==</span> <span class="s2">"discrete"</span> <span class="k">else</span> <span class="s2">"continuous"</span><span class="p">,</span>
-        <span class="s2">"is_async"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># Default to synchronous</span>
+        <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_time_metadata</span><span class="p">(</span><span class="n">time_regime</span><span class="p">),</span>
         <span class="s2">"max_steps"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span>
         <span class="s2">"variable_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">),</span>
         <span class="s2">"observation_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">observations</span><span class="p">),</span>
@@ -29479,18 +29541,7 @@ model1 = compiler.compile(mappings1)</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/statespace/compiler.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1338</span>
-<span class="normal">1339</span>
-<span class="normal">1340</span>
-<span class="normal">1341</span>
-<span class="normal">1342</span>
-<span class="normal">1343</span>
-<span class="normal">1344</span>
-<span class="normal">1345</span>
-<span class="normal">1346</span>
-<span class="normal">1347</span>
-<span class="normal">1348</span>
-<span class="normal">1349</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1349</span>
 <span class="normal">1350</span>
 <span class="normal">1351</span>
 <span class="normal">1352</span>
@@ -29561,7 +29612,17 @@ model1 = compiler.compile(mappings1)</p>
 <span class="normal">1417</span>
 <span class="normal">1418</span>
 <span class="normal">1419</span>
-<span class="normal">1420</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compile_incremental</span><span class="p">(</span>
+<span class="normal">1420</span>
+<span class="normal">1421</span>
+<span class="normal">1422</span>
+<span class="normal">1423</span>
+<span class="normal">1424</span>
+<span class="normal">1425</span>
+<span class="normal">1426</span>
+<span class="normal">1427</span>
+<span class="normal">1428</span>
+<span class="normal">1429</span>
+<span class="normal">1430</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compile_incremental</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">semantic_mappings</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SemanticMapping</span><span class="p">],</span>
     <span class="n">prev_result</span><span class="p">:</span> <span class="n">StateSpaceModel</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -29614,8 +29675,7 @@ model1 = compiler.compile(mappings1)</p>
 
     <span class="c1"># Update metadata</span>
     <span class="n">metadata</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">"step_unit"</span><span class="p">:</span> <span class="s2">"discrete"</span> <span class="k">if</span> <span class="n">time_regime</span><span class="o">.</span><span class="n">value</span> <span class="o">==</span> <span class="s2">"discrete"</span> <span class="k">else</span> <span class="s2">"continuous"</span><span class="p">,</span>
-        <span class="s2">"is_async"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_time_metadata</span><span class="p">(</span><span class="n">time_regime</span><span class="p">,</span> <span class="n">prev_result</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"step_unit"</span><span class="p">)),</span>
         <span class="s2">"max_steps"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span>
         <span class="s2">"variable_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">variables</span><span class="p">),</span>
         <span class="s2">"observation_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">observations</span><span class="p">),</span>
@@ -29753,17 +29813,7 @@ Compiler strategy for schema 'system':
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/statespace/compiler.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1422</span>
-<span class="normal">1423</span>
-<span class="normal">1424</span>
-<span class="normal">1425</span>
-<span class="normal">1426</span>
-<span class="normal">1427</span>
-<span class="normal">1428</span>
-<span class="normal">1429</span>
-<span class="normal">1430</span>
-<span class="normal">1431</span>
-<span class="normal">1432</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1432</span>
 <span class="normal">1433</span>
 <span class="normal">1434</span>
 <span class="normal">1435</span>
@@ -29786,7 +29836,17 @@ Compiler strategy for schema 'system':
 <span class="normal">1452</span>
 <span class="normal">1453</span>
 <span class="normal">1454</span>
-<span class="normal">1455</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">explain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="normal">1455</span>
+<span class="normal">1456</span>
+<span class="normal">1457</span>
+<span class="normal">1458</span>
+<span class="normal">1459</span>
+<span class="normal">1460</span>
+<span class="normal">1461</span>
+<span class="normal">1462</span>
+<span class="normal">1463</span>
+<span class="normal">1464</span>
+<span class="normal">1465</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">explain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Generate a human-readable account of the compilation strategy.</span>
 
 <span class="sd">    Returns:</span>
@@ -30004,8 +30064,8 @@ instances.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Inferred :class:<code>TimeRegime</code> — discrete,
-continuous, or hybrid.</p>
+                <p>Inferred execution regime. The time scale is
+recorded separately in <code>metadata["step_unit"]</code>.</p>
               </div>
             </td>
           </tr>
@@ -30206,8 +30266,8 @@ fell back to identity/uniform matrices due to lack of evidence.</p>
 <span class="sd">            :class:`Likelihood` instances.</span>
 <span class="sd">        preferences: Dict keyed by preference id; values are</span>
 <span class="sd">            :class:`Preference` instances.</span>
-<span class="sd">        time_regime: Inferred :class:`TimeRegime` — discrete,</span>
-<span class="sd">            continuous, or hybrid.</span>
+<span class="sd">        time_regime: Inferred execution regime. The time scale is</span>
+<span class="sd">            recorded separately in ``metadata["step_unit"]``.</span>
 <span class="sd">        metadata: Free-form metadata (step_unit, is_async, max_steps,</span>
 <span class="sd">            counts, compiler version, etc.). Kept as a plain dict for</span>
 <span class="sd">            JSON portability.</span>

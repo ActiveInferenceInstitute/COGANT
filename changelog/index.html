@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../cli/command_index/" class="md-nav__link">
         
   
@@ -12074,7 +12102,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12102,7 +12130,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12130,7 +12158,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12158,7 +12186,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12186,7 +12214,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12214,7 +12242,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12242,7 +12270,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12270,7 +12298,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12298,7 +12326,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12326,7 +12354,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12354,7 +12382,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12382,7 +12410,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -13791,13 +13819,36 @@ Format follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</
 <h2 id="unreleased">[Unreleased]</h2>
 <h3 id="changed">Changed</h3>
 <ul>
-<li>The optional GNN integration now pins the exact published v5.0.3 source commit
+<li>Exported <code>model.gnn.md</code> headers change once: <code>## GNNVersionAndFlags</code> now
+  carries the upstream <code>GNN v1</code> value, and COGANT's schema id moves to
+  <code>cogant_schema: 2.0.0</code> under <code>## ModelParameters</code>. The detector and reverse
+  parser accept both the old <code>GNN v2.0.0</code> header and the new form; run
+  <code>cogant migrate migrate &lt;file&gt;</code> to upgrade an old bundle.</li>
+<li>Dynamic extraction consumes explicit traces and reports actual evidence counts.
+  Incremental reuse binds effective dynamic inputs and exported artifact bytes;
+  coverage keeps configured XML aliases and reads SQLite/WAL evidence without writes.
+  translation summaries and batch/stream results retain required-stage failures.</li>
+<li>Full and release gates share one command registry without excluding slow/property
+  tests. Render publication binds declared input and output bytes while retaining
+  its local-only evidence limits. Selected CI consumers use pinned shared setup.</li>
+<li>
+<p>Optional GNN calls use independently qualified fresh workers, retaining current
+  invocation/session/artifact checks. Source-only admission is not installed-origin,
+  scientific, isolation, licensing or release qualification. Fresh multiprocessing
+  workers retain admission; CLI/audit success rejects worker postflight errors.
+  The pinned warning-exit contract requires a complete finalized source receipt;
+  partial success and qualification failures remain errors.
+  PDF replacement keeps the prior published pathname live until atomic replacement.</p>
+</li>
+<li>
+<p>The optional GNN integration now pins the exact published v5.0.3 source commit
   (<code>8f293d9ba810e6eda5c09842d9c7ed9ffa5f92c1</code>) instead of the v5.0.1 commit, and
   <code>uv.lock</code> mirrors the new revision. Installed-source identity, the bridge
   version, and the upstream single-file validators were re-established against
   the new pin; <code>docs/evaluation/gnn_v5_0_3_compatibility.json</code> records the
   collected identity, validator and per-step results for it, and the earlier
-  v5.0.1 receipt and the 4.1.0 results remain dated history.</li>
+  v5.0.1 receipt and the 4.1.0 results remain dated history.</p>
+</li>
 </ul>
 <h2 id="080-2026-10-27">[0.8.0] - 2026-10-27</h2>
 <h3 id="added">Added</h3>
@@ -13941,7 +13992,7 @@ Format follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</
 <h2 id="060-2026-05-18">[0.6.0] - 2026-05-18</h2>
 <h3 id="changed_2">Changed</h3>
 <ul>
-<li>Version bumped to 0.6.0 (<code>cogant.__version__</code>); <code>manuscript/config.yaml</code> aligned to 0.6.0.</li>
+<li>Version bumped to 0.6.0 (<code>cogant.__version__</code>); <code>docs/manuscript/config.yaml</code> aligned to 0.6.0.</li>
 </ul>
 <h3 id="fixed-audit-driven-fidelity-pass-2026-05-18">Fixed (audit-driven fidelity pass, 2026-05-18)</h3>
 <ul>
@@ -13964,7 +14015,7 @@ Format follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</
 <li>Out-of-date <code>projects_in_progress/cogant</code> path references corrected to
   <code>projects/working/cogant</code> across active docs, scripts, and tooling.</li>
 <li>Generated the missing <code>output/claim_ledger.md</code> snapshot referenced by
-  <code>manuscript/S06_appendix_source_references.md</code> (manuscript link checker now clean).</li>
+  <code>docs/manuscript/S06_appendix_source_references.md</code> (manuscript link checker now clean).</li>
 </ul>
 <h2 id="051-2026-05-09">[0.5.1] - 2026-05-09</h2>
 <h3 id="added-wave-21-2026-05-09">Added (wave-21, 2026-05-09)</h3>
@@ -14052,7 +14103,7 @@ Format follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</
   parity), wired into <code>tools/manuscript_figures.py</code> as
   <code>cogant_rule_family_ablation.png</code> (curated copy + synthesized
   <code>.figure.json</code> sidecar; strict figure-copy passes at 14 figures, 0
-  missing, 0 metadata failures), and referenced from <code>manuscript/09_ablation.md</code>
+  missing, 0 metadata failures), and referenced from <code>docs/manuscript/09_ablation.md</code>
   as <code>@fig:cogant-rule-family-ablation</code>. No-mocks tests in
   <code>tests/unit/test_viz_ablation.py</code> (valid-PNG, byte-determinism, real
   shipped METRICS.yaml). Closes the gap where iteration-2 produced measured
@@ -14060,14 +14111,14 @@ Format follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</
 </ul>
 <h3 id="fixed_2">Fixed</h3>
 <ul>
-<li><strong><code>manuscript/09_ablation.md</code> <code>requests_lib</code> matrix-fallback A-rows was a
+<li><strong><code>docs/manuscript/09_ablation.md</code> <code>requests_lib</code> matrix-fallback A-rows was a
   wrong hardcoded literal.</strong> The cell read <code>30 / 36</code> while
   <code>ablation.matrix_fallback.requests_lib.a_rows_uniform</code> in <code>METRICS.yaml</code>
   is <code>32</code>. <code>requests_lib</code> was the only matrix-fallback row left fully
   hand-maintained; it is now tokenized (<code>{{ABLATION_REQUESTS_LIB_A_ROWS_UNIFORM/_TOTAL}}</code>
   registered in <code>tools/manuscript_vars.py</code>, alongside the pre-existing
   C-entries tokens) so it can no longer drift.</li>
-<li><strong><code>manuscript/98_notation_supplement.md</code> undercounted <code>MappingKind</code>.</strong> It
+<li><strong><code>docs/manuscript/98_notation_supplement.md</code> undercounted <code>MappingKind</code>.</strong> It
   called the formal <span class="arithmatex">\(\mathcal{K}_M\)</span> list "Full ... (11 kinds)" while the
   code <code>MappingKind</code> enum in <code>cogant.schemas.semantic</code> has <strong>14</strong> members.
   Reworded to distinguish the 11-kind <em>formal</em> alphabet from the 14-member
@@ -14094,14 +14145,14 @@ Format follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</
   as a step in <code>regenerate_metrics.py</code>. Deterministic; no-mocks test
   (<code>tests/test_regenerate_ablation.py</code>) including a positive control that
   proves <code>rule_filter</code> genuinely restricts the rule set. Rule-family,
-  fixpoint, and matrix-fallback tables in <code>manuscript/09_ablation.md</code> now
+  fixpoint, and matrix-fallback tables in <code>docs/manuscript/09_ablation.md</code> now
   resolve from <code>{{ABLATION_*}}</code> placeholders — closes the open
   ablation-regeneration backlog item (manuscript ablation numbers are no
   longer hand-edited).</li>
 </ul>
 <h3 id="erratum">Erratum</h3>
 <ul>
-<li><strong><code>manuscript/09_ablation.md</code> rule-family ablation numbers were
+<li><strong><code>docs/manuscript/09_ablation.md</code> rule-family ablation numbers were
   hand-reconstructed and materially inaccurate.</strong> Replacing them with
   measured values from the new harness corrected, on the <code>flask_app</code>
   fixture: control family <strong>−5 CONTEXT → measured net Δ 0</strong>; behavioural

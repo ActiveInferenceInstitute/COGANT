@@ -13,7 +13,7 @@
       
       
       
-        <link rel="prev" href="../commands/">
+        <link rel="prev" href="../inspect_run/">
       
       
         <link rel="next" href="../usage_examples/">
@@ -2822,6 +2822,34 @@
     
   
     Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
   
 
     
@@ -12131,7 +12159,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12159,7 +12187,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12187,7 +12215,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12215,7 +12243,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12243,7 +12271,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12271,7 +12299,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12299,7 +12327,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12327,7 +12355,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12355,7 +12383,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12383,7 +12411,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12411,7 +12439,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12439,7 +12467,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12599,7 +12627,8 @@
   <h1>Command Index</h1>
 
 <h2 id="command-index">Command index</h2>
-<p><code>cogant --help</code> is the authoritative source. <a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/py/cogant/cli/main.py"><code>py/cogant/cli/main.py</code></a> currently registers 26 top-level commands directly on the Typer app, plus <code>plugin</code> and <code>migrate</code> sub-typers for 29 leaf commands total.</p>
+<p>Run <code>cogant --help</code> to list the direct commands and groups in your installation.
+Use <code>cogant COMMAND --help</code> for argument names and defaults.</p>
 <table>
 <thead>
 <tr>
@@ -12622,7 +12651,7 @@
 </tr>
 <tr>
 <td><code>extract-static</code></td>
-<td>Run static analysis only (AST, type inference, symbol tables).</td>
+<td>Summarize Python modules and symbols. Use <code>--output</code> to export artifacts.</td>
 </tr>
 <tr>
 <td><code>extract-dynamic</code></td>
@@ -12638,7 +12667,11 @@
 </tr>
 <tr>
 <td><code>analyze</code></td>
-<td>Canonical pipeline entry point with first-class <code>--incremental &lt;git-ref&gt;</code> support and incremental cache.</td>
+<td>Run the analysis pipeline with optional incremental reuse of an unchanged snapshot.</td>
+</tr>
+<tr>
+<td><code>infer</code></td>
+<td>Run the matrices from a GNN model and produce an <a href="../../api/inference/">inference trace</a>.</td>
 </tr>
 <tr>
 <td><code>statespace</code></td>
@@ -12650,7 +12683,7 @@
 </tr>
 <tr>
 <td><code>export-gnn</code></td>
-<td>Re-export a previously generated GNN bundle in a different format (<code>all</code>, <code>markdown</code>, <code>json</code>).</td>
+<td>Re-export an existing bundle as JSON, a Markdown summary or both.</td>
 </tr>
 <tr>
 <td><code>render</code></td>
@@ -12662,7 +12695,11 @@
 </tr>
 <tr>
 <td><code>validate</code></td>
-<td>Validate a bundle JSON, a run directory, or a <code>gnn_package/</code> (runs <code>GNNValidator</code>).</td>
+<td>Check the structure of a saved bundle or validate a GNN package.</td>
+</tr>
+<tr>
+<td><code>inspect-run</code></td>
+<td><a href="../inspect_run/">Inspect a saved run</a>, compare a baseline and optionally verify exported files.</td>
 </tr>
 <tr>
 <td><code>diff</code></td>
@@ -12686,15 +12723,15 @@
 </tr>
 <tr>
 <td><code>analyze-graph</code></td>
-<td>Run the graph-construction stage and print adjacency summary.</td>
+<td>Load or build a program graph and report metrics, centrality, cycles and hotspots.</td>
 </tr>
 <tr>
 <td><code>visualize</code></td>
-<td>Render interactive SVG/HTML visualizations of program graph and matrices.</td>
+<td>Render a graph as Mermaid, PNG, SVG, PDF or HTML.</td>
 </tr>
 <tr>
 <td><code>export</code></td>
-<td>Export a GNN bundle to a specified format (<code>json</code>, <code>jsonl</code>, <code>parquet</code>, <code>graphml</code>).</td>
+<td>Write graph exports and a manifest for the requested formats.</td>
 </tr>
 <tr>
 <td><code>reverse</code></td>
@@ -12702,7 +12739,7 @@
 </tr>
 <tr>
 <td><code>roundtrip</code></td>
-<td>Verify forward-reverse-forward round-trip isomorphism.</td>
+<td>Measure role preservation and check strict structural invariants separately.</td>
 </tr>
 <tr>
 <td><code>version</code></td>
@@ -12713,16 +12750,20 @@
 <td>Re-run the Active Inference Institute 25-step upstream GNN pipeline (<code>python -m gnn.main</code>, optional <code>upstream</code> extra) on an existing <code>gnn_package/</code> directory.</td>
 </tr>
 <tr>
+<td><code>finite</code></td>
+<td><a href="../../api/finite_models/">Compile and verify authored finite models</a> with <code>finite compile</code> and <code>finite verify</code>.</td>
+</tr>
+<tr>
 <td><code>plugin</code></td>
 <td>Manage and inspect COGANT plugins (subcommands: <code>list</code>, <code>info</code>).</td>
 </tr>
 <tr>
 <td><code>migrate</code></td>
-<td>Migrate GNN files to the current schema version (single default leaf under the <code>migrate</code> sub-typer).</td>
+<td>Use <code>cogant migrate migrate PATH</code> to update the GNN header.</td>
 </tr>
 </tbody>
 </table>
-<p>See <a href="../commands/">Commands</a> for full per-command argument and flag documentation.</p>
+<p>See <a href="../commands/">Commands</a> for examples and <a href="../../cli_reference/">CLI reference</a> for options and exit codes.</p>
 
 
 

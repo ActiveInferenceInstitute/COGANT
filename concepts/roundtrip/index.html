@@ -2977,6 +2977,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -12212,7 +12240,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12240,7 +12268,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12268,7 +12296,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12296,7 +12324,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12324,7 +12352,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12352,7 +12380,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12380,7 +12408,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12408,7 +12436,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12436,7 +12464,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12464,7 +12492,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12492,7 +12520,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12520,7 +12548,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12784,7 +12812,7 @@ ledger that determines the current v0.6 roundtrip status.</p>
 <p><strong>State space to A/B/C/D matrices.</strong> The <a href="../active_inference/">matrix builder</a> counts evidence edges and normalizes to produce well-formed probability distributions. The result is a complete Active Inference model.</p>
 </li>
 <li>
-<p><strong>Matrices to GNN markdown.</strong> The <code>GNNMarkdownFormatter</code> emits a GNN file (COGANT schema <code>GNN v2.0.0</code>, checked against the pinned upstream v5.1.0 validator) with the required <code>StateSpaceBlock</code>, <code>Connections</code>, <code>InitialParameterization</code>, <code>Equations</code>, <code>Time</code>, <code>ActInfOntologyAnnotation</code>, <code>ModelParameters</code>, <code>Footer</code>, and <code>Signature</code> sections.</p>
+<p><strong>Matrices to GNN markdown.</strong> The <code>GNNMarkdownFormatter</code> emits a GNN file (<code>GNNVersionAndFlags</code> value <code>GNN v1</code>; COGANT schema <code>cogant_schema: 2.0.0</code> under <code>ModelParameters</code>; checked against the pinned upstream v5.1.0 validator) with the required <code>StateSpaceBlock</code>, <code>Connections</code>, <code>InitialParameterization</code>, <code>Equations</code>, <code>Time</code>, <code>ActInfOntologyAnnotation</code>, <code>ModelParameters</code>, <code>Footer</code>, and <code>Signature</code> sections.</p>
 </li>
 <li>
 <p><strong>GNN package.</strong> The <code>GNNPackageBuilder</code> writes <code>model.gnn.md</code>, <code>model.gnn.json</code>, satellite matrix files, the <a href="../markov_blanket/">Markov blanket</a> partition, and provenance metadata into a self-contained directory.</p>
@@ -12795,33 +12823,28 @@ and validation status needed to inspect what was preserved and what was approxim
 file is not a behavioral proof of the source code; it is a structured export of the extracted
 program graph, semantic mappings, state-space model, and matrix defaults.</p>
 <h2 id="reverse-gnn-to-code">Reverse: GNN to code</h2>
-<p>The reverse pipeline reads a GNN package and synthesizes a Python package that, when analyzed by a forward run, is compared against the original GNN through the v0.6 invariant ledger. The implementation in <code>py/cogant/reverse/</code> is exposed through the <code>cogant reverse</code> and <code>cogant roundtrip</code> CLI subcommands and emits POLICY / CONTEXT scaffolding proportional to the origin GNN's role counts:</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># doctest: +SKIP  # requires a pre-generated GNN package on disk</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">cogant.gnn.runner</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_gnn_package</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">cogant.simulate.runner</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulationRunner</span>
-
-<span class="c1"># Load a forward-produced GNN package</span>
-<span class="n">gnn</span> <span class="o">=</span> <span class="n">load_gnn_package</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"output/calculator/gnn_package"</span><span class="p">))</span>
-
-<span class="c1"># The matrices define the synthesized package's behavior</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Hidden states:"</span><span class="p">,</span> <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">gnn</span><span class="o">.</span><span class="n">state_space</span><span class="o">.</span><span class="n">variables</span><span class="o">.</span><span class="n">values</span><span class="p">()])</span>
-<span class="c1"># ['display', 'accumulator', 'history_len']</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Observations:"</span><span class="p">,</span> <span class="p">[</span><span class="n">o</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">gnn</span><span class="o">.</span><span class="n">state_space</span><span class="o">.</span><span class="n">observations</span><span class="o">.</span><span class="n">values</span><span class="p">()])</span>
-<span class="c1"># ['get_display', 'get_history', 'assert_display']</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Actions:"</span><span class="p">,</span> <span class="p">[</span><span class="n">a</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">gnn</span><span class="o">.</span><span class="n">state_space</span><span class="o">.</span><span class="n">actions</span><span class="o">.</span><span class="n">values</span><span class="p">()])</span>
-<span class="c1"># ['_execute_operation']</span>
+<p>There are two useful outputs. The ordinary reverse synthesizer builds the
+matrix runtime for simulation. Its helper functions, methods and modules
+can give it a different graph from the source. Repository verification also
+reconstructs a <strong>structural projection</strong> when the saved GNN contains enough
+information. These Python declarations model the observed static
+relationships. They do not implement the original algorithms.</p>
+<p>For a single module with unique names, <code>gnn-tables</code> can recover declarations
+directly from the existing coverage and connection tables. If display
+truncation, homonyms, asynchronous code or multiple modules require more
+information, a supported repository roundtrip adds a bounded
+<code>cogant-structure-v1</code> record. It carries scoped names and relationships,
+without source bodies or semantic assignments. Unsupported inputs follow
+the ordinary runtime path.</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>cogant<span class="w"> </span>roundtrip<span class="w"> </span>examples/control_positive/calculator<span class="w"> </span>--output<span class="w"> </span>output/shape<span class="w"> </span>--json<span class="w"> </span>--require-strict
+uv<span class="w"> </span>run<span class="w"> </span>cogant<span class="w"> </span>roundtrip<span class="w"> </span>examples/control_positive/calculator<span class="w"> </span>--output<span class="w"> </span>output/runtime<span class="w"> </span>--json<span class="w"> </span>--runtime-only
 </code></pre></div>
-<p>The synthesized <code>code'</code> has:</p>
-<ul>
-<li>One class per hidden-state cluster (each mutable attribute group becomes a class)</li>
-<li>One method per action (each ACTION mapping becomes a method that writes to the state variables it is connected to in the B matrix)</li>
-<li>One getter per observation (each OBSERVATION mapping becomes a read-only method)</li>
-<li>Module-level constants for preferences and priors (C and D vectors)</li>
-</ul>
-<p>The synthesized code is not a copy of the original -- it is a <strong>minimal implementation</strong> that preserves the generative model structure. Variable names come from the GNN labels, not the original source.</p>
+<p>Check <code>synthesis_mode</code> first. In structural modes, <code>projection_path</code> identifies
+the Python tree that was independently analyzed. The runnable package
+remains at <code>package_path</code>. The runtime-only option measures the package itself.
+The mode is selected before scoring. Normal CLI success uses the configured
+role threshold. The strict option also requires structural success and
+successful generated-code checks. See the <a href="../../evaluation/ROUNDTRIP_EVAL/">paired evaluation</a>.</p>
 <h2 id="the-roundtrip-measure">The roundtrip measure</h2>
 <p>How do you know the roundtrip worked? COGANT defines the role-preservation fidelity metric as:</p>
 <div class="highlight"><pre><span></span><code>s_role = mean_role min(count_original[role], count_resynthesized[role])
@@ -12832,9 +12855,9 @@ program graph, semantic mappings, state-space model, and matrix defaults.</p>
 <ol>
 <li><strong>State-space shape preservation</strong> — same hidden-state, observation, and action dimensions.</li>
 <li><strong>A/B/C/D matrix preservation</strong> — same matrix shapes and value deltas within tolerance.</li>
-<li><strong>GNN-section preservation</strong> — same required section coverage and comparable section content.</li>
-<li><strong>Program-graph preservation</strong> — same node/edge counts and edge-kind distributions.</li>
-<li><strong>Generated-code health</strong> — synthesized package imports, compiles, and passes smoke checks.</li>
+<li><strong>GNN-section preservation</strong> — matching section inventories and preserved factor parameters.</li>
+<li><strong>Program-graph preservation</strong> — a bijection preserving node types, directed endpoints, edge types and multiplicities.</li>
+<li><strong>Generated-code health</strong> — compile the synthesized code and report available runtime smoke checks separately.</li>
 </ol>
 <p>Strict <code>STRUCTURALLY_ISOMORPHIC</code> status requires those ledger checks in addition to role preservation (canonical source <code>cogant/evaluation/METRICS.yaml</code>).</p>
 <blockquote>

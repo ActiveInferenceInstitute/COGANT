@@ -2833,6 +2833,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -12068,7 +12096,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12096,7 +12124,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12124,7 +12152,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12152,7 +12180,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12180,7 +12208,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12208,7 +12236,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12236,7 +12264,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12264,7 +12292,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12292,7 +12320,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12320,7 +12348,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12348,7 +12376,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12376,7 +12404,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12567,60 +12595,10 @@ in:</p>
 <li><a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/METRICS.yaml"><code>evaluation/METRICS.yaml</code></a></li>
 </ul>
 <h2 id="current-release-metrics">Current Release Metrics</h2>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th style="text-align: right;">Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Version</td>
-<td style="text-align: right;">0.6.0</td>
-</tr>
-<tr>
-<td>Tests</td>
-<td style="text-align: right;">9,687 passing / 0 failing / 4 skipped</td>
-</tr>
-<tr>
-<td>Coverage</td>
-<td style="text-align: right;">95.55%</td>
-</tr>
-<tr>
-<td>mypy strict errors</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>ruff violations</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>Translation rules</td>
-<td style="text-align: right;">22</td>
-</tr>
-<tr>
-<td>Roundtrip targets</td>
-<td style="text-align: right;">24</td>
-</tr>
-<tr>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">24</td>
-</tr>
-<tr>
-<td>DRIFT</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>FAILED</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>Strict structural isomorphism</td>
-<td style="text-align: right;">0</td>
-</tr>
-</tbody>
-</table>
+<p>Use <code>package.version</code>, <code>testing</code> and <code>pipeline</code> in the linked <code>METRICS.yaml</code>
+for the revision identified by <code>generator_git_sha</code>. See the
+<a href="../ROUNDTRIP_EVAL/">roundtrip report</a> for the native score and status
+distribution. The filename is retained for existing links.</p>
 <h2 id="current-release-claim">Current Release Claim</h2>
 <p>COGANT supports a scoped artifact-generation claim for supported Python
 repositories and fixture-level role preservation. It does not claim strict
@@ -12629,7 +12607,7 @@ probabilities, or held-out generalization.</p>
 <h2 id="release-gates">Release Gates</h2>
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>--directory<span class="w"> </span>cogant<span class="w"> </span>pytest<span class="w"> </span>tests/<span class="w"> </span>-q
 uv<span class="w"> </span>run<span class="w"> </span>--directory<span class="w"> </span>cogant<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>py/cogant<span class="w"> </span>tests
-uv<span class="w"> </span>run<span class="w"> </span>--directory<span class="w"> </span>cogant<span class="w"> </span>mypy<span class="w"> </span>py/cogant
+python<span class="w"> </span>run_gate.py<span class="w"> </span>types
 uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tools/check_metrics_fresh.py
 uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tools/audit_docs_constants.py
 uv<span class="w"> </span>run<span class="w"> </span>--directory<span class="w"> </span>cogant<span class="w"> </span>python<span class="w"> </span>docs/verify_doc_links.py

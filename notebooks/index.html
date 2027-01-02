@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../cli/command_index/" class="md-nav__link">
         
   
@@ -12135,10 +12163,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ipynb-md-pairing" class="md-nav__link">
+  <a href="#updating-a-notebook-and-its-markdown-export" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .ipynb / .md pairing
+        Updating a notebook and its Markdown export
       
     </span>
   </a>
@@ -12179,7 +12207,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12207,7 +12235,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12235,7 +12263,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12263,7 +12291,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12291,7 +12319,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12319,7 +12347,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12347,7 +12375,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12375,7 +12403,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12403,7 +12431,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12431,7 +12459,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12459,7 +12487,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12487,7 +12515,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12649,10 +12677,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ipynb-md-pairing" class="md-nav__link">
+  <a href="#updating-a-notebook-and-its-markdown-export" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .ipynb / .md pairing
+        Updating a notebook and its Markdown export
       
     </span>
   </a>
@@ -12706,7 +12734,7 @@
 <tbody>
 <tr>
 <td><a href="01_forward_pipeline/">01 Forward Pipeline</a></td>
-<td>Code -&gt; GNN forward pipeline walkthrough. Background: <a href="../concepts/program_graph/">program graph</a>, <a href="../concepts/role_assignment/">role assignment</a></td>
+<td>Scan Python source and inspect a program graph. Background: <a href="../concepts/program_graph/">program graph</a>, <a href="../concepts/role_assignment/">role assignment</a></td>
 <td>Beginner</td>
 </tr>
 <tr>
@@ -12721,7 +12749,7 @@
 </tr>
 <tr>
 <td><a href="04_roundtrip/">04 Roundtrip</a></td>
-<td>Full forward + reverse roundtrip verification. Background: <a href="../concepts/roundtrip/">roundtrip</a>, <a href="../concepts/markov_blanket/">Markov blanket</a></td>
+<td>Measure role preservation and inspect graph and matrix differences. Background: <a href="../concepts/roundtrip/">roundtrip</a>, <a href="../concepts/markov_blanket/">Markov blanket</a></td>
 <td>Intermediate</td>
 </tr>
 <tr>
@@ -12731,17 +12759,17 @@
 </tr>
 <tr>
 <td><a href="06_plugin_authoring/">06 Plugin Authoring</a></td>
-<td>Authoring a parser/exporter plugin. Background: <a href="../api/plugin_api/">plugin API</a>, <a href="../rules/overview/">rules overview</a></td>
+<td>Implement a parser and inspect plugin discovery. Background: <a href="../api/plugin_api/">plugin API</a>, <a href="../rules/overview/">rules overview</a></td>
 <td>Advanced</td>
 </tr>
 <tr>
 <td><a href="07_real_world_flask/">07 Real-World Flask</a></td>
-<td>End-to-end run against a real Flask application</td>
+<td>Inspect structural kinds and semantic roles in a Flask-style fixture</td>
 <td>Intermediate</td>
 </tr>
 <tr>
 <td><a href="08_constraint_authoring/">08 Constraint Authoring</a></td>
-<td>Authoring CONSTRAINT-class translation rules</td>
+<td>Measure how adding a validation function changes constraint mappings</td>
 <td>Advanced</td>
 </tr>
 <tr>
@@ -12756,12 +12784,12 @@
 </tr>
 <tr>
 <td><a href="11_inference_learning/">11 Inference Learning</a></td>
-<td>Learning from human review feedback to refine the rule set</td>
+<td>Update a model prior across five episodes and inspect free energy</td>
 <td>Advanced</td>
 </tr>
 <tr>
 <td><a href="12_cross_language/">12 Cross Language</a></td>
-<td>Cross-language roundtrip and analysis</td>
+<td>Compare role assignments across JavaScript and Python parsers</td>
 <td>Advanced</td>
 </tr>
 </tbody>
@@ -12777,21 +12805,20 @@
 <li><a href="08_constraint_authoring/">08 Constraint Authoring</a>, <a href="11_inference_learning/">11 Inference Learning</a>, <a href="12_cross_language/">12 Cross Language</a> — advanced topics.</li>
 </ol>
 <h2 id="running-the-notebooks">Running the notebooks</h2>
-<div class="highlight"><pre><span></span><code><span class="c1"># COGANT is not on PyPI yet, and pyproject.toml defines no `notebooks` extra;</span>
-<span class="c1"># install from a checkout and add Jupyter:</span>
-uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span>all
-uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>jupyterlab
-jupyter<span class="w"> </span>lab<span class="w"> </span>docs/notebooks/
+<p>From the <code>cogant/</code> package directory, start JupyterLab with the visualization and parser dependencies.</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>viz<span class="w"> </span>--extra<span class="w"> </span>multilang<span class="w"> </span>--with<span class="w"> </span>pyyaml<span class="w"> </span>--with<span class="w"> </span>jupyterlab<span class="w"> </span>--with<span class="w"> </span>ipykernel<span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>docs/notebooks/
 </code></pre></div>
-<h2 id="ipynb-md-pairing"><code>.ipynb</code> / <code>.md</code> pairing</h2>
-<p>Every notebook is checked in as both an <code>.ipynb</code> (executable source) and a
-matching <code>.md</code> (rendered export for the MkDocs site). The <code>.md</code> is a
-derived artifact — do not hand-edit it. To regenerate after changing a
-notebook:</p>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>jupyter<span class="w"> </span>nbconvert<span class="w"> </span>--to<span class="w"> </span>markdown<span class="w"> </span>docs/notebooks/NN_slug.ipynb
+<p>Open a notebook and choose <strong>Restart Kernel and Run All Cells</strong>.
+The examples resolve fixtures from the checkout and use temporary directories for generated packages.
+Each notebook runs independently. The JavaScript example requires the tree-sitter grammar from the <code>multilang</code> extra.</p>
+<h2 id="updating-a-notebook-and-its-markdown-export">Updating a notebook and its Markdown export</h2>
+<p>Edit the <code>.ipynb</code> source. Run every cell with a fresh kernel and inspect the assertions and plots.
+Keep the text results and remove timing metadata, local paths and embedded chart images before committing.
+The plotting code displays the charts in Jupyter. The Markdown pages show the corresponding values in text.</p>
+<p>Generate the matching Markdown file from the saved notebook. Substitute the name of the notebook you changed.</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>--with<span class="w"> </span>nbconvert<span class="w"> </span>jupyter<span class="w"> </span>nbconvert<span class="w"> </span>--to<span class="w"> </span>markdown<span class="w"> </span>docs/notebooks/01_forward_pipeline.ipynb
 </code></pre></div>
-<p>Commit both files together so the MkDocs site and the executable source
-stay in sync.</p>
+<p>Commit both files together. Make corrections in the notebook and regenerate the Markdown.</p>
 <h2 id="related-modules">Related modules</h2>
 <ul>
 <li><a href="../tutorials/">../tutorials/README.md</a> — prose walkthroughs of

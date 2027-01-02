@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -12251,7 +12279,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12279,7 +12307,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12307,7 +12335,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12335,7 +12363,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12363,7 +12391,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12391,7 +12419,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12419,7 +12447,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12447,7 +12475,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12475,7 +12503,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12503,7 +12531,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12531,7 +12559,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12559,7 +12587,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12835,23 +12863,32 @@
 
 
 <h1 id="gnn-spec-validation-report">GNN Spec Validation Report</h1>
-<p>Date: 2026-06-12; current upstream compatibility refreshed 2026-11-12 for the pinned v5.1.0 release (v5.0.3 superseded). Historical grammar fixes and dated observations below retain their original release context.</p>
+<p>The <a href="../GNN_UPSTREAM_AUDIT_SURFACE/">upstream audit surface</a> records the
+current pin and scope of the conformance probe. Dated receipts below apply
+only to the revisions and checks named in each report.</p>
 <h2 id="upstream-validator">Upstream Validator</h2>
-<p><strong>Installed as an optional git-pinned extra.</strong> COGANT can validate against the Active Inference Institute's <code>generalized-notation-notation</code> package through the optional <code>upstream</code> extra (<code>uv sync --extra upstream</code>; not part of <code>all</code>). The extra pins the exact published v5.1.0 commit <code>75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf</code> in <code>cogant/pyproject.toml</code>, mirrored in <code>uv.lock</code>. <code>.github/gnn-pin.json</code> is the single statement of the expected revision — <code>python -m gnn.importers check</code> validates it from the prepared environment, the conformance probe rejects an installed PEP 610 commit that differs from it, and the release-integrity audit keeps the extra and the lock in agreement. Distribution version, <code>gnn.__version__</code>, the bridge and the installed PEP 610 record all name <code>5.1.0</code> and the pinned commit. The <a href="../GNN_UPSTREAM_AUDIT_SURFACE/">upstream audit surface</a> states the current compatibility scope; the <a href="../gnn_v5_0_3_compatibility.json">v5.0.3 receipt</a> remains a dated record collected on the previous pin, and the <a href="../gnn_v5_0_1_compatibility.json">v5.0.1 receipt</a> an older one. The <code>GNN v2.0.0</code> value COGANT writes under <code>## GNNVersionAndFlags</code> is COGANT's own schema identifier (<code>cogant.schema.versions.CURRENT_GNN_VERSION</code>), not the upstream package release.</p>
+<p>Run <code>uv sync --extra upstream</code> from the package root to install the optional
+<code>generalized-notation-notation</code> dependency. The
+<a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/.github/gnn-pin.json">reviewed pin</a>
+identifies the expected upstream revision. The conformance probe verifies
+the installed source commit, and the release-integrity check compares the
+dependency declaration with <code>cogant/uv.lock</code>. The
+<a href="../gnn_v5_0_3_compatibility.json">v5.0.3</a> and
+<a href="../gnn_v5_0_1_compatibility.json">v5.0.1</a> receipts describe earlier runs.</p>
+<p>COGANT writes <code>GNN v1</code> under <code>## GNNVersionAndFlags</code> and its own schema
+identifier <code>cogant_schema: 2.0.0</code> under <code>## ModelParameters</code>. Those identifiers
+are independent of the installed upstream package version.</p>
 <p><strong>Bridge boundary:</strong> COGANT callers must use <code>cogant.gnn.upstream_bridge</code>, not a raw <code>import gnn</code>. GNN &gt;= 4.0 installs the top-level <code>gnn</code> package; the GNN 2.x <code>src.gnn</code> import surface no longer exists. The bridge requires distribution version &gt;= 4.0 and a <code>gnn</code> package owned by <code>generalized-notation-notation</code>, imports it lazily, and maps COGANT's facades onto the upstream GNN &gt;= 4 API: <code>validate_gnn_syntax</code> (level <code>standard</code>), <code>validate_gnn_source</code>, and <code>check_gnn_file_structure</code>. The 25-step pipeline runs as one <code>python -m gnn.main --only-steps …</code> invocation.</p>
 <p><strong>Reference implementation used:</strong> COGANT's own <code>GNNValidator</code> in <code>py/cogant/gnn/validator.py</code>, cross-referenced against the pinned upstream release:
 - Upstream validator: <code>gnn.validate_gnn_syntax</code> at the <code>standard</code> and <code>strict</code> levels (<code>src/gnn/schema_validator/</code> in the upstream repository)
 - Upstream pipeline acceptance steps: <code>3_gnn</code>, <code>5_type_checker</code> (<code>src/gnn/type_checker/</code>), and <code>6_validation</code>
 - Canonical example files: <code>input/gnn_files/discrete/two_state_bistable.md</code>, <code>actinf_pomdp_agent.md</code>, <code>simple_mdp.md</code></p>
 <h2 id="spec-source">Spec Source</h2>
-<p>All links below are pinned to the current released source.</p>
-<ul>
-<li>File structure: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf/src/gnn/documentation/file_structure.md</li>
-<li>Punctuation and connection grammar: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf/src/gnn/documentation/punctuation.md</li>
-<li>Schema validator: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf/src/gnn/schema_validator</li>
-<li>Type-checker: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf/src/gnn/type_checker</li>
-<li>Examples: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf/input/gnn_files/discrete</li>
-</ul>
+<p>For source inspection, start with the <a href="../GNN_UPSTREAM_AUDIT_SURFACE/#pinned-upstream-release">pinned upstream release</a>.
+In that checkout, consult <code>src/gnn/documentation/file_structure.md</code>,
+<code>src/gnn/documentation/punctuation.md</code>, <code>src/gnn/schema_validator/</code> and
+<code>src/gnn/type_checker/</code>. The discrete examples live under
+<code>input/gnn_files/discrete/</code>.</p>
 <h2 id="compliance-check">Compliance Check</h2>
 <table>
 <thead>
@@ -12870,7 +12907,7 @@
 <tr>
 <td>Upstream v5.0.3 <code>validate_gnn_syntax</code> on the generated control-positive model</td>
 <td>PASS</td>
-<td>A freshly translated calculator package reported 0 errors at <code>standard</code> and <code>strict</code> on 2026-11-01 against the then-pinned v5.0.3 release (see <a href="../GNN_UPSTREAM_AUDIT_SURFACE/">GNN upstream audit surface</a>); the <code>gnn</code> arm re-runs the same probe at <code>standard</code> and <code>strict</code> on the v5.1.0 pin</td>
+<td>A freshly translated calculator package reported 0 errors at <code>standard</code> and <code>strict</code> on 2026-11-01 against the then-pinned v5.0.3 release (see <a href="../GNN_UPSTREAM_AUDIT_SURFACE/">GNN upstream audit surface</a>); the <code>gnn</code> arm repeats both checks for the configured pin</td>
 </tr>
 <tr>
 <td>StateSpaceBlock variable syntax: <code>NAME[dim,dim,...,type=T]</code></td>
@@ -13024,8 +13061,8 @@ helper <code>tools/gnn_upstream_audit_surface.py</code> builds (<code>--collect<
 audit directory and writes JSON, Markdown, and SVG outputs that keep four claims
 separate:</p>
 <ul>
-<li>pinned upstream version and bridge currentness (expected commit and version
-  derived from <code>cogant/pyproject.toml</code> and <code>cogant/uv.lock</code>);</li>
+<li>upstream source identity and bridge version checked against
+  <code>.github/gnn-pin.json</code>;</li>
 <li>COGANT-owned package validation plus single-file upstream validation of the
   translated model;</li>
 <li>selected upstream all-step execution status, reconciled against what upstream
@@ -13050,7 +13087,10 @@ current results for the pinned release separately from the dated v5.0.1 and
 <p><strong>Raw upstream import bypasses the bridge contract.</strong> A direct <code>import gnn</code> skips the version (&gt;= 4.0) and ownership gates and eagerly pulls in upstream's heavy dependencies. This is intentional containment: COGANT code must call the <code>upstream_*</code> facade functions rather than importing upstream modules directly.</p>
 </li>
 <li>
-<p><strong>Selected upstream execution is narrower than all-step or backend qualification.</strong> The retained v5.0.1 calculator run passed all 20 selected steps with warnings; that lane has not been re-run since the v5.0.3 pin it was collected on. Setup, upstream tests, render, execute, and LLM steps were excluded (<code>1, 2, 11, 12, 13</code>); the explicit skip list prevents prerequisites from re-enabling them. Historical render/execute observations belong to their dated receipts. Optional upstream dependencies still determine what several steps can exercise. Neither a green structural validator nor this selected run qualifies every backend or model.</p>
+<p><strong>Selected upstream execution has limited scope.</strong> The v5.0.1 calculator
+   report recorded 20 selected steps with warnings. It excluded setup, upstream
+   tests, render, execute and LLM steps. The result applies to that release,
+   fixture and environment. Each additional backend requires separate evidence.</p>
 </li>
 <li>
 <p><strong>Variable naming diverges from canonical upstream examples.</strong> Upstream simple models use flat names (<code>s</code>, <code>o</code>, <code>A</code>, <code>B</code>). COGANT uses factor-indexed names (<code>s_f0</code>, <code>o_m0</code>, <code>A_m0</code>, <code>B_f0</code>). This is valid per the spec (alphanumeric + underscore allowed) and is intentional for multi-factor support. No change needed, but it may cause semantic mismatch warnings if the upstream type-checker expects single-letter names in <code>ActInfOntologyAnnotation</code>.</p>

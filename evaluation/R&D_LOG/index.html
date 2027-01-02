@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -12168,7 +12196,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12196,7 +12224,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12224,7 +12252,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12252,7 +12280,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12280,7 +12308,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12308,7 +12336,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12336,7 +12364,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12364,7 +12392,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12392,7 +12420,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12420,7 +12448,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12448,7 +12476,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12476,7 +12504,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12671,64 +12699,11 @@
 <h1 id="cogant-research-and-development-status">COGANT Research and Development Status</h1>
 <p>This page records the current evaluation posture for release-facing readers.</p>
 <h2 id="current-metrics">Current Metrics</h2>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th style="text-align: right;">Value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Version</td>
-<td style="text-align: right;">0.8.0</td>
-</tr>
-<tr>
-<td>Tests</td>
-<td style="text-align: right;"><code>testing.test_count_*</code> in <a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/METRICS.yaml">METRICS.yaml</a></td>
-</tr>
-<tr>
-<td>Coverage</td>
-<td style="text-align: right;"><code>testing.coverage_percent</code> in METRICS.yaml</td>
-</tr>
-<tr>
-<td>mypy strict errors</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>ruff violations</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>Runner stages</td>
-<td style="text-align: right;">10</td>
-</tr>
-<tr>
-<td>Translation rules</td>
-<td style="text-align: right;">22</td>
-</tr>
-<tr>
-<td>Roundtrip targets</td>
-<td style="text-align: right;">24</td>
-</tr>
-<tr>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">24</td>
-</tr>
-<tr>
-<td>DRIFT</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>FAILED</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>Strict structural isomorphism</td>
-<td style="text-align: right;">0</td>
-</tr>
-</tbody>
-</table>
+<p><a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/METRICS.yaml"><code>METRICS.yaml</code></a>
+records the package version, source revision, tests, coverage, lint,
+typing and pipeline configuration for the measured run. See the
+<a href="../ROUNDTRIP_EVAL/">roundtrip report</a> for native fixture scores and
+strict structural results.</p>
 <h2 id="current-gate-status">Current Gate Status</h2>
 <table>
 <thead>
@@ -12752,7 +12727,7 @@
 </tr>
 <tr>
 <td>Strict structural roundtrip</td>
-<td>No current ledger row meets the strict contract</td>
+<td><a href="../ROUNDTRIP_EVAL/">Native scores</a> measure fresh graph extraction from a structural projection when available. <a href="../ROUNDTRIP_IMPROVEMENT/">Runtime package synthesis</a> remains separate.</td>
 </tr>
 <tr>
 <td>Dynamic enrichment</td>
@@ -12764,11 +12739,11 @@
 </tr>
 <tr>
 <td>Documentation link integrity</td>
-<td>Verified by <code>docs/verify_doc_links.py</code></td>
+<td>Check with <code>docs/verify_doc_links.py</code> for the candidate</td>
 </tr>
 <tr>
 <td>Manuscript number/citation/crossref checks</td>
-<td>Verified by project tools</td>
+<td>Check the candidate release report</td>
 </tr>
 </tbody>
 </table>
@@ -12776,8 +12751,8 @@
 <ol>
 <li>Promote the existing held-out pilot into a frozen Python repository corpus and rerun the native ledger.</li>
 <li>Add native JS/TS roundtrip rows or keep cross-language results separate.</li>
-<li>Reduce graph, matrix, section, and generated-code deltas enough to earn
-   strict structural successes on the current fixtures.</li>
+<li>Evaluate the contribution of the extended structural record on unseen
+   inputs with a paired runtime-only comparison.</li>
 <li>Document dynamic enrichment end to end with trace fixtures.</li>
 <li>Build a reviewer-labeled corpus for confidence and matrix calibration.</li>
 </ol>

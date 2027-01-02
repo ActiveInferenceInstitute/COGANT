@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -12223,7 +12251,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12251,7 +12279,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12279,7 +12307,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12307,7 +12335,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12335,7 +12363,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12363,7 +12391,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12391,7 +12419,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12419,7 +12447,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12447,7 +12475,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12475,7 +12503,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12503,7 +12531,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12531,7 +12559,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12779,22 +12807,12 @@
 
 
 <h1 id="cogant-cross-language-roundtrip-javascript-observer">COGANT Cross-Language Roundtrip: JavaScript Observer</h1>
-<p>Date: 2026-04-10
-Status: Current diagnostic — separate from release metrics reported by the current native roundtrip ledger
-Companion to: <code>EMPIRICAL_CLAIM.md</code></p>
 <h2 id="claim">Claim</h2>
-<p>The COGANT Galois loop — Code → Program Graph → Semantic Mappings → GNN
-→ synthesized Python package → re-forward — is <strong>not Python-specific</strong>.
-A hand-written JavaScript fixture carrying the same structural
-semantics as <code>zoo/02_observer</code> exercises the tree-sitter-backed JS parser,
-the language-agnostic state-space compiler, and the reverse synthesizer.
-This page is retained as a cross-language diagnostic, not as a current
-release metric: the current public <code>role_preservation_score</code> is the
-symmetric per-role <code>min/max</code> multiset-overlap score, while this older note
-also shows the pre-v0.6 one-sided role-match calculation.</p>
-<p>This extends the empirical claim established in <code>EMPIRICAL_CLAIM.md</code>
-(Python-only) to a second language through the tree-sitter backed JS
-plugin that landed in wave 11 (<code>c9dead2</code>).</p>
+<p>The April 2026 JavaScript Observer study exercised the tree-sitter parser,
+GNN export, Python synthesis and a second forward pass. It recorded a
+one-sided overlap between the JavaScript and synthesized Python roles.
+The <a href="../ROUNDTRIP_EVAL/">native evaluation</a> covers a separate set of
+Python fixtures and uses a symmetric score.</p>
 <h2 id="fixture">Fixture</h2>
 <p><code>examples/zoo/13_js_observer/observer.js</code> — minimal Observer class:</p>
 <div class="highlight"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nx">Observer</span><span class="w"> </span><span class="p">{</span>
@@ -12844,9 +12862,10 @@ plugin that landed in wave 11 (<code>c9dead2</code>).</p>
 next to the source so anything that keys off repo metadata still finds
 an anchor.</p>
 <h2 id="forward-pipeline-js-gnn">Forward Pipeline (JS → GNN)</h2>
-<p>The CLI <code>cogant translate</code> currently walks only Python files (see
-<code>api/orchestration.py::run_static</code>). For the cross-language claim we
-drive the same stages manually through the public library API:</p>
+<p>The integration fixture in <code>tests/integration/test_cross_lang_roundtrip.py</code>
+builds the JavaScript graph with a test helper before invoking the translation,
+compilation and formatting stages. This diagnostic describes that specific
+path.</p>
 <div class="highlight"><pre><span></span><code>observer.js
   → JavaScriptLanguageParser (tree-sitter-javascript)
   → ProgramGraphBuilder      (reuses _build_javascript_graph helper)
@@ -12856,7 +12875,7 @@ drive the same stages manually through the public library API:</p>
   → ProcessExtractor         (ProcessModel)
   → GNNMarkdownFormatter     (model.gnn.md)
 </code></pre></div>
-<p>Measured results:</p>
+<p>The April study recorded the following results.</p>
 <table>
 <thead>
 <tr>
@@ -12914,36 +12933,21 @@ drive the same stages manually through the public library API:</p>
 <div class="highlight"><pre><span></span><code>R1 (JS forward)    = {HIDDEN_STATE: 1, OBSERVATION: 2, ACTION: 2, CONSTRAINT: 1}
 R2 (re-forward)    = {HIDDEN_STATE: 1, OBSERVATION: 8, ACTION: 5,
                       POLICY: 2, CONSTRAINT: 10, CONTEXT: 3}
-compatibility one-sided overlap = 6 / 6 = 1.0000     (pre-v0.6 diagnostic only)
-v0.6 symmetric s_role   = (1 + 2/8 + 2/5 + 1/10 + 0 + 0) / 6 ≈ 0.2917
-threshold          = 0.5 (ROLE_PRESERVED public default)
-roundtrip_status    = not part of the native Python v0.6 release ledger
-tier                = cross-language diagnostic; strict release status deferred
 </code></pre></div>
-<blockquote>
-<p><strong>Note:</strong> The project-wide role-preservation convention is now the symmetric
-per-role <code>min/max</code> multiset-overlap score, where <code>s_role = 1.0</code> means the
-original and synthesized role multisets match exactly. Recorded benchmark
-notes used a one-sided overlap line for
-analysis; this page keeps that compatibility calculation visible but does not treat
-it as a release score. Current release metrics use a native 25-target Python
-fixture ledger with per-row <code>role_preservation_score</code> and invariant status
-fields; strict structural isomorphism is tracked separately and currently
-applies only to <code>roundtrip_strict_minimal</code>.</p>
-</blockquote>
-<p>The reverse pipeline synthesises a Python package with the standard
-eight modules plus an extra <code>context.py</code>:</p>
-<div class="highlight"><pre><span></span><code>__init__.py  act.py  constraints.py  context.py  main.py
-matrices.py  observe.py  policy.py  state.py
+<p>The integration test <code>test_js_forward_reverse_forward_role_match_above_threshold</code>
+divides the multiset intersection by the number of original JS role
+assignments. It requires one-sided overlap greater than 0.5. For the recorded
+counts this gives <code>6 / 6 = 1.0</code>. Each original role is present at least as
+often in R2. The additional synthesized roles do not reduce this measure.</p>
+<p>The native scorer in <code>cogant.reverse.idempotency._role_preservation_score</code>
+averages the smaller count divided by the larger count over the <strong>union</strong>
+of roles. POLICY and CONTEXT appear only in R2 and each contributes zero.
+Applying the symmetric calculation to the same recorded counts gives</p>
+<div class="highlight"><pre><span></span><code>(1 + 2/8 + 2/5 + 1/10 + 0 + 0) / 6 ≈ 0.2917
 </code></pre></div>
-<p>Re-running the forward pipeline on that package recovers every role
-present on the JS side. The multiset on R2 is <em>richer</em> because the
-reverse synthesizer resolves additional ontology-only annotations
-(POLICY from <code>G=ExpectedFreeEnergy</code>, CONTEXT from <code>Time</code>, plus the
-per-method constraint expansion) that the JS-side rules never emitted
-to begin with. Under the verifier's multiset intersection rule the
-extras don't penalise the score — what matters is that <em>every</em> JS-side
-role survives the round trip, which it does.</p>
+<p>That value falls below the public threshold of 0.5. It is a calculation on
+the April counts. The JavaScript fixture has no row or release status in
+the native Python ledger.</p>
 <h2 id="active-inference-cycle-10-step-trajectory">Active Inference Cycle (10-step trajectory)</h2>
 <p>Feeding the JS-derived matrices into <code>cogant.runtime.loop.AgentRuntime</code>:</p>
 <div class="highlight"><pre><span></span><code>  t  obs  action     state_dist   free_energy
@@ -12959,150 +12963,32 @@ role survives the round trip, which it does.</p>
   8    0    u_c0        [1.000]     -0.000000
   9    0    u_c0        [1.000]     -0.000000
 </code></pre></div>
-<p>Mean VFE = final VFE = <code>-0.000000</code>. The trajectory is flat because the
-fixture is structurally trivial (one hidden state, uniform C
-preferences), but every step is well-formed: the belief stays on the
-simplex, the chosen action is a valid index, VFE is finite, and no
-exceptions are raised over 10 perception-action cycles. This matches
-the Python <code>zoo/01_simple_state</code> baseline in <code>EMPIRICAL_CLAIM.md</code> and
-is exactly what we expect for a fixture whose sole purpose is to
-demonstrate that the cross-language path works end-to-end.</p>
+<p>The recorded trajectory has a single hidden state and flat preferences.
+It demonstrates that this model could run through the perception-action
+loop. It provides no evidence of how closely the matrices capture the
+JavaScript program's behavior.</p>
 <h2 id="python-twin-comparison">Python Twin Comparison</h2>
-<p>Running the same rule set on <code>examples/zoo/02_observer/sensor.py</code>
-(the Python Observer twin) for reference:</p>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>JS <code>13_js_observer</code></th>
-<th>Py <code>02_observer</code></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Source lines</td>
-<td>≈ 20</td>
-<td>≈ 30</td>
-</tr>
-<tr>
-<td>Program graph nodes</td>
-<td>10</td>
-<td>8</td>
-</tr>
-<tr>
-<td>Program graph edges</td>
-<td>19</td>
-<td>18</td>
-</tr>
-<tr>
-<td>Semantic mappings</td>
-<td>6</td>
-<td>5</td>
-</tr>
-<tr>
-<td>Role multiset</td>
-<td><code>HS:1 OBS:2 ACT:2 CONS:1</code></td>
-<td><code>HS:1 OBS:3 ACT:1</code></td>
-</tr>
-<tr>
-<td>Name overlap (normalised)</td>
-<td>—</td>
-<td>≈ 75 % with JS symbols</td>
-</tr>
-<tr>
-<td>Roundtrip role preservation</td>
-<td>1.0 (this doc)</td>
-<td>1.0 (<code>EMPIRICAL_CLAIM.md</code>)</td>
-</tr>
-</tbody>
-</table>
-<p>The two fixtures are intentionally different enough to be <em>independent</em>
-evidence of the same claim rather than a mechanical port:</p>
-<ul>
-<li>The JS fixture carries a dedicated <code>checkValid()</code> constraint method
-  with an <code>every(s =&gt; s &gt;= 0)</code> lambda; the Python twin has no explicit
-  invariant, so its role multiset lacks <code>CONSTRAINT</code>.</li>
-<li>The JS fixture has one mutator (<code>update</code>) and one reader
-  (<code>getState</code>); the Python twin has three readers (<code>observe</code>,
-  <code>read_temperature</code>, <code>get_status</code>) and no explicit mutator.</li>
-<li>Both land on exactly one <code>HIDDEN_STATE</code>, confirming the
-  mutating-subsystem rule fires on both languages for the same
-  "class that keeps a piece of private state" pattern.</li>
-</ul>
+<p>The Python fixture <code>examples/zoo/02_observer/sensor.py</code> and JavaScript fixture
+<code>examples/zoo/13_js_observer/observer.js</code> both model an observer. Their
+methods and role populations differ. The JavaScript example includes a
+<code>checkValid()</code> constraint and an <code>update(obs)</code> mutator. See the
+<a href="../ROUNDTRIP_EVAL/">Python fixture table</a> for the measured <code>02_observer</code>
+score and role counts.</p>
 <h2 id="interpretation">Interpretation</h2>
-<p><strong>What survives the cross-language round-trip (structural semantics):</strong></p>
-<ol>
-<li><strong>Hidden state identification.</strong> Both fixtures produce exactly one
-   <code>HIDDEN_STATE</code> mapping on a class that holds mutable private state.
-   The rule ("class whose methods both read and write a private
-   attribute") is pattern-driven, not language-specific.</li>
-<li><strong>Read-only methods → OBSERVATION.</strong> <code>getState()</code> in JS and
-   <code>observe()</code> / <code>read_temperature()</code> / <code>get_status()</code> in Python all
-   get classified as observations. The keyword-match rules (<code>get</code>,
-   <code>read</code>) port cleanly because tree-sitter surfaces JS method names
-   in the same form the Python AST walker does.</li>
-<li><strong>Mutators → ACTION.</strong> <code>update(obs)</code> in JS and any
-   self-assignment in Python both map to <code>ACTION</code> through the
-   mutating-subsystem structural rule.</li>
-<li><strong>Invariant predicates → CONSTRAINT.</strong> JS <code>checkValid()</code> ends up
-   under <code>CONSTRAINT</code> because it returns a boolean on a predicate over
-   <code>this.state</code>. The Python twin doesn't exercise this branch.</li>
-<li><strong>The GNN emission is language-agnostic.</strong> Once the program graph
-   and semantic mappings are in hand the formatter, state-space
-   compiler, and reverse synthesizer have no idea where the graph
-   came from. The current scoring contract still penalizes extra
-   synthesized role counts, so this cross-language page should be read as
-   parser and pipeline evidence rather than as a perfect role-overlap claim.</li>
-</ol>
-<p><strong>What does not survive (and why that's acceptable):</strong></p>
-<ul>
-<li><strong>Matrix magnitudes.</strong> The JS fixture collapses to a single hidden
-  state (<code>n_states=1</code>) because there's only one mutating subsystem.
-  The <code>n_states</code> field in the constructor (<code>new Array(n_states)
-  .fill(…)</code>) is a runtime argument; the static rules can't see it
-  without dynamic analysis, which is (a) disabled here and (b) beyond
-  the scope of a forward rule. This is a calibration issue, not a
-  correctness issue: the matrices are still well-formed, AgentRuntime
-  still accepts them, and the AI cycle still runs.</li>
-<li><strong>Preference gradients.</strong> The Python pipeline has a <code>PreferenceRule</code>
-  that matches docstring / attribute heuristics; the JS fixture has
-  no docstrings (JS comments live outside the symbol table) so the
-  C vector comes out flat. This could be improved by teaching the
-  tree-sitter adapter to surface JSDoc comments.</li>
-<li><strong>Surface-level identifiers.</strong> Method names diverge
-  (<code>getState</code> vs <code>observe</code>) and the synthesized Python package
-  renames everything through GNN slots. Under the Galois framing this
-  is <em>expected</em>: GNN is a lossy projection of program structure onto
-  active-inference roles, so identifiers live only up to role-level
-  equivalence. The 1.0 role-match score is the invariant that holds.</li>
-</ul>
+<p>The example exercises multiple front ends and checks recovery of the
+original role assignments by count. It cannot establish graph identity,
+matrix calibration or cross-language semantic equivalence. In particular,
+the single hidden-state representation does not enumerate every possible
+value of the JavaScript constructor argument.</p>
 <h2 id="reproduction">Reproduction</h2>
-<p>The path is covered by six integration tests:</p>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>tests/integration/test_cross_lang_roundtrip.py<span class="w"> </span>-v<span class="w"> </span>--no-cov
+<p>From the package root, run the integration checks with the optional grammar
+installed.</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>dev<span class="w"> </span>--extra<span class="w"> </span>multilang<span class="w"> </span>pytest<span class="w"> </span>tests/integration/test_cross_lang_roundtrip.py<span class="w"> </span>-v<span class="w"> </span>--no-cov
 </code></pre></div>
-<p>Tests and what each pins:</p>
-<ol>
-<li><code>test_js_fixture_parses_without_error</code> — fixture exists, parser
-   returns no error, class + all four methods surface.</li>
-<li><code>test_js_translation_produces_core_active_inference_roles</code> — at
-   least one <code>HIDDEN_STATE</code>, <code>OBSERVATION</code>, <code>ACTION</code> mapping.</li>
-<li><code>test_js_state_space_and_matrices_are_non_degenerate</code> — A/B/C/D
-   are rectangular, non-empty, and normalised.</li>
-<li><code>test_js_gnn_emission_has_all_canonical_sections</code> — six canonical
-   GNN markdown sections present.</li>
-<li><code>test_js_forward_reverse_forward_role_preservation_score_above_threshold</code> —
-   the full forward → reverse → forward loop recovers a role-match
-   score strictly above 0.5. Currently 1.0.</li>
-<li><code>test_js_agent_runtime_runs_ten_steps_without_exception</code> —
-   <code>AgentRuntime.run_n_steps(10)</code> returns ten well-formed
-   <code>AgentStep</code>s (normalised belief, finite VFE, valid action index).</li>
-</ol>
-<p>All six are <code>@pytest.mark.skipif(not _HAS_JS_PARSER or not
-_GRAMMAR_AVAILABLE, …)</code> so environments without
-<code>tree-sitter-javascript</code> see a descriptive skip rather than a failure.
-Install with <code>uv pip install "tree-sitter&gt;=0.21"
-"tree-sitter-javascript&gt;=0.21" "tree-sitter-python&gt;=0.21"</code> or the
-equivalent <code>cogant[multilang]</code> extras.</p>
+<p>The tests cover parsing, role mappings, matrix shapes, GNN sections,
+one-sided overlap and runtime execution. They can skip when the grammar
+is unavailable. The overlap test checks a lower bound and does not assert
+the exact April counts.</p>
 <h2 id="file-manifest">File Manifest</h2>
 <ul>
 <li><code>examples/zoo/13_js_observer/observer.js</code> — JavaScript Observer fixture</li>

@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../cli/command_index/" class="md-nav__link">
         
   
@@ -12074,7 +12102,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12102,7 +12130,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12130,7 +12158,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12158,7 +12186,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12186,7 +12214,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12214,7 +12242,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12242,7 +12270,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12270,7 +12298,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12298,7 +12326,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12326,7 +12354,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12354,7 +12382,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12382,7 +12410,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -13917,7 +13945,7 @@
 <h3 id="35-what-is-the-long-term-vision">35. What is the long-term vision?</h3>
 <p>COGANT aims to be a bridge between software engineering and Active Inference research:</p>
 <ol>
-<li><strong>Shipped (v0.2–v0.6):</strong> JS/TS parser, Rust PyO3 acceleration, incremental analysis with unchanged-snapshot cache reuse, plugin system, 22 translation rules, role-preservation and strict-invariant roundtrip reporting, static/network analysis, 9-format export, 8-page PDF reports, WebSocket streaming API.</li>
+<li><strong>Shipped (v0.2–v0.6):</strong> JS/TS parser, Rust PyO3 acceleration, incremental analysis with unchanged-snapshot cache reuse, plugin system, 22 translation rules, role-preservation and strict-invariant roundtrip reporting, static/network analysis, 9-format export, 8-page PDF reports, HTTP API.</li>
 <li><strong>Near term (v0.6.x):</strong> Java and Rust parsers, streaming export for &gt;100k-node graphs, intra-procedural type inference, alias analysis.</li>
 <li><strong>Medium term (v0.7.x–v0.9.x):</strong> Dynamic analysis from runtime traces, cross-repository modeling, interprocedural dataflow, VSCode extension, interactive web dashboard.</li>
 <li><strong>Long term (v1.0+):</strong> Codebases as living generative models — continuous CI integration that tracks how a project's Active Inference structure evolves over time, with drift detection when architectural roles shift unexpectedly. Public API freeze, pre-trained GNN node encoder, distributed processing.</li>
@@ -13942,13 +13970,16 @@
 </ul>
 <p>COGANT derives these from program graph edge kinds: READS edges populate A, WRITES/CALLS populate B, CONFIGURATION edges populate C, and the Markov blanket partition seeds D. See <code>docs/theory/active_inference.md</code> for the full derivation.</p>
 <h3 id="38-how-do-i-run-the-fastapi-server">38. How do I run the FastAPI server?</h3>
-<p>Start the server directly from the package entry point:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cogant.server.app</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_app</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">uvicorn</span>
-<span class="n">app</span> <span class="o">=</span> <span class="n">create_app</span><span class="p">()</span>
-<span class="n">uvicorn</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">host</span><span class="o">=</span><span class="s2">"0.0.0.0"</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">8080</span><span class="p">)</span>
+<p>Start the packaged server on loopback from the inner <code>cogant/</code> directory.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cogant.server</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_server</span>
+
+<span class="n">run_server</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"127.0.0.1"</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">8080</span><span class="p">)</span>
 </code></pre></div>
-<p>Or via Docker: <code>docker-compose up</code> (uses <code>cogant/Dockerfile</code>, exposes port 8080). Key endpoints: <code>GET /health</code>, <code>POST /analyze</code> (body: <code>{"repo_path": "..."}</code>, returns GNN bundle JSON), <code>GET /api/v1/rules</code> (returns all 22 active rule names). See <code>examples/demo_server.py</code> for a standalone example.</p>
+<p>For Docker, export a nonempty <code>COGANT_AUTH_TOKEN</code> before running
+<code>docker compose up --build</code>. The image binds all container interfaces and
+Compose publishes port 8080 on host loopback. See the
+<a href="../api/server/">Server API</a> for authentication, repository summaries from
+<code>POST /analyze</code>, and the rule metadata returned by <code>GET /api/v1/rules</code>.</p>
 
 
 

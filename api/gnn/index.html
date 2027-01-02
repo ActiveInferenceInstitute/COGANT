@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -13802,7 +13830,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -13830,7 +13858,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -13858,7 +13886,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -13886,7 +13914,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -13914,7 +13942,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -13942,7 +13970,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -13970,7 +13998,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -13998,7 +14026,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -14026,7 +14054,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -14054,7 +14082,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -14082,7 +14110,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -14110,7 +14138,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -16243,9 +16271,7 @@ Builds complete GNN packages, validates them, and executes the generative model.
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>py/cogant/gnn/json_export.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 62</span>
-<span class="normal"> 63</span>
-<span class="normal"> 64</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 64</span>
 <span class="normal"> 65</span>
 <span class="normal"> 66</span>
 <span class="normal"> 67</span>
@@ -17116,7 +17142,17 @@ Builds complete GNN packages, validates them, and executes the generative model.
 <span class="normal">932</span>
 <span class="normal">933</span>
 <span class="normal">934</span>
-<span class="normal">935</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GNNJSONExporter</span><span class="p">:</span>
+<span class="normal">935</span>
+<span class="normal">936</span>
+<span class="normal">937</span>
+<span class="normal">938</span>
+<span class="normal">939</span>
+<span class="normal">940</span>
+<span class="normal">941</span>
+<span class="normal">942</span>
+<span class="normal">943</span>
+<span class="normal">944</span>
+<span class="normal">945</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GNNJSONExporter</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Exports GNN models to machine-readable JSON format with stable IDs.</span>
 <span class="sd">    """</span>
@@ -17328,20 +17364,27 @@ Builds complete GNN packages, validates them, and executes the generative model.
         <span class="k">return</span> <span class="p">{}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_export_source_coverage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Export source coverage information."""</span>
-        <span class="k">return</span> <span class="p">{</span>
+<span class="w">        </span><span class="sd">"""Report mapping coverage over nodes, independent of source file counts."""</span>
+        <span class="n">meta</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">metadata</span>
+        <span class="n">custom</span> <span class="o">=</span> <span class="p">(</span><span class="n">meta</span><span class="o">.</span><span class="n">custom_metadata</span> <span class="ow">or</span> <span class="p">{})</span> <span class="k">if</span> <span class="n">meta</span> <span class="k">else</span> <span class="p">{}</span>
+        <span class="n">paths</span> <span class="o">=</span> <span class="p">{</span><span class="n">node</span><span class="o">.</span><span class="n">path</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">path</span><span class="p">}</span>
+        <span class="n">coverage</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"nodes"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">),</span>
             <span class="s2">"edges"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">edges</span><span class="p">),</span>
-            <span class="s2">"evidence_sources"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">evidence_sources</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">metadata</span> <span class="k">else</span> <span class="p">[],</span>
+            <span class="s2">"evidence_sources"</span><span class="p">:</span> <span class="n">meta</span><span class="o">.</span><span class="n">evidence_sources</span> <span class="k">if</span> <span class="n">meta</span> <span class="k">else</span> <span class="p">[],</span>
+            <span class="s2">"total_files"</span><span class="p">:</span> <span class="n">custom</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"total_files"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">paths</span><span class="p">)),</span>
+            <span class="s2">"analyzed_files"</span><span class="p">:</span> <span class="n">custom</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"analyzed_files"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">paths</span><span class="p">)),</span>
             <span class="s2">"coverage_percentage"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_coverage</span><span class="p">(),</span>
         <span class="p">}</span>
+        <span class="c1"># Overlapping node spans cannot establish a source line count.</span>
+        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"total_lines"</span><span class="p">,</span> <span class="s2">"analyzed_lines"</span><span class="p">,</span> <span class="s2">"excluded_patterns"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">custom</span><span class="p">:</span>
+                <span class="n">coverage</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">custom</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">coverage</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_compute_coverage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute coverage percentage."""</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
-            <span class="k">return</span> <span class="mf">0.0</span>
-        <span class="c1"># Coverage is based on all nodes being covered</span>
-        <span class="k">return</span> <span class="mf">100.0</span>
+<span class="w">        </span><span class="sd">"""Percentage of graph nodes covered by at least one semantic mapping."""</span>
+        <span class="k">return</span> <span class="n">semantic_coverage</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_export_observation_modalities</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Export observation modalities section."""</span>
@@ -17507,12 +17550,13 @@ Builds complete GNN packages, validates them, and executes the generative model.
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_export_time_settings</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Export time regime and settings."""</span>
+        <span class="n">metadata</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_space</span><span class="o">.</span><span class="n">metadata</span> <span class="ow">or</span> <span class="p">{}</span>
         <span class="k">return</span> <span class="p">{</span>
             <span class="s2">"time_regime"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_space</span><span class="o">.</span><span class="n">time_regime</span><span class="o">.</span><span class="n">value</span>
             <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state_space</span><span class="o">.</span><span class="n">time_regime</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">)</span>
             <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state_space</span><span class="o">.</span><span class="n">time_regime</span><span class="p">),</span>
-            <span class="s2">"time_scale"</span><span class="p">:</span> <span class="s2">"discrete"</span><span class="p">,</span>
-            <span class="s2">"synchronous"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+            <span class="s2">"time_scale"</span><span class="p">:</span> <span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"step_unit"</span><span class="p">,</span> <span class="s2">"discrete"</span><span class="p">),</span>
+            <span class="s2">"synchronous"</span><span class="p">:</span> <span class="ow">not</span> <span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"is_async"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
         <span class="p">}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_export_parameterization</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
@@ -18106,9 +18150,7 @@ Builds complete GNN packages, validates them, and executes the generative model.
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/json_export.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">67</span>
-<span class="normal">68</span>
-<span class="normal">69</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">69</span>
 <span class="normal">70</span>
 <span class="normal">71</span>
 <span class="normal">72</span>
@@ -18125,7 +18167,9 @@ Builds complete GNN packages, validates them, and executes the generative model.
 <span class="normal">83</span>
 <span class="normal">84</span>
 <span class="normal">85</span>
-<span class="normal">86</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+<span class="normal">86</span>
+<span class="normal">87</span>
+<span class="normal">88</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">program_graph</span><span class="p">:</span> <span class="n">ProgramGraph</span><span class="p">,</span>
     <span class="n">state_space_model</span><span class="p">:</span> <span class="n">StateSpaceModel</span><span class="p">,</span>
@@ -18190,9 +18234,7 @@ Builds complete GNN packages, validates them, and executes the generative model.
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/json_export.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 88</span>
-<span class="normal"> 89</span>
-<span class="normal"> 90</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 90</span>
 <span class="normal"> 91</span>
 <span class="normal"> 92</span>
 <span class="normal"> 93</span>
@@ -18262,7 +18304,9 @@ Builds complete GNN packages, validates them, and executes the generative model.
 <span class="normal">157</span>
 <span class="normal">158</span>
 <span class="normal">159</span>
-<span class="normal">160</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">export</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="normal">160</span>
+<span class="normal">161</span>
+<span class="normal">162</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">export</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Export the complete GNN model as a JSON-serializable dictionary.</span>
 
@@ -18411,9 +18455,7 @@ Builds complete GNN packages, validates them, and executes the generative model.
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/json_export.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">192</span>
-<span class="normal">193</span>
-<span class="normal">194</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">194</span>
 <span class="normal">195</span>
 <span class="normal">196</span>
 <span class="normal">197</span>
@@ -18422,7 +18464,9 @@ Builds complete GNN packages, validates them, and executes the generative model.
 <span class="normal">200</span>
 <span class="normal">201</span>
 <span class="normal">202</span>
-<span class="normal">203</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">export_to_string</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">indent</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">export_to_string</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">indent</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Export the model to a JSON string.</span>
 
@@ -24824,7 +24868,10 @@ expected free energy.</p>
 <span class="normal">1311</span>
 <span class="normal">1312</span>
 <span class="normal">1313</span>
-<span class="normal">1314</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GNNPackageBuilder</span><span class="p">:</span>
+<span class="normal">1314</span>
+<span class="normal">1315</span>
+<span class="normal">1316</span>
+<span class="normal">1317</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GNNPackageBuilder</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Builds a complete, self-contained GNN model package."""</span>
 
     <span class="n">PACKAGE_VERSION</span> <span class="o">=</span> <span class="s2">"1.0.0"</span>
@@ -25008,6 +25055,9 @@ expected free energy.</p>
                 <span class="s2">"actions"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_extract_action_space</span><span class="p">(),</span>
                 <span class="s2">"transitions"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_extract_transition_structure</span><span class="p">(),</span>
                 <span class="s2">"metadata"</span><span class="p">:</span> <span class="p">{</span>
+                    <span class="s2">"step_unit"</span><span class="p">:</span> <span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state_space</span><span class="p">,</span> <span class="s2">"metadata"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+                        <span class="s2">"step_unit"</span><span class="p">,</span> <span class="s2">"discrete"</span>
+                    <span class="p">),</span>
                     <span class="s2">"num_variables"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state_space</span><span class="o">.</span><span class="n">variables</span><span class="p">)</span>
                     <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state_space</span><span class="p">,</span> <span class="s2">"variables"</span><span class="p">)</span>
                     <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>
@@ -25355,11 +25405,9 @@ expected free energy.</p>
     <span class="k">def</span><span class="w"> </span><span class="nf">_generate_process_model_json</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">output_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Dump the ``ProcessModel`` as a JSON sidecar.</span>
 
-<span class="sd">        Mirrors ``_generate_program_graph_json``: gives consumers (notably</span>
-<span class="sd">        ``render_all_pngs`` → ``render_process_gantt_png``) a standalone file</span>
-<span class="sd">        to load without re-running ``ProcessExtractor``. The shape matches</span>
-<span class="sd">        what :func:`cogant.viz.png._load_process_model_from_json`</span>
-<span class="sd">        expects: ``process_id``, ``stages``, ``policies``, ``timelines``.</span>
+<span class="sd">        :func:`cogant.viz.png.discovery.load_process_model_from_json` can</span>
+<span class="sd">        reconstruct the workflow for Gantt rendering from these ordered</span>
+<span class="sd">        stage and connection records without rerunning the extractor.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">process_model</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span>
@@ -25378,19 +25426,21 @@ expected free energy.</p>
                     <span class="k">return</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">_to_dict</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">obj</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
                 <span class="k">return</span> <span class="n">obj</span>
 
+            <span class="k">def</span><span class="w"> </span><span class="nf">_records</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+                <span class="n">items</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+                    <span class="n">items</span> <span class="o">=</span> <span class="n">items</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+                <span class="k">return</span> <span class="p">[</span><span class="n">_to_dict</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">items</span><span class="p">]</span>
+
             <span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
                 <span class="s2">"process_id"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"process_id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
                 <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
-                <span class="s2">"stages"</span><span class="p">:</span> <span class="p">[</span><span class="n">_to_dict</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"stages"</span><span class="p">,</span> <span class="p">[])</span> <span class="ow">or</span> <span class="p">[]],</span>
-                <span class="s2">"policies"</span><span class="p">:</span> <span class="p">[</span>
-                    <span class="n">_to_dict</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"policies"</span><span class="p">,</span> <span class="p">[])</span> <span class="ow">or</span> <span class="p">[]</span>
-                <span class="p">],</span>
-                <span class="s2">"timelines"</span><span class="p">:</span> <span class="p">[</span>
-                    <span class="n">_to_dict</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"timelines"</span><span class="p">,</span> <span class="p">[])</span> <span class="ow">or</span> <span class="p">[]</span>
-                <span class="p">],</span>
-                <span class="s2">"connections"</span><span class="p">:</span> <span class="p">[</span>
-                    <span class="n">_to_dict</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"connections"</span><span class="p">,</span> <span class="p">[])</span> <span class="ow">or</span> <span class="p">[]</span>
-                <span class="p">],</span>
+                <span class="s2">"entry_stage_id"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"entry_stage_id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+                <span class="s2">"exit_stage_ids"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"exit_stage_ids"</span><span class="p">,</span> <span class="p">[]),</span>
+                <span class="s2">"stages"</span><span class="p">:</span> <span class="n">_records</span><span class="p">(</span><span class="s2">"stages"</span><span class="p">),</span>
+                <span class="s2">"policies"</span><span class="p">:</span> <span class="n">_records</span><span class="p">(</span><span class="s2">"policies"</span><span class="p">),</span>
+                <span class="s2">"timelines"</span><span class="p">:</span> <span class="n">_records</span><span class="p">(</span><span class="s2">"timelines"</span><span class="p">),</span>
+                <span class="s2">"connections"</span><span class="p">:</span> <span class="n">_records</span><span class="p">(</span><span class="s2">"connections"</span><span class="p">),</span>
             <span class="p">}</span>
             <span class="n">path</span> <span class="o">=</span> <span class="n">output_path</span> <span class="o">/</span> <span class="s2">"process_model.json"</span>
             <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
@@ -27657,7 +27707,7 @@ expected free energy.</p>
         <span class="s2">"validation_notes"</span><span class="p">,</span>
     <span class="p">]</span>
 
-    <span class="c1"># Upstream GNN 2.0.0 headers. COGANT emits these at the top of</span>
+    <span class="c1"># Upstream GNN headers. COGANT emits these at the top of</span>
     <span class="c1"># ``model.gnn.md`` for upstream validation.</span>
     <span class="n">UPSTREAM_SECTIONS</span> <span class="o">=</span> <span class="p">[</span>
         <span class="s2">"GNNSection"</span><span class="p">,</span>
@@ -27790,7 +27840,7 @@ expected free energy.</p>
 
 <span class="sd">        Checks both the COGANT-extended canonical sections</span>
 <span class="sd">        (``## Model Metadata``, ``## Source Coverage``, ``## Markov</span>
-<span class="sd">        Blanket``, etc.) and the upstream GNN 2.0.0 required headers</span>
+<span class="sd">        Blanket``, etc.) and the upstream GNN required headers</span>
 <span class="sd">        (``## GNNSection``, ``## StateSpaceBlock``, ``## Connections``,</span>
 <span class="sd">        ``## InitialParameterization``, ``## Equations``, ``## Time``,</span>
 <span class="sd">        ``## ActInfOntologyAnnotation``, ``## ModelParameters``, etc.). Upstream section</span>
@@ -27812,7 +27862,7 @@ expected free energy.</p>
             <span class="k">if</span> <span class="n">section_header</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">lowered</span><span class="p">:</span>
                 <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing canonical section: </span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-        <span class="c1"># 2) Upstream GNN 2.0.0 required sections — each must be present.</span>
+        <span class="c1"># 2) Upstream GNN required sections — each must be present.</span>
         <span class="n">missing_upstream</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">upstream_offsets</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">UPSTREAM_SECTIONS</span><span class="p">:</span>
@@ -27823,7 +27873,7 @@ expected free energy.</p>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">upstream_offsets</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">section</span><span class="p">,</span> <span class="n">idx</span><span class="p">))</span>
         <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="n">missing_upstream</span><span class="p">:</span>
-            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing upstream GNN 2.0.0 section: </span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing upstream GNN section: </span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="c1"># 3) Upstream sections must appear in canonical order.</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">missing_upstream</span> <span class="ow">and</span> <span class="n">upstream_offsets</span><span class="p">:</span>
@@ -27831,7 +27881,7 @@ expected free energy.</p>
             <span class="n">found_order</span> <span class="o">=</span> <span class="p">[</span><span class="n">section</span> <span class="k">for</span> <span class="n">section</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">upstream_offsets</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])]</span>
             <span class="k">if</span> <span class="n">expected_order</span> <span class="o">!=</span> <span class="n">found_order</span><span class="p">:</span>
                 <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                    <span class="s2">"Upstream GNN 2.0.0 sections out of canonical order: "</span>
+                    <span class="s2">"Upstream GNN sections out of canonical order: "</span>
                     <span class="sa">f</span><span class="s2">"found </span><span class="si">{</span><span class="n">found_order</span><span class="si">}</span><span class="s2">, expected </span><span class="si">{</span><span class="n">expected_order</span><span class="si">}</span><span class="s2">"</span>
                 <span class="p">)</span>
 
@@ -28818,7 +28868,7 @@ expected free energy.</p>
         <p>Validate GNN markdown structure.</p>
 <p>Checks both the COGANT-extended canonical sections
 (<code>## Model Metadata</code>, <code>## Source Coverage</code>, <code>## Markov
-Blanket</code>, etc.) and the upstream GNN 2.0.0 required headers
+Blanket</code>, etc.) and the upstream GNN required headers
 (<code>## GNNSection</code>, <code>## StateSpaceBlock</code>, <code>## Connections</code>,
 <code>## InitialParameterization</code>, <code>## Equations</code>, <code>## Time</code>,
 <code>## ActInfOntologyAnnotation</code>, <code>## ModelParameters</code>, etc.). Upstream section
@@ -28939,7 +28989,7 @@ order at the TOP of the file.</p>
 
 <span class="sd">    Checks both the COGANT-extended canonical sections</span>
 <span class="sd">    (``## Model Metadata``, ``## Source Coverage``, ``## Markov</span>
-<span class="sd">    Blanket``, etc.) and the upstream GNN 2.0.0 required headers</span>
+<span class="sd">    Blanket``, etc.) and the upstream GNN required headers</span>
 <span class="sd">    (``## GNNSection``, ``## StateSpaceBlock``, ``## Connections``,</span>
 <span class="sd">    ``## InitialParameterization``, ``## Equations``, ``## Time``,</span>
 <span class="sd">    ``## ActInfOntologyAnnotation``, ``## ModelParameters``, etc.). Upstream section</span>
@@ -28961,7 +29011,7 @@ order at the TOP of the file.</p>
         <span class="k">if</span> <span class="n">section_header</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">lowered</span><span class="p">:</span>
             <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing canonical section: </span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-    <span class="c1"># 2) Upstream GNN 2.0.0 required sections — each must be present.</span>
+    <span class="c1"># 2) Upstream GNN required sections — each must be present.</span>
     <span class="n">missing_upstream</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">upstream_offsets</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">UPSTREAM_SECTIONS</span><span class="p">:</span>
@@ -28972,7 +29022,7 @@ order at the TOP of the file.</p>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">upstream_offsets</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">section</span><span class="p">,</span> <span class="n">idx</span><span class="p">))</span>
     <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="n">missing_upstream</span><span class="p">:</span>
-        <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing upstream GNN 2.0.0 section: </span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing upstream GNN section: </span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="c1"># 3) Upstream sections must appear in canonical order.</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">missing_upstream</span> <span class="ow">and</span> <span class="n">upstream_offsets</span><span class="p">:</span>
@@ -28980,7 +29030,7 @@ order at the TOP of the file.</p>
         <span class="n">found_order</span> <span class="o">=</span> <span class="p">[</span><span class="n">section</span> <span class="k">for</span> <span class="n">section</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">upstream_offsets</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])]</span>
         <span class="k">if</span> <span class="n">expected_order</span> <span class="o">!=</span> <span class="n">found_order</span><span class="p">:</span>
             <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="s2">"Upstream GNN 2.0.0 sections out of canonical order: "</span>
+                <span class="s2">"Upstream GNN sections out of canonical order: "</span>
                 <span class="sa">f</span><span class="s2">"found </span><span class="si">{</span><span class="n">found_order</span><span class="si">}</span><span class="s2">, expected </span><span class="si">{</span><span class="n">expected_order</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
 
@@ -32196,7 +32246,10 @@ unavailable upstream is reported as a capability error. When
 <span class="normal">1311</span>
 <span class="normal">1312</span>
 <span class="normal">1313</span>
-<span class="normal">1314</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GNNPackageBuilder</span><span class="p">:</span>
+<span class="normal">1314</span>
+<span class="normal">1315</span>
+<span class="normal">1316</span>
+<span class="normal">1317</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GNNPackageBuilder</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Builds a complete, self-contained GNN model package."""</span>
 
     <span class="n">PACKAGE_VERSION</span> <span class="o">=</span> <span class="s2">"1.0.0"</span>
@@ -32380,6 +32433,9 @@ unavailable upstream is reported as a capability error. When
                 <span class="s2">"actions"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_extract_action_space</span><span class="p">(),</span>
                 <span class="s2">"transitions"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_extract_transition_structure</span><span class="p">(),</span>
                 <span class="s2">"metadata"</span><span class="p">:</span> <span class="p">{</span>
+                    <span class="s2">"step_unit"</span><span class="p">:</span> <span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state_space</span><span class="p">,</span> <span class="s2">"metadata"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+                        <span class="s2">"step_unit"</span><span class="p">,</span> <span class="s2">"discrete"</span>
+                    <span class="p">),</span>
                     <span class="s2">"num_variables"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state_space</span><span class="o">.</span><span class="n">variables</span><span class="p">)</span>
                     <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state_space</span><span class="p">,</span> <span class="s2">"variables"</span><span class="p">)</span>
                     <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>
@@ -32727,11 +32783,9 @@ unavailable upstream is reported as a capability error. When
     <span class="k">def</span><span class="w"> </span><span class="nf">_generate_process_model_json</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">output_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Dump the ``ProcessModel`` as a JSON sidecar.</span>
 
-<span class="sd">        Mirrors ``_generate_program_graph_json``: gives consumers (notably</span>
-<span class="sd">        ``render_all_pngs`` → ``render_process_gantt_png``) a standalone file</span>
-<span class="sd">        to load without re-running ``ProcessExtractor``. The shape matches</span>
-<span class="sd">        what :func:`cogant.viz.png._load_process_model_from_json`</span>
-<span class="sd">        expects: ``process_id``, ``stages``, ``policies``, ``timelines``.</span>
+<span class="sd">        :func:`cogant.viz.png.discovery.load_process_model_from_json` can</span>
+<span class="sd">        reconstruct the workflow for Gantt rendering from these ordered</span>
+<span class="sd">        stage and connection records without rerunning the extractor.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">process_model</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span>
@@ -32750,19 +32804,21 @@ unavailable upstream is reported as a capability error. When
                     <span class="k">return</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">_to_dict</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">obj</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
                 <span class="k">return</span> <span class="n">obj</span>
 
+            <span class="k">def</span><span class="w"> </span><span class="nf">_records</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+                <span class="n">items</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+                    <span class="n">items</span> <span class="o">=</span> <span class="n">items</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+                <span class="k">return</span> <span class="p">[</span><span class="n">_to_dict</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">items</span><span class="p">]</span>
+
             <span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
                 <span class="s2">"process_id"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"process_id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
                 <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
-                <span class="s2">"stages"</span><span class="p">:</span> <span class="p">[</span><span class="n">_to_dict</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"stages"</span><span class="p">,</span> <span class="p">[])</span> <span class="ow">or</span> <span class="p">[]],</span>
-                <span class="s2">"policies"</span><span class="p">:</span> <span class="p">[</span>
-                    <span class="n">_to_dict</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"policies"</span><span class="p">,</span> <span class="p">[])</span> <span class="ow">or</span> <span class="p">[]</span>
-                <span class="p">],</span>
-                <span class="s2">"timelines"</span><span class="p">:</span> <span class="p">[</span>
-                    <span class="n">_to_dict</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"timelines"</span><span class="p">,</span> <span class="p">[])</span> <span class="ow">or</span> <span class="p">[]</span>
-                <span class="p">],</span>
-                <span class="s2">"connections"</span><span class="p">:</span> <span class="p">[</span>
-                    <span class="n">_to_dict</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"connections"</span><span class="p">,</span> <span class="p">[])</span> <span class="ow">or</span> <span class="p">[]</span>
-                <span class="p">],</span>
+                <span class="s2">"entry_stage_id"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"entry_stage_id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+                <span class="s2">"exit_stage_ids"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">process_model</span><span class="p">,</span> <span class="s2">"exit_stage_ids"</span><span class="p">,</span> <span class="p">[]),</span>
+                <span class="s2">"stages"</span><span class="p">:</span> <span class="n">_records</span><span class="p">(</span><span class="s2">"stages"</span><span class="p">),</span>
+                <span class="s2">"policies"</span><span class="p">:</span> <span class="n">_records</span><span class="p">(</span><span class="s2">"policies"</span><span class="p">),</span>
+                <span class="s2">"timelines"</span><span class="p">:</span> <span class="n">_records</span><span class="p">(</span><span class="s2">"timelines"</span><span class="p">),</span>
+                <span class="s2">"connections"</span><span class="p">:</span> <span class="n">_records</span><span class="p">(</span><span class="s2">"connections"</span><span class="p">),</span>
             <span class="p">}</span>
             <span class="n">path</span> <span class="o">=</span> <span class="n">output_path</span> <span class="o">/</span> <span class="s2">"process_model.json"</span>
             <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
@@ -39743,7 +39799,7 @@ expected free energy.</p>
         <span class="s2">"validation_notes"</span><span class="p">,</span>
     <span class="p">]</span>
 
-    <span class="c1"># Upstream GNN 2.0.0 headers. COGANT emits these at the top of</span>
+    <span class="c1"># Upstream GNN headers. COGANT emits these at the top of</span>
     <span class="c1"># ``model.gnn.md`` for upstream validation.</span>
     <span class="n">UPSTREAM_SECTIONS</span> <span class="o">=</span> <span class="p">[</span>
         <span class="s2">"GNNSection"</span><span class="p">,</span>
@@ -39876,7 +39932,7 @@ expected free energy.</p>
 
 <span class="sd">        Checks both the COGANT-extended canonical sections</span>
 <span class="sd">        (``## Model Metadata``, ``## Source Coverage``, ``## Markov</span>
-<span class="sd">        Blanket``, etc.) and the upstream GNN 2.0.0 required headers</span>
+<span class="sd">        Blanket``, etc.) and the upstream GNN required headers</span>
 <span class="sd">        (``## GNNSection``, ``## StateSpaceBlock``, ``## Connections``,</span>
 <span class="sd">        ``## InitialParameterization``, ``## Equations``, ``## Time``,</span>
 <span class="sd">        ``## ActInfOntologyAnnotation``, ``## ModelParameters``, etc.). Upstream section</span>
@@ -39898,7 +39954,7 @@ expected free energy.</p>
             <span class="k">if</span> <span class="n">section_header</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">lowered</span><span class="p">:</span>
                 <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing canonical section: </span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-        <span class="c1"># 2) Upstream GNN 2.0.0 required sections — each must be present.</span>
+        <span class="c1"># 2) Upstream GNN required sections — each must be present.</span>
         <span class="n">missing_upstream</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">upstream_offsets</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">UPSTREAM_SECTIONS</span><span class="p">:</span>
@@ -39909,7 +39965,7 @@ expected free energy.</p>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">upstream_offsets</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">section</span><span class="p">,</span> <span class="n">idx</span><span class="p">))</span>
         <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="n">missing_upstream</span><span class="p">:</span>
-            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing upstream GNN 2.0.0 section: </span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing upstream GNN section: </span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="c1"># 3) Upstream sections must appear in canonical order.</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">missing_upstream</span> <span class="ow">and</span> <span class="n">upstream_offsets</span><span class="p">:</span>
@@ -39917,7 +39973,7 @@ expected free energy.</p>
             <span class="n">found_order</span> <span class="o">=</span> <span class="p">[</span><span class="n">section</span> <span class="k">for</span> <span class="n">section</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">upstream_offsets</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])]</span>
             <span class="k">if</span> <span class="n">expected_order</span> <span class="o">!=</span> <span class="n">found_order</span><span class="p">:</span>
                 <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                    <span class="s2">"Upstream GNN 2.0.0 sections out of canonical order: "</span>
+                    <span class="s2">"Upstream GNN sections out of canonical order: "</span>
                     <span class="sa">f</span><span class="s2">"found </span><span class="si">{</span><span class="n">found_order</span><span class="si">}</span><span class="s2">, expected </span><span class="si">{</span><span class="n">expected_order</span><span class="si">}</span><span class="s2">"</span>
                 <span class="p">)</span>
 
@@ -40904,7 +40960,7 @@ expected free energy.</p>
         <p>Validate GNN markdown structure.</p>
 <p>Checks both the COGANT-extended canonical sections
 (<code>## Model Metadata</code>, <code>## Source Coverage</code>, <code>## Markov
-Blanket</code>, etc.) and the upstream GNN 2.0.0 required headers
+Blanket</code>, etc.) and the upstream GNN required headers
 (<code>## GNNSection</code>, <code>## StateSpaceBlock</code>, <code>## Connections</code>,
 <code>## InitialParameterization</code>, <code>## Equations</code>, <code>## Time</code>,
 <code>## ActInfOntologyAnnotation</code>, <code>## ModelParameters</code>, etc.). Upstream section
@@ -41025,7 +41081,7 @@ order at the TOP of the file.</p>
 
 <span class="sd">    Checks both the COGANT-extended canonical sections</span>
 <span class="sd">    (``## Model Metadata``, ``## Source Coverage``, ``## Markov</span>
-<span class="sd">    Blanket``, etc.) and the upstream GNN 2.0.0 required headers</span>
+<span class="sd">    Blanket``, etc.) and the upstream GNN required headers</span>
 <span class="sd">    (``## GNNSection``, ``## StateSpaceBlock``, ``## Connections``,</span>
 <span class="sd">    ``## InitialParameterization``, ``## Equations``, ``## Time``,</span>
 <span class="sd">    ``## ActInfOntologyAnnotation``, ``## ModelParameters``, etc.). Upstream section</span>
@@ -41047,7 +41103,7 @@ order at the TOP of the file.</p>
         <span class="k">if</span> <span class="n">section_header</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">lowered</span><span class="p">:</span>
             <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing canonical section: </span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-    <span class="c1"># 2) Upstream GNN 2.0.0 required sections — each must be present.</span>
+    <span class="c1"># 2) Upstream GNN required sections — each must be present.</span>
     <span class="n">missing_upstream</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">upstream_offsets</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">UPSTREAM_SECTIONS</span><span class="p">:</span>
@@ -41058,7 +41114,7 @@ order at the TOP of the file.</p>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">upstream_offsets</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">section</span><span class="p">,</span> <span class="n">idx</span><span class="p">))</span>
     <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="n">missing_upstream</span><span class="p">:</span>
-        <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing upstream GNN 2.0.0 section: </span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing upstream GNN section: </span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="c1"># 3) Upstream sections must appear in canonical order.</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">missing_upstream</span> <span class="ow">and</span> <span class="n">upstream_offsets</span><span class="p">:</span>
@@ -41066,7 +41122,7 @@ order at the TOP of the file.</p>
         <span class="n">found_order</span> <span class="o">=</span> <span class="p">[</span><span class="n">section</span> <span class="k">for</span> <span class="n">section</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">upstream_offsets</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">])]</span>
         <span class="k">if</span> <span class="n">expected_order</span> <span class="o">!=</span> <span class="n">found_order</span><span class="p">:</span>
             <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="s2">"Upstream GNN 2.0.0 sections out of canonical order: "</span>
+                <span class="s2">"Upstream GNN sections out of canonical order: "</span>
                 <span class="sa">f</span><span class="s2">"found </span><span class="si">{</span><span class="n">found_order</span><span class="si">}</span><span class="s2">, expected </span><span class="si">{</span><span class="n">expected_order</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
 
@@ -43005,9 +43061,7 @@ model, semantic mappings) in a single nested document.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>py/cogant/gnn/json_export.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 62</span>
-<span class="normal"> 63</span>
-<span class="normal"> 64</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 64</span>
 <span class="normal"> 65</span>
 <span class="normal"> 66</span>
 <span class="normal"> 67</span>
@@ -43878,7 +43932,17 @@ model, semantic mappings) in a single nested document.</p>
 <span class="normal">932</span>
 <span class="normal">933</span>
 <span class="normal">934</span>
-<span class="normal">935</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GNNJSONExporter</span><span class="p">:</span>
+<span class="normal">935</span>
+<span class="normal">936</span>
+<span class="normal">937</span>
+<span class="normal">938</span>
+<span class="normal">939</span>
+<span class="normal">940</span>
+<span class="normal">941</span>
+<span class="normal">942</span>
+<span class="normal">943</span>
+<span class="normal">944</span>
+<span class="normal">945</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GNNJSONExporter</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Exports GNN models to machine-readable JSON format with stable IDs.</span>
 <span class="sd">    """</span>
@@ -44090,20 +44154,27 @@ model, semantic mappings) in a single nested document.</p>
         <span class="k">return</span> <span class="p">{}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_export_source_coverage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Export source coverage information."""</span>
-        <span class="k">return</span> <span class="p">{</span>
+<span class="w">        </span><span class="sd">"""Report mapping coverage over nodes, independent of source file counts."""</span>
+        <span class="n">meta</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">metadata</span>
+        <span class="n">custom</span> <span class="o">=</span> <span class="p">(</span><span class="n">meta</span><span class="o">.</span><span class="n">custom_metadata</span> <span class="ow">or</span> <span class="p">{})</span> <span class="k">if</span> <span class="n">meta</span> <span class="k">else</span> <span class="p">{}</span>
+        <span class="n">paths</span> <span class="o">=</span> <span class="p">{</span><span class="n">node</span><span class="o">.</span><span class="n">path</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">node</span><span class="o">.</span><span class="n">path</span><span class="p">}</span>
+        <span class="n">coverage</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"nodes"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">),</span>
             <span class="s2">"edges"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">edges</span><span class="p">),</span>
-            <span class="s2">"evidence_sources"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">evidence_sources</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">metadata</span> <span class="k">else</span> <span class="p">[],</span>
+            <span class="s2">"evidence_sources"</span><span class="p">:</span> <span class="n">meta</span><span class="o">.</span><span class="n">evidence_sources</span> <span class="k">if</span> <span class="n">meta</span> <span class="k">else</span> <span class="p">[],</span>
+            <span class="s2">"total_files"</span><span class="p">:</span> <span class="n">custom</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"total_files"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">paths</span><span class="p">)),</span>
+            <span class="s2">"analyzed_files"</span><span class="p">:</span> <span class="n">custom</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"analyzed_files"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">paths</span><span class="p">)),</span>
             <span class="s2">"coverage_percentage"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_coverage</span><span class="p">(),</span>
         <span class="p">}</span>
+        <span class="c1"># Overlapping node spans cannot establish a source line count.</span>
+        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"total_lines"</span><span class="p">,</span> <span class="s2">"analyzed_lines"</span><span class="p">,</span> <span class="s2">"excluded_patterns"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">custom</span><span class="p">:</span>
+                <span class="n">coverage</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">custom</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">coverage</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_compute_coverage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Compute coverage percentage."""</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
-            <span class="k">return</span> <span class="mf">0.0</span>
-        <span class="c1"># Coverage is based on all nodes being covered</span>
-        <span class="k">return</span> <span class="mf">100.0</span>
+<span class="w">        </span><span class="sd">"""Percentage of graph nodes covered by at least one semantic mapping."""</span>
+        <span class="k">return</span> <span class="n">semantic_coverage</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_export_observation_modalities</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Export observation modalities section."""</span>
@@ -44269,12 +44340,13 @@ model, semantic mappings) in a single nested document.</p>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_export_time_settings</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Export time regime and settings."""</span>
+        <span class="n">metadata</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_space</span><span class="o">.</span><span class="n">metadata</span> <span class="ow">or</span> <span class="p">{}</span>
         <span class="k">return</span> <span class="p">{</span>
             <span class="s2">"time_regime"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">state_space</span><span class="o">.</span><span class="n">time_regime</span><span class="o">.</span><span class="n">value</span>
             <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state_space</span><span class="o">.</span><span class="n">time_regime</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">)</span>
             <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state_space</span><span class="o">.</span><span class="n">time_regime</span><span class="p">),</span>
-            <span class="s2">"time_scale"</span><span class="p">:</span> <span class="s2">"discrete"</span><span class="p">,</span>
-            <span class="s2">"synchronous"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+            <span class="s2">"time_scale"</span><span class="p">:</span> <span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"step_unit"</span><span class="p">,</span> <span class="s2">"discrete"</span><span class="p">),</span>
+            <span class="s2">"synchronous"</span><span class="p">:</span> <span class="ow">not</span> <span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"is_async"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
         <span class="p">}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_export_parameterization</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
@@ -44868,9 +44940,7 @@ model, semantic mappings) in a single nested document.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/json_export.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">67</span>
-<span class="normal">68</span>
-<span class="normal">69</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">69</span>
 <span class="normal">70</span>
 <span class="normal">71</span>
 <span class="normal">72</span>
@@ -44887,7 +44957,9 @@ model, semantic mappings) in a single nested document.</p>
 <span class="normal">83</span>
 <span class="normal">84</span>
 <span class="normal">85</span>
-<span class="normal">86</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+<span class="normal">86</span>
+<span class="normal">87</span>
+<span class="normal">88</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">program_graph</span><span class="p">:</span> <span class="n">ProgramGraph</span><span class="p">,</span>
     <span class="n">state_space_model</span><span class="p">:</span> <span class="n">StateSpaceModel</span><span class="p">,</span>
@@ -44952,9 +45024,7 @@ model, semantic mappings) in a single nested document.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/json_export.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 88</span>
-<span class="normal"> 89</span>
-<span class="normal"> 90</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 90</span>
 <span class="normal"> 91</span>
 <span class="normal"> 92</span>
 <span class="normal"> 93</span>
@@ -45024,7 +45094,9 @@ model, semantic mappings) in a single nested document.</p>
 <span class="normal">157</span>
 <span class="normal">158</span>
 <span class="normal">159</span>
-<span class="normal">160</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">export</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="normal">160</span>
+<span class="normal">161</span>
+<span class="normal">162</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">export</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Export the complete GNN model as a JSON-serializable dictionary.</span>
 
@@ -45173,9 +45245,7 @@ model, semantic mappings) in a single nested document.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/json_export.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">192</span>
-<span class="normal">193</span>
-<span class="normal">194</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">194</span>
 <span class="normal">195</span>
 <span class="normal">196</span>
 <span class="normal">197</span>
@@ -45184,7 +45254,9 @@ model, semantic mappings) in a single nested document.</p>
 <span class="normal">200</span>
 <span class="normal">201</span>
 <span class="normal">202</span>
-<span class="normal">203</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">export_to_string</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">indent</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">export_to_string</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">indent</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Export the model to a JSON string.</span>
 
@@ -45294,46 +45366,38 @@ as JSON-serializable lists.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/json_export.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">938</span>
-<span class="normal">939</span>
-<span class="normal">940</span>
-<span class="normal">941</span>
-<span class="normal">942</span>
-<span class="normal">943</span>
-<span class="normal">944</span>
-<span class="normal">945</span>
-<span class="normal">946</span>
-<span class="normal">947</span>
-<span class="normal">948</span>
-<span class="normal">949</span>
-<span class="normal">950</span>
-<span class="normal">951</span>
-<span class="normal">952</span>
-<span class="normal">953</span>
-<span class="normal">954</span>
-<span class="normal">955</span>
-<span class="normal">956</span>
-<span class="normal">957</span>
-<span class="normal">958</span>
-<span class="normal">959</span>
-<span class="normal">960</span>
-<span class="normal">961</span>
-<span class="normal">962</span>
-<span class="normal">963</span>
-<span class="normal">964</span>
-<span class="normal">965</span>
-<span class="normal">966</span>
-<span class="normal">967</span>
-<span class="normal">968</span>
-<span class="normal">969</span>
-<span class="normal">970</span>
-<span class="normal">971</span>
-<span class="normal">972</span>
-<span class="normal">973</span>
-<span class="normal">974</span>
-<span class="normal">975</span>
-<span class="normal">976</span>
-<span class="normal">977</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">export_for_pymdp</span><span class="p">(</span><span class="n">bundle</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 969</span>
+<span class="normal"> 970</span>
+<span class="normal"> 971</span>
+<span class="normal"> 972</span>
+<span class="normal"> 973</span>
+<span class="normal"> 974</span>
+<span class="normal"> 975</span>
+<span class="normal"> 976</span>
+<span class="normal"> 977</span>
+<span class="normal"> 978</span>
+<span class="normal"> 979</span>
+<span class="normal"> 980</span>
+<span class="normal"> 981</span>
+<span class="normal"> 982</span>
+<span class="normal"> 983</span>
+<span class="normal"> 984</span>
+<span class="normal"> 985</span>
+<span class="normal"> 986</span>
+<span class="normal"> 987</span>
+<span class="normal"> 988</span>
+<span class="normal"> 989</span>
+<span class="normal"> 990</span>
+<span class="normal"> 991</span>
+<span class="normal"> 992</span>
+<span class="normal"> 993</span>
+<span class="normal"> 994</span>
+<span class="normal"> 995</span>
+<span class="normal"> 996</span>
+<span class="normal"> 997</span>
+<span class="normal"> 998</span>
+<span class="normal"> 999</span>
+<span class="normal">1000</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">export_for_pymdp</span><span class="p">(</span><span class="n">bundle</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Export matrices in pymdp-compatible format.</span>
 
 <span class="sd">    Takes a GNN bundle containing A, B, C, D matrices and exports them</span>
@@ -45348,6 +45412,7 @@ as JSON-serializable lists.</p>
 <span class="sd">        in pymdp format, plus metadata about shapes and truncation.</span>
 <span class="sd">    """</span>
     <span class="n">matrices</span> <span class="o">=</span> <span class="n">bundle</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"matrices"</span><span class="p">,</span> <span class="p">{})</span>
+    <span class="n">dimensions</span><span class="p">,</span> <span class="n">truncation</span> <span class="o">=</span> <span class="n">_matrix_metadata</span><span class="p">(</span><span class="n">matrices</span><span class="p">)</span>
 
     <span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"A"</span><span class="p">:</span> <span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"A"</span><span class="p">,</span> <span class="p">[]),</span>
@@ -45355,22 +45420,13 @@ as JSON-serializable lists.</p>
         <span class="s2">"C"</span><span class="p">:</span> <span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"C"</span><span class="p">,</span> <span class="p">[]),</span>
         <span class="s2">"D"</span><span class="p">:</span> <span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"D"</span><span class="p">,</span> <span class="p">[]),</span>
         <span class="s2">"metadata"</span><span class="p">:</span> <span class="p">{</span>
-            <span class="s2">"n_states"</span><span class="p">:</span> <span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"n_states"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
-            <span class="s2">"n_obs"</span><span class="p">:</span> <span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"n_obs"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
-            <span class="s2">"n_actions"</span><span class="p">:</span> <span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"n_actions"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+            <span class="o">**</span><span class="n">dimensions</span><span class="p">,</span>
             <span class="s2">"exported_at"</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">UTC</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
         <span class="p">},</span>
     <span class="p">}</span>
 
-    <span class="c1"># Include truncation info if present</span>
-    <span class="k">if</span> <span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"b_truncated"</span><span class="p">):</span>
-        <span class="n">result</span><span class="p">[</span><span class="s2">"metadata"</span><span class="p">][</span><span class="s2">"b_truncation"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"truncated"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
-            <span class="s2">"n_states_full"</span><span class="p">:</span> <span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"b_n_states_full"</span><span class="p">),</span>
-            <span class="s2">"n_states_kept"</span><span class="p">:</span> <span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"b_n_states_kept"</span><span class="p">),</span>
-            <span class="c1"># B index j is full hidden state kept_state_indices[j].</span>
-            <span class="s2">"kept_state_indices"</span><span class="p">:</span> <span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"b_kept_state_indices"</span><span class="p">),</span>
-        <span class="p">}</span>
+    <span class="k">if</span> <span class="n">truncation</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">result</span><span class="p">[</span><span class="s2">"metadata"</span><span class="p">][</span><span class="s2">"b_truncation"</span><span class="p">]</span> <span class="o">=</span> <span class="n">truncation</span>
 
     <span class="k">return</span> <span class="n">result</span>
 </code></pre></div></td></tr></table></div>
@@ -45459,30 +45515,7 @@ as JSON-serializable lists.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/json_export.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 980</span>
-<span class="normal"> 981</span>
-<span class="normal"> 982</span>
-<span class="normal"> 983</span>
-<span class="normal"> 984</span>
-<span class="normal"> 985</span>
-<span class="normal"> 986</span>
-<span class="normal"> 987</span>
-<span class="normal"> 988</span>
-<span class="normal"> 989</span>
-<span class="normal"> 990</span>
-<span class="normal"> 991</span>
-<span class="normal"> 992</span>
-<span class="normal"> 993</span>
-<span class="normal"> 994</span>
-<span class="normal"> 995</span>
-<span class="normal"> 996</span>
-<span class="normal"> 997</span>
-<span class="normal"> 998</span>
-<span class="normal"> 999</span>
-<span class="normal">1000</span>
-<span class="normal">1001</span>
-<span class="normal">1002</span>
-<span class="normal">1003</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1003</span>
 <span class="normal">1004</span>
 <span class="normal">1005</span>
 <span class="normal">1006</span>
@@ -45494,7 +45527,40 @@ as JSON-serializable lists.</p>
 <span class="normal">1012</span>
 <span class="normal">1013</span>
 <span class="normal">1014</span>
-<span class="normal">1015</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">export_summary</span><span class="p">(</span><span class="n">bundle</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="normal">1015</span>
+<span class="normal">1016</span>
+<span class="normal">1017</span>
+<span class="normal">1018</span>
+<span class="normal">1019</span>
+<span class="normal">1020</span>
+<span class="normal">1021</span>
+<span class="normal">1022</span>
+<span class="normal">1023</span>
+<span class="normal">1024</span>
+<span class="normal">1025</span>
+<span class="normal">1026</span>
+<span class="normal">1027</span>
+<span class="normal">1028</span>
+<span class="normal">1029</span>
+<span class="normal">1030</span>
+<span class="normal">1031</span>
+<span class="normal">1032</span>
+<span class="normal">1033</span>
+<span class="normal">1034</span>
+<span class="normal">1035</span>
+<span class="normal">1036</span>
+<span class="normal">1037</span>
+<span class="normal">1038</span>
+<span class="normal">1039</span>
+<span class="normal">1040</span>
+<span class="normal">1041</span>
+<span class="normal">1042</span>
+<span class="normal">1043</span>
+<span class="normal">1044</span>
+<span class="normal">1045</span>
+<span class="normal">1046</span>
+<span class="normal">1047</span>
+<span class="normal">1048</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">export_summary</span><span class="p">(</span><span class="n">bundle</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Export a compact summary of the GNN bundle.</span>
 
 <span class="sd">    Args:</span>
@@ -45506,22 +45572,30 @@ as JSON-serializable lists.</p>
 <span class="sd">    """</span>
     <span class="n">matrices</span> <span class="o">=</span> <span class="n">bundle</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"matrices"</span><span class="p">,</span> <span class="p">{})</span>
     <span class="n">state_space</span> <span class="o">=</span> <span class="n">bundle</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"state_space"</span><span class="p">,</span> <span class="p">{})</span>
+    <span class="n">dimensions</span><span class="p">,</span> <span class="n">truncation</span> <span class="o">=</span> <span class="n">_matrix_metadata</span><span class="p">(</span><span class="n">matrices</span><span class="p">)</span>
+    <span class="n">states</span> <span class="o">=</span> <span class="n">dimensions</span><span class="p">[</span><span class="s2">"n_states"</span><span class="p">]</span>
+    <span class="n">obs</span> <span class="o">=</span> <span class="n">dimensions</span><span class="p">[</span><span class="s2">"n_obs"</span><span class="p">]</span>
+    <span class="c1"># The state axis of B may be smaller than the full axes of A and D.</span>
+    <span class="n">kept</span> <span class="o">=</span> <span class="p">(</span><span class="n">truncation</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"n_states_kept"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">states</span>
+    <span class="n">defaults</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"A"</span><span class="p">:</span> <span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">states</span><span class="p">),</span>
+        <span class="s2">"B"</span><span class="p">:</span> <span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="n">kept</span><span class="p">,</span> <span class="n">dimensions</span><span class="p">[</span><span class="s2">"n_actions"</span><span class="p">]),</span>
+        <span class="s2">"C"</span><span class="p">:</span> <span class="p">(</span><span class="n">obs</span><span class="p">,),</span>
+        <span class="s2">"D"</span><span class="p">:</span> <span class="p">(</span><span class="n">states</span><span class="p">,),</span>
+    <span class="p">}</span>
+    <span class="n">shapes</span> <span class="o">=</span> <span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"shapes"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
 
     <span class="n">summary</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"model_id"</span><span class="p">:</span> <span class="n">bundle</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"model_id"</span><span class="p">),</span>
-        <span class="s2">"model_name"</span><span class="p">:</span> <span class="n">state_space</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"model_name"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">),</span>
-        <span class="s2">"schema_version"</span><span class="p">:</span> <span class="n">bundle</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"schema_name"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">),</span>
-        <span class="s2">"dimensions"</span><span class="p">:</span> <span class="p">{</span>
-            <span class="s2">"n_states"</span><span class="p">:</span> <span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"n_states"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
-            <span class="s2">"n_obs"</span><span class="p">:</span> <span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"n_obs"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
-            <span class="s2">"n_actions"</span><span class="p">:</span> <span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"n_actions"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
-        <span class="p">},</span>
-        <span class="s2">"matrix_shapes"</span><span class="p">:</span> <span class="p">{</span>
-            <span class="s2">"A"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'n_obs'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'n_states'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
-            <span class="s2">"B"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'n_states'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'n_states'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'n_actions'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
-            <span class="s2">"C"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'n_obs'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">}</span><span class="s2">,)"</span><span class="p">,</span>
-            <span class="s2">"D"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">matrices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'n_states'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">}</span><span class="s2">,)"</span><span class="p">,</span>
-        <span class="p">},</span>
+        <span class="s2">"model_name"</span><span class="p">:</span> <span class="n">state_space</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"summary"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"model_name"</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="n">state_space</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"model_name"</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="n">bundle</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"model_id"</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="s2">"unknown"</span><span class="p">,</span>
+        <span class="s2">"schema_version"</span><span class="p">:</span> <span class="n">bundle</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"model_metadata"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="s2">"schema_version"</span><span class="p">,</span> <span class="n">bundle</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"schema_name"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">)</span>
+        <span class="p">),</span>
+        <span class="s2">"dimensions"</span><span class="p">:</span> <span class="n">dimensions</span><span class="p">,</span>
+        <span class="s2">"matrix_shapes"</span><span class="p">:</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">shapes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">dims</span><span class="p">)))</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">dims</span> <span class="ow">in</span> <span class="n">defaults</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
         <span class="s2">"coverage"</span><span class="p">:</span> <span class="p">{</span>
             <span class="s2">"total_nodes"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">bundle</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"program_graph"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"nodes"</span><span class="p">,</span> <span class="p">{})),</span>
             <span class="s2">"total_mappings"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">bundle</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mappings"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mappings"</span><span class="p">,</span> <span class="p">[])),</span>
@@ -45529,6 +45603,8 @@ as JSON-serializable lists.</p>
         <span class="s2">"timestamp"</span><span class="p">:</span> <span class="n">bundle</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"provenance"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"timestamp"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">),</span>
     <span class="p">}</span>
 
+    <span class="k">if</span> <span class="n">truncation</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">summary</span><span class="p">[</span><span class="s2">"b_truncation"</span><span class="p">]</span> <span class="o">=</span> <span class="n">truncation</span>
     <span class="k">return</span> <span class="n">summary</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -45543,7 +45619,14 @@ as JSON-serializable lists.</p>
     </div>
 
 </div><h2 id="upstream-bridge">Upstream bridge</h2>
-<p>Thin facades to the optional, commit-pinned <strong>generalized-notation-notation</strong> package (<code>cogant[upstream]</code>, GNN v5.1.0 release), which installs the top-level <code>gnn</code> package. COGANT callers should not import <code>gnn</code> directly: the bridge enforces GNN &gt;= 4.0 and upstream ownership of <code>gnn</code>, keeps the heavy import lazy, and maps the facades onto the upstream GNN &gt;= 4 API (<code>validate_gnn_syntax</code>, <code>validate_gnn_source</code>, <code>check_gnn_file_structure</code>). Use the re-exported symbols on <code>cogant.gnn</code> (<code>run_upstream_validate_gnn</code>, <code>parse_upstream_model_gnn_md</code>, <code>run_upstream_pipeline</code>, …) or the additional helpers in <code>cogant.gnn.upstream_bridge</code> (see <code>py/cogant/gnn/AGENTS.md</code>).</p>
+<p>Use the public functions on <code>cogant.gnn</code>, such as <code>run_upstream_validate_gnn</code>,
+<code>parse_upstream_model_gnn_md</code>, and <code>run_upstream_pipeline</code>, to call the optional
+upstream <code>gnn</code> package. Install the exact release selected by COGANT's
+<code>upstream</code> extra as described in the <a href="../../cli_reference/#upstream-gnn-25-step-pipeline">CLI reference</a>.</p>
+<p>The bridge loads the package on demand and checks its declared distribution
+version and import ownership when ownership metadata is present. Its API floor
+is GNN 4.0. The repository's <a href="../../evaluation/GNN_UPSTREAM_AUDIT_SURFACE/#pinned-upstream-release">audit reference</a>
+records the exact pinned version and what the conformance job verifies.</p>
 
 
 <div class="doc doc-object doc-module">
@@ -45566,7 +45649,7 @@ COGANT extra (<code>cogant[upstream]</code>); the bridge requires GNN &gt;= 4.0,
 public API uses <code>validate_gnn_syntax</code> / <code>validate_gnn_source</code> /
 <code>check_gnn_file_structure</code> (the GNN 2.x <code>validate_gnn*</code> aliases were
 deleted upstream).</p>
-<p>Upstream is <strong>CC-BY-NC-SA-4.0</strong>; see <code>LICENSES.md</code> at the package root.</p>
+<p>Upstream is <strong>Apache-2.0</strong> (from GNN 5.4.0); see <code>LICENSES.md</code> at the package root.</p>
 <p>All call sites use lazy <code>importlib</code> loading so importing <code>cogant</code> does not
 eagerly initialize JAX/PyTorch until a bridge function runs.</p>
 <p>Enable upstream validation explicitly with <code>COGANT_ENABLE_UPSTREAM_GNN=1</code> or
@@ -45761,14 +45844,7 @@ the validator/pipeline/CLI option.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">129</span>
-<span class="normal">130</span>
-<span class="normal">131</span>
-<span class="normal">132</span>
-<span class="normal">133</span>
-<span class="normal">134</span>
-<span class="normal">135</span>
-<span class="normal">136</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">136</span>
 <span class="normal">137</span>
 <span class="normal">138</span>
 <span class="normal">139</span>
@@ -45778,7 +45854,16 @@ the validator/pipeline/CLI option.</p>
 <span class="normal">143</span>
 <span class="normal">144</span>
 <span class="normal">145</span>
-<span class="normal">146</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">146</span>
+<span class="normal">147</span>
+<span class="normal">148</span>
+<span class="normal">149</span>
+<span class="normal">150</span>
+<span class="normal">151</span>
+<span class="normal">152</span>
+<span class="normal">153</span>
+<span class="normal">154</span>
+<span class="normal">155</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">UpstreamGNNValidation</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Outcome of calling upstream ``validate_gnn_syntax`` on markdown content."""</span>
 
@@ -45787,6 +45872,7 @@ the validator/pipeline/CLI option.</p>
     <span class="n">errors</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
     <span class="n">version</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">skipped_reason</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">source_qualification</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
         <span class="k">return</span> <span class="p">{</span>
@@ -45795,6 +45881,7 @@ the validator/pipeline/CLI option.</p>
             <span class="s2">"errors"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">errors</span><span class="p">),</span>
             <span class="s2">"version"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
             <span class="s2">"skipped_reason"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">skipped_reason</span><span class="p">,</span>
+            <span class="s2">"source_qualification"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_qualification</span><span class="p">,</span>
         <span class="p">}</span>
 </code></pre></div></td></tr></table></div>
               </details>
@@ -45983,7 +46070,8 @@ caller's own environment is never modified.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>py/cogant/gnn/upstream_bridge/pipeline.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">308</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">307</span>
+<span class="normal">308</span>
 <span class="normal">309</span>
 <span class="normal">310</span>
 <span class="normal">311</span>
@@ -46021,8 +46109,7 @@ caller's own environment is never modified.</p>
 <span class="normal">343</span>
 <span class="normal">344</span>
 <span class="normal">345</span>
-<span class="normal">346</span>
-<span class="normal">347</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span>
+<span class="normal">346</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">UpstreamPipelineConfig</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Inputs for :func:`run_upstream_pipeline`.</span>
 
@@ -46262,7 +46349,10 @@ requested steps although the caller did not request them.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>py/cogant/gnn/upstream_bridge/pipeline.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">238</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span>
 <span class="normal">239</span>
 <span class="normal">240</span>
 <span class="normal">241</span>
@@ -46328,8 +46418,7 @@ requested steps although the caller did not request them.</p>
 <span class="normal">301</span>
 <span class="normal">302</span>
 <span class="normal">303</span>
-<span class="normal">304</span>
-<span class="normal">305</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">304</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">UpstreamPipelineResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Aggregated outcome of an upstream pipeline run.</span>
 
@@ -46364,6 +46453,7 @@ requested steps although the caller did not request them.</p>
     <span class="n">upstream_status</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">run_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">auto_included</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">source_qualification</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">success_count</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -46396,6 +46486,7 @@ requested steps although the caller did not request them.</p>
             <span class="s2">"run_id"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">run_id</span><span class="p">,</span>
             <span class="s2">"auto_included"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">auto_included</span><span class="p">),</span>
             <span class="s2">"steps"</span><span class="p">:</span> <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">steps</span><span class="p">],</span>
+            <span class="s2">"source_qualification"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">source_qualification</span><span class="p">,</span>
         <span class="p">}</span>
 </code></pre></div></td></tr></table></div>
               </details>
@@ -46590,7 +46681,10 @@ known.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>py/cogant/gnn/upstream_bridge/pipeline.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">194</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">191</span>
+<span class="normal">192</span>
+<span class="normal">193</span>
+<span class="normal">194</span>
 <span class="normal">195</span>
 <span class="normal">196</span>
 <span class="normal">197</span>
@@ -46628,10 +46722,7 @@ known.</p>
 <span class="normal">229</span>
 <span class="normal">230</span>
 <span class="normal">231</span>
-<span class="normal">232</span>
-<span class="normal">233</span>
-<span class="normal">234</span>
-<span class="normal">235</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">232</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">UpstreamStepResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Outcome of running a single upstream pipeline step.</span>
 
@@ -46709,18 +46800,20 @@ known.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Return <code>GNNFormat</code> enum class from upstream.</p>
+        <p>Access the real enum inside the caller's qualified_upstream scope.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">344</span>
-<span class="normal">345</span>
-<span class="normal">346</span>
-<span class="normal">347</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_upstream_gnn_format_enum</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return `GNNFormat` enum class from upstream."""</span>
-    <span class="n">mod</span> <span class="o">=</span> <span class="n">_require_upstream_gnn</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">mod</span><span class="o">.</span><span class="n">GNNFormat</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">362</span>
+<span class="normal">363</span>
+<span class="normal">364</span>
+<span class="normal">365</span>
+<span class="normal">366</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_upstream_gnn_format_enum</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Access the real enum inside the caller's qualified_upstream scope."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">cogant.gnn.upstream_bridge.qualification</span><span class="w"> </span><span class="kn">import</span> <span class="n">active_upstream</span>
+
+    <span class="k">return</span> <span class="n">active_upstream</span><span class="p">()</span><span class="o">.</span><span class="n">GNNFormat</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -46738,18 +46831,20 @@ known.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Return a new <code>GNNParsingSystem</code> instance.</p>
+        <p>Construct a real parser inside the caller's qualified_upstream scope.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">338</span>
-<span class="normal">339</span>
-<span class="normal">340</span>
-<span class="normal">341</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_upstream_parsing_system</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return a new ``GNNParsingSystem`` instance."""</span>
-    <span class="n">mod</span> <span class="o">=</span> <span class="n">_require_upstream_gnn</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">mod</span><span class="o">.</span><span class="n">GNNParsingSystem</span><span class="p">()</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">355</span>
+<span class="normal">356</span>
+<span class="normal">357</span>
+<span class="normal">358</span>
+<span class="normal">359</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_upstream_parsing_system</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Construct a real parser inside the caller's qualified_upstream scope."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">cogant.gnn.upstream_bridge.qualification</span><span class="w"> </span><span class="kn">import</span> <span class="n">active_upstream</span>
+
+    <span class="k">return</span> <span class="n">active_upstream</span><span class="p">()</span><span class="o">.</span><span class="n">GNNParsingSystem</span><span class="p">()</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -46772,16 +46867,16 @@ known.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">149</span>
-<span class="normal">150</span>
-<span class="normal">151</span>
-<span class="normal">152</span>
-<span class="normal">153</span>
-<span class="normal">154</span>
-<span class="normal">155</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_upstream_gnn_available</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">158</span>
+<span class="normal">159</span>
+<span class="normal">160</span>
+<span class="normal">161</span>
+<span class="normal">162</span>
+<span class="normal">163</span>
+<span class="normal">164</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_upstream_gnn_available</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return True if the upstream ``gnn`` package (GNN &gt;= 4.0) imports successfully."""</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">_require_upstream_gnn</span><span class="p">()</span>
+        <span class="n">_</span> <span class="o">=</span> <span class="n">_require_upstream_gnn</span><span class="p">()</span><span class="o">.</span><span class="n">__version__</span>
     <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>
     <span class="k">return</span> <span class="kc">True</span>
@@ -46807,14 +46902,7 @@ known.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">106</span>
-<span class="normal">107</span>
-<span class="normal">108</span>
-<span class="normal">109</span>
-<span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">113</span>
 <span class="normal">114</span>
 <span class="normal">115</span>
 <span class="normal">116</span>
@@ -46827,7 +46915,14 @@ known.</p>
 <span class="normal">123</span>
 <span class="normal">124</span>
 <span class="normal">125</span>
-<span class="normal">126</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">json_safe</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="normal">126</span>
+<span class="normal">127</span>
+<span class="normal">128</span>
+<span class="normal">129</span>
+<span class="normal">130</span>
+<span class="normal">131</span>
+<span class="normal">132</span>
+<span class="normal">133</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">json_safe</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Best-effort JSON-serializable view of an upstream return value."""</span>
     <span class="k">if</span> <span class="n">obj</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">bool</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">obj</span>
@@ -46875,29 +46970,29 @@ logs a warning with the traceback.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">350</span>
-<span class="normal">351</span>
-<span class="normal">352</span>
-<span class="normal">353</span>
-<span class="normal">354</span>
-<span class="normal">355</span>
-<span class="normal">356</span>
-<span class="normal">357</span>
-<span class="normal">358</span>
-<span class="normal">359</span>
-<span class="normal">360</span>
-<span class="normal">361</span>
-<span class="normal">362</span>
-<span class="normal">363</span>
-<span class="normal">364</span>
-<span class="normal">365</span>
-<span class="normal">366</span>
-<span class="normal">367</span>
-<span class="normal">368</span>
-<span class="normal">369</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">369</span>
 <span class="normal">370</span>
 <span class="normal">371</span>
-<span class="normal">372</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">parse_upstream_model_gnn_md</span><span class="p">(</span><span class="n">package_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="normal">372</span>
+<span class="normal">373</span>
+<span class="normal">374</span>
+<span class="normal">375</span>
+<span class="normal">376</span>
+<span class="normal">377</span>
+<span class="normal">378</span>
+<span class="normal">379</span>
+<span class="normal">380</span>
+<span class="normal">381</span>
+<span class="normal">382</span>
+<span class="normal">383</span>
+<span class="normal">384</span>
+<span class="normal">385</span>
+<span class="normal">386</span>
+<span class="normal">387</span>
+<span class="normal">388</span>
+<span class="normal">389</span>
+<span class="normal">390</span>
+<span class="normal">391</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">parse_upstream_model_gnn_md</span><span class="p">(</span><span class="n">package_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Parse ``model.gnn.md`` inside a COGANT GNN package directory; JSON-safe summary.</span>
 
 <span class="sd">    Returns ``{"path", "parse"}`` on success. When the optional</span>
@@ -47025,7 +47120,10 @@ validate beforehand).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/pipeline.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">153</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">150</span>
+<span class="normal">151</span>
+<span class="normal">152</span>
+<span class="normal">153</span>
 <span class="normal">154</span>
 <span class="normal">155</span>
 <span class="normal">156</span>
@@ -47050,10 +47148,7 @@ validate beforehand).</p>
 <span class="normal">175</span>
 <span class="normal">176</span>
 <span class="normal">177</span>
-<span class="normal">178</span>
-<span class="normal">179</span>
-<span class="normal">180</span>
-<span class="normal">181</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">resolve_steps</span><span class="p">(</span>
+<span class="normal">178</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">resolve_steps</span><span class="p">(</span>
     <span class="n">only</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">skip</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
@@ -47192,22 +47287,7 @@ to <code>&lt;output_dir&gt;/upstream_pipeline.log</code> and the bridge summary 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/pipeline.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">641</span>
-<span class="normal">642</span>
-<span class="normal">643</span>
-<span class="normal">644</span>
-<span class="normal">645</span>
-<span class="normal">646</span>
-<span class="normal">647</span>
-<span class="normal">648</span>
-<span class="normal">649</span>
-<span class="normal">650</span>
-<span class="normal">651</span>
-<span class="normal">652</span>
-<span class="normal">653</span>
-<span class="normal">654</span>
-<span class="normal">655</span>
-<span class="normal">656</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">656</span>
 <span class="normal">657</span>
 <span class="normal">658</span>
 <span class="normal">659</span>
@@ -47321,7 +47401,41 @@ to <code>&lt;output_dir&gt;/upstream_pipeline.log</code> and the bridge summary 
 <span class="normal">767</span>
 <span class="normal">768</span>
 <span class="normal">769</span>
-<span class="normal">770</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">run_upstream_pipeline</span><span class="p">(</span>
+<span class="normal">770</span>
+<span class="normal">771</span>
+<span class="normal">772</span>
+<span class="normal">773</span>
+<span class="normal">774</span>
+<span class="normal">775</span>
+<span class="normal">776</span>
+<span class="normal">777</span>
+<span class="normal">778</span>
+<span class="normal">779</span>
+<span class="normal">780</span>
+<span class="normal">781</span>
+<span class="normal">782</span>
+<span class="normal">783</span>
+<span class="normal">784</span>
+<span class="normal">785</span>
+<span class="normal">786</span>
+<span class="normal">787</span>
+<span class="normal">788</span>
+<span class="normal">789</span>
+<span class="normal">790</span>
+<span class="normal">791</span>
+<span class="normal">792</span>
+<span class="normal">793</span>
+<span class="normal">794</span>
+<span class="normal">795</span>
+<span class="normal">796</span>
+<span class="normal">797</span>
+<span class="normal">798</span>
+<span class="normal">799</span>
+<span class="normal">800</span>
+<span class="normal">801</span>
+<span class="normal">802</span>
+<span class="normal">803</span>
+<span class="normal">804</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">run_upstream_pipeline</span><span class="p">(</span>
     <span class="n">cfg</span><span class="p">:</span> <span class="n">UpstreamPipelineConfig</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">UpstreamPipelineResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Execute the configured subset of upstream pipeline steps.</span>
@@ -47379,6 +47493,7 @@ to <code>&lt;output_dir&gt;/upstream_pipeline.log</code> and the bridge summary 
 
     <span class="n">log_path</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">output_dir</span> <span class="o">/</span> <span class="n">_LOG_FILENAME</span>
     <span class="n">invocation_id</span> <span class="o">=</span> <span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">()</span><span class="o">.</span><span class="n">hex</span>
+    <span class="n">started_wall</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
     <span class="n">total_start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
     <span class="n">returncode</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">bridge_error</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
@@ -47412,11 +47527,28 @@ to <code>&lt;output_dir&gt;/upstream_pipeline.log</code> and the bridge summary 
     <span class="n">upstream_status</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">run_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">auto_included</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">source_qualification</span> <span class="o">=</span> <span class="n">_read_source_qualification</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">output_dir</span><span class="p">,</span> <span class="n">invocation_id</span><span class="p">,</span> <span class="n">started_wall</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">summary</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">steps</span> <span class="o">=</span> <span class="n">_steps_from_summary</span><span class="p">(</span><span class="n">summary</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">chosen</span><span class="p">)</span>
         <span class="n">upstream_status</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"overall_status"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span>
         <span class="n">run_id</span> <span class="o">=</span> <span class="n">invocation_id</span>
         <span class="n">auto_included</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">step_index</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">steps</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">step_index</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">chosen</span><span class="p">)</span>
+        <span class="c1"># The pinned producer's public exit contract uses 2 for warnings as</span>
+        <span class="c1"># well as partial success. Only a complete, source-finalized warning</span>
+        <span class="c1"># result is successful; partial/error/postflight failures stay fatal.</span>
+        <span class="n">main_qualification</span> <span class="o">=</span> <span class="n">source_qualification</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"main"</span><span class="p">,</span> <span class="p">{})</span>
+        <span class="n">qualified_warning</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">returncode</span> <span class="o">==</span> <span class="mi">2</span>
+            <span class="ow">and</span> <span class="n">upstream_status</span> <span class="o">==</span> <span class="s2">"SUCCESS_WITH_WARNINGS"</span>
+            <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">step</span><span class="o">.</span><span class="n">success</span> <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">source_qualification</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ok"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">True</span>
+            <span class="ow">and</span> <span class="n">source_qualification</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"returncode"</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+            <span class="ow">and</span> <span class="n">main_qualification</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ok"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">True</span>
+            <span class="ow">and</span> <span class="n">main_qualification</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"imports_verified"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">True</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">returncode</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">qualified_warning</span> <span class="ow">and</span> <span class="n">bridge_error</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">bridge_error</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"upstream gnn.main exited </span><span class="si">{</span><span class="n">returncode</span><span class="si">}</span><span class="s2"> despite writing a summary"</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">bridge_error</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">tail</span> <span class="o">=</span> <span class="n">_last_line</span><span class="p">(</span><span class="n">_read_log_tail</span><span class="p">(</span><span class="n">log_path</span><span class="p">))</span> <span class="ow">or</span> <span class="s2">"no output"</span>
@@ -47448,6 +47580,7 @@ to <code>&lt;output_dir&gt;/upstream_pipeline.log</code> and the bridge summary 
         <span class="n">upstream_status</span><span class="o">=</span><span class="n">upstream_status</span><span class="p">,</span>
         <span class="n">run_id</span><span class="o">=</span><span class="n">run_id</span><span class="p">,</span>
         <span class="n">auto_included</span><span class="o">=</span><span class="n">auto_included</span><span class="p">,</span>
+        <span class="n">source_qualification</span><span class="o">=</span><span class="n">source_qualification</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">_write_bridge_summary</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">result</span>
@@ -47533,16 +47666,7 @@ error by upstream rather than silently skipped.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">168</span>
-<span class="normal">169</span>
-<span class="normal">170</span>
-<span class="normal">171</span>
-<span class="normal">172</span>
-<span class="normal">173</span>
-<span class="normal">174</span>
-<span class="normal">175</span>
-<span class="normal">176</span>
-<span class="normal">177</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">177</span>
 <span class="normal">178</span>
 <span class="normal">179</span>
 <span class="normal">180</span>
@@ -47608,7 +47732,24 @@ error by upstream rather than silently skipped.</p>
 <span class="normal">240</span>
 <span class="normal">241</span>
 <span class="normal">242</span>
-<span class="normal">243</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">run_upstream_validate_gnn</span><span class="p">(</span>
+<span class="normal">243</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span>
+<span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">run_upstream_validate_gnn</span><span class="p">(</span>
     <span class="n">markdown</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">validation_level</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DEFAULT_VALIDATION_LEVEL</span><span class="p">,</span>
@@ -47636,7 +47777,7 @@ error by upstream rather than silently skipped.</p>
     <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">UpstreamGNNValidation</span><span class="p">(</span>
             <span class="n">available</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-            <span class="n">ok</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">ok</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
             <span class="n">skipped_reason</span><span class="o">=</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2"> core COGANT validation remains available; this optional upstream "</span>
                 <span class="s2">"check was skipped."</span>
@@ -47647,11 +47788,11 @@ error by upstream rather than silently skipped.</p>
     <span class="k">if</span> <span class="n">validate_gnn_syntax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">UpstreamGNNValidation</span><span class="p">(</span>
             <span class="n">available</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-            <span class="n">ok</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">ok</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
             <span class="n">skipped_reason</span><span class="o">=</span><span class="s2">"upstream gnn has no validate_gnn_syntax"</span><span class="p">,</span>
         <span class="p">)</span>
 
-    <span class="n">ver</span> <span class="o">=</span> <span class="n">upstream_version</span><span class="p">()</span>
+    <span class="n">ver</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="k">try</span><span class="p">:</span>
         <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">NamedTemporaryFile</span><span class="p">(</span>
@@ -47670,13 +47811,21 @@ error by upstream rather than silently skipped.</p>
             <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
                 <span class="k">pass</span>
         <span class="n">err_list</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">errors</span><span class="p">]</span> <span class="k">if</span> <span class="n">errors</span> <span class="k">else</span> <span class="p">[]</span>
+        <span class="n">ver</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="s2">"__version__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">UpstreamGNNValidation</span><span class="p">(</span>
             <span class="n">available</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="n">ok</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="n">ok</span><span class="p">),</span>
             <span class="n">errors</span><span class="o">=</span><span class="n">err_list</span><span class="p">,</span>
             <span class="n">version</span><span class="o">=</span><span class="n">ver</span><span class="p">,</span>
+            <span class="n">source_qualification</span><span class="o">=</span><span class="nb">getattr</span><span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="s2">"source_qualification"</span><span class="p">,</span> <span class="p">{}),</span>
         <span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">UpstreamGNNValidation</span><span class="p">(</span><span class="n">available</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">ok</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">skipped_reason</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">ver</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="s2">"__version__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+            <span class="n">ver</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Upstream validate_gnn_syntax raised: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">UpstreamGNNValidation</span><span class="p">(</span>
             <span class="n">available</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
@@ -47706,13 +47855,13 @@ error by upstream rather than silently skipped.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">271</span>
-<span class="normal">272</span>
-<span class="normal">273</span>
-<span class="normal">274</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_discover_files</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_discover_files</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Call upstream ``discover_gnn_files``."""</span>
     <span class="n">mod</span> <span class="o">=</span> <span class="n">_require_upstream_gnn</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">mod</span><span class="o">.</span><span class="n">discover_gnn_files</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">root</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">json_safe</span><span class="p">(</span><span class="n">mod</span><span class="o">.</span><span class="n">discover_gnn_files</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">root</span><span class="p">)))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -47735,10 +47884,10 @@ error by upstream rather than silently skipped.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">297</span>
-<span class="normal">298</span>
-<span class="normal">299</span>
-<span class="normal">300</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_generate_report</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">314</span>
+<span class="normal">315</span>
+<span class="normal">316</span>
+<span class="normal">317</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_generate_report</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Call upstream ``generate_gnn_report``."""</span>
     <span class="n">mod</span> <span class="o">=</span> <span class="n">_require_upstream_gnn</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">mod</span><span class="o">.</span><span class="n">generate_gnn_report</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
@@ -47764,10 +47913,10 @@ error by upstream rather than silently skipped.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">309</span>
-<span class="normal">310</span>
-<span class="normal">311</span>
-<span class="normal">312</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_module_info</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">326</span>
+<span class="normal">327</span>
+<span class="normal">328</span>
+<span class="normal">329</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_module_info</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Call upstream ``get_module_info``."""</span>
     <span class="n">mod</span> <span class="o">=</span> <span class="n">_require_upstream_gnn</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">mod</span><span class="o">.</span><span class="n">get_module_info</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
@@ -47793,13 +47942,13 @@ error by upstream rather than silently skipped.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">265</span>
-<span class="normal">266</span>
-<span class="normal">267</span>
-<span class="normal">268</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_parse_file</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_parse_file</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Call upstream ``parse_gnn_file``."""</span>
     <span class="n">mod</span> <span class="o">=</span> <span class="n">_require_upstream_gnn</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">mod</span><span class="o">.</span><span class="n">parse_gnn_file</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">json_safe</span><span class="p">(</span><span class="n">mod</span><span class="o">.</span><span class="n">parse_gnn_file</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)))</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -47822,10 +47971,10 @@ error by upstream rather than silently skipped.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">326</span>
-<span class="normal">327</span>
-<span class="normal">328</span>
-<span class="normal">329</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_parse_formal</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">343</span>
+<span class="normal">344</span>
+<span class="normal">345</span>
+<span class="normal">346</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_parse_formal</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Call upstream ``parse_gnn_formal``."""</span>
     <span class="n">mod</span> <span class="o">=</span> <span class="n">_require_upstream_gnn</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">mod</span><span class="o">.</span><span class="n">parse_gnn_formal</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
@@ -47851,14 +48000,14 @@ error by upstream rather than silently skipped.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">277</span>
-<span class="normal">278</span>
-<span class="normal">279</span>
-<span class="normal">280</span>
-<span class="normal">281</span>
-<span class="normal">282</span>
-<span class="normal">283</span>
-<span class="normal">284</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_process_directory</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">294</span>
+<span class="normal">295</span>
+<span class="normal">296</span>
+<span class="normal">297</span>
+<span class="normal">298</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_process_directory</span><span class="p">(</span>
     <span class="n">input_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="n">output_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
@@ -47888,14 +48037,14 @@ error by upstream rather than silently skipped.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">287</span>
-<span class="normal">288</span>
-<span class="normal">289</span>
-<span class="normal">290</span>
-<span class="normal">291</span>
-<span class="normal">292</span>
-<span class="normal">293</span>
-<span class="normal">294</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_process_directory_lightweight</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">304</span>
+<span class="normal">305</span>
+<span class="normal">306</span>
+<span class="normal">307</span>
+<span class="normal">308</span>
+<span class="normal">309</span>
+<span class="normal">310</span>
+<span class="normal">311</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_process_directory_lightweight</span><span class="p">(</span>
     <span class="n">input_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="n">output_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
@@ -47925,15 +48074,15 @@ error by upstream rather than silently skipped.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">315</span>
-<span class="normal">316</span>
-<span class="normal">317</span>
-<span class="normal">318</span>
-<span class="normal">319</span>
-<span class="normal">320</span>
-<span class="normal">321</span>
-<span class="normal">322</span>
-<span class="normal">323</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_process_multi_format</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">332</span>
+<span class="normal">333</span>
+<span class="normal">334</span>
+<span class="normal">335</span>
+<span class="normal">336</span>
+<span class="normal">337</span>
+<span class="normal">338</span>
+<span class="normal">339</span>
+<span class="normal">340</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_process_multi_format</span><span class="p">(</span>
     <span class="n">input_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="n">output_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="n">log</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -47964,18 +48113,18 @@ error by upstream rather than silently skipped.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">251</span>
-<span class="normal">252</span>
-<span class="normal">253</span>
-<span class="normal">254</span>
-<span class="normal">255</span>
-<span class="normal">256</span>
-<span class="normal">257</span>
-<span class="normal">258</span>
-<span class="normal">259</span>
-<span class="normal">260</span>
-<span class="normal">261</span>
-<span class="normal">262</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_validate_file_content</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_validate_file_content</span><span class="p">(</span>
     <span class="n">content</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">is_content</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
@@ -48009,9 +48158,9 @@ error by upstream rather than silently skipped.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">246</span>
-<span class="normal">247</span>
-<span class="normal">248</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_validate_markdown</span><span class="p">(</span><span class="n">markdown</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">UpstreamGNNValidation</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_validate_markdown</span><span class="p">(</span><span class="n">markdown</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">UpstreamGNNValidation</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Alias for :func:`run_upstream_validate_gnn`."""</span>
     <span class="k">return</span> <span class="n">run_upstream_validate_gnn</span><span class="p">(</span><span class="n">markdown</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
@@ -48036,10 +48185,10 @@ error by upstream rather than silently skipped.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">303</span>
-<span class="normal">304</span>
-<span class="normal">305</span>
-<span class="normal">306</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_validate_structure</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">320</span>
+<span class="normal">321</span>
+<span class="normal">322</span>
+<span class="normal">323</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_validate_structure</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Call upstream ``check_gnn_file_structure`` (GNN 2.x ``validate_gnn_structure``)."""</span>
     <span class="n">mod</span> <span class="o">=</span> <span class="n">_require_upstream_gnn</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">mod</span><span class="o">.</span><span class="n">check_gnn_file_structure</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
@@ -48065,10 +48214,10 @@ error by upstream rather than silently skipped.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">332</span>
-<span class="normal">333</span>
-<span class="normal">334</span>
-<span class="normal">335</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_validate_syntax_formal</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">349</span>
+<span class="normal">350</span>
+<span class="normal">351</span>
+<span class="normal">352</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_validate_syntax_formal</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Call upstream ``validate_gnn_syntax`` (GNN 2.x ``validate_gnn_syntax_formal``)."""</span>
     <span class="n">mod</span> <span class="o">=</span> <span class="n">_require_upstream_gnn</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">mod</span><span class="o">.</span><span class="n">validate_gnn_syntax</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
@@ -48094,20 +48243,20 @@ error by upstream rather than silently skipped.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/gnn/upstream_bridge/__init__.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">158</span>
-<span class="normal">159</span>
-<span class="normal">160</span>
-<span class="normal">161</span>
-<span class="normal">162</span>
-<span class="normal">163</span>
-<span class="normal">164</span>
-<span class="normal">165</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_version</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">167</span>
+<span class="normal">168</span>
+<span class="normal">169</span>
+<span class="normal">170</span>
+<span class="normal">171</span>
+<span class="normal">172</span>
+<span class="normal">173</span>
+<span class="normal">174</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">upstream_version</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the upstream ``gnn.__version__`` if available."""</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">mod</span> <span class="o">=</span> <span class="n">_require_upstream_gnn</span><span class="p">()</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="s2">"__version__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
-    <span class="n">v</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="s2">"__version__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">v</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
 </code></pre></div></td></tr></table></div>
             </details>

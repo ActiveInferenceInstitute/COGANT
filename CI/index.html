@@ -2837,6 +2837,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../cli/command_index/" class="md-nav__link">
         
   
@@ -12072,7 +12100,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12100,7 +12128,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12128,7 +12156,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12156,7 +12184,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12184,7 +12212,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12212,7 +12240,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12240,7 +12268,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12268,7 +12296,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12296,7 +12324,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12324,7 +12352,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12352,7 +12380,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12380,7 +12408,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12554,6 +12582,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#pull-request-evidence-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pull request evidence checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reproduce-the-metrics-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reproduce the metrics environment
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -12621,6 +12671,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#pull-request-evidence-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pull request evidence checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reproduce-the-metrics-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reproduce the metrics environment
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -12668,10 +12740,12 @@ anchor.</p>
 <code>.github/workflows/docs.yml</code> runs <code>python ../run_gate.py --prepare docs</code> (one
 <code>uv sync</code>, then the strict build and link check) and deploys <code>site/</code> with
 <code>peaceiris/actions-gh-pages</code> pinned at v4.1.0 (a
-Node 24 release, so no runtime override is needed). The job uses
-<code>actions/checkout</code> pinned at v7.0.1, <code>actions/setup-python</code> pinned at v7.1.0, and
-<code>astral-sh/setup-uv</code> pinned at v10.3.3; every action reference in this
-repository's workflows is a full commit SHA.
+Node 24 release). Each Python workflow uses the Institute's
+<code>setup-python-uv</code> action at commit
+<code>7159e67315330aac8e414aebae0ad1e999a41448</code>. The workflows bind
+<code>UV_PYTHON</code> to the requested interpreter and set <code>UV_LOCKED=1</code> so that
+uv checks the committed lockfile. The deploy job disables the dependency
+cache, including for runs triggered by <code>workflow_run</code>.
 The workflow defaults to <code>contents: read</code>; only the deploy job grants
 <code>contents: write</code>, because the action publishes the generated site to the
 <code>gh-pages</code> branch. Deploys are serialized with a job-level
@@ -12679,6 +12753,37 @@ The workflow defaults to <code>contents: read</code>; only the deploy job grants
 <code>workflow_run</code> runs never race each other.</p>
 <p>For the exact triggers, paths, permissions, and deployment settings, treat the
 workflow file as authoritative rather than copying an independent workflow snippet.</p>
+<p>The docs arm compares the Python blocks, prose and saved text results in
+each numbered tutorial to its executed notebook before building the
+site. Regenerate both files using the <a href="../notebooks/">notebook setup</a>.</p>
+<h2 id="pull-request-evidence-checks">Pull request evidence checks</h2>
+<p>The <code>check-metrics</code> job in <code>metrics-fresh.yml</code> runs on pull requests and
+validates the recorded metrics and roundtrip ledger, then checks the source
+files declared by the manuscript receipt. The full <code>metrics.yml</code> regeneration
+(which runs the pytest suite and pipeline probes) is limited to pushes to
+<code>main</code>, a weekly schedule and manual dispatch. A fresh checkout can run
+<code>uv run python ../tools/check_render_receipt.py</code> from <code>cogant/</code>. The PDF stays
+outside Git. The full release gate also requires the generated chapters,
+figures and exact PDF bytes.</p>
+<p>In <code>ci.yml</code>, ordinary pull requests run only <code>static</code>, <code>typecheck</code> and the
+path-filtered <code>gnn-conformance</code> job; the heavy <code>test</code>, <code>rust-build</code>,
+<code>clean-wheel</code> and <code>pre-commit</code> jobs run on pushes to <code>main</code>, the weekly
+schedule, <code>workflow_dispatch</code>, or a pull request labeled <code>ci:full</code>.</p>
+<h2 id="reproduce-the-metrics-environment">Reproduce the metrics environment</h2>
+<p>The metrics job installs every extra, including the pinned GNN distribution. The
+installed-origin check also needs the verified bootstrap and source manifest.
+Both the conformance and metrics jobs fetch them through
+<code>.github/prepare-gnn-inputs.sh</code> and export paths only after both SHA-256 checks pass.
+For local work, follow the preparation steps in <code>.github/GNN.md</code> from the
+repository root. Keep those environment variables in the shell, then run</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>cogant
+uv<span class="w"> </span>sync<span class="w"> </span>--locked<span class="w"> </span>--all-extras
+uv<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </span>python<span class="w"> </span>../tools/regenerate_metrics.py
+uv<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </span>python<span class="w"> </span>../tools/check_metrics_fresh.py
+</code></pre></div>
+<p>Review the generated coverage report and metrics together. A failed origin
+check stops regeneration. Check the two input paths and their digests before
+retrying with the same locked version.</p>
 
 
 

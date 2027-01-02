@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -11309,21 +11337,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-this-is" class="md-nav__link">
+  <a href="#pilot-targets" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What this is
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#targets-never-tuned" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Targets (never-tuned)
+        Pilot targets
       
     </span>
   </a>
@@ -11342,10 +11359,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#honest-reading-what-this-does-and-does-not-show" class="md-nav__link">
+  <a href="#interpretation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Honest reading (what this does and does NOT show)
+        Interpretation
       
     </span>
   </a>
@@ -12179,7 +12196,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12207,7 +12224,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12235,7 +12252,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12263,7 +12280,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12291,7 +12308,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12319,7 +12336,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12347,7 +12364,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12375,7 +12392,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12403,7 +12420,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12431,7 +12448,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12459,7 +12476,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12487,7 +12504,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12616,21 +12633,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-this-is" class="md-nav__link">
+  <a href="#pilot-targets" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What this is
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#targets-never-tuned" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Targets (never-tuned)
+        Pilot targets
       
     </span>
   </a>
@@ -12649,10 +12655,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#honest-reading-what-this-does-and-does-not-show" class="md-nav__link">
+  <a href="#interpretation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Honest reading (what this does and does NOT show)
+        Interpretation
       
     </span>
   </a>
@@ -12691,21 +12697,14 @@
 
 
 <h1 id="held-out-roundtrip-pilot-out-of-sample">Held-out roundtrip pilot (out-of-sample)</h1>
-<blockquote>
-<p>Exploratory evidence, generated 2026-06-09. <strong>Not</strong> a manuscript claim and not
-injected into any <code>{{TOKEN}}</code>: manuscript numbers must come from a registered
-generator (see the project Claim Policy). This directory records a pilot run
-on repositories the translation rules were <strong>not</strong> authored against, to begin
-answering the external-validity caveat in <code>@sec:08-05-threats-to-validity</code>.</p>
-</blockquote>
-<h2 id="what-this-is">What this is</h2>
-<p>The shipped benchmark fixtures are in-sample: the 22 translation rules and
-keyword vocabularies were written with them visible, so their scores <em>upper-bound</em>
-out-of-sample performance. This pilot runs the same <code>cogant roundtrip</code>
-(forward → reverse → forward) on three never-tuned external packages and records
-the native metrics, to see whether the measures behave out-of-sample as the
-manuscript predicts.</p>
-<h2 id="targets-never-tuned">Targets (never-tuned)</h2>
+<p>The June 9, 2026 pilot recorded a forward, reverse and second forward pass
+on three external package directories. These exploratory results are
+separate from the <a href="../ROUNDTRIP_EVAL/">native Python ledger</a>. They do
+not enter manuscript metrics.</p>
+<p>The pilot selected packages outside the shipped fixture set. Establishing
+an independent test split also requires recording source digests, fixture
+selection and when rule tuning stopped.</p>
+<h2 id="pilot-targets">Pilot targets</h2>
 <table>
 <thead>
 <tr>
@@ -12777,30 +12776,21 @@ shipped fixture, so it is not held out.</p>
 </tr>
 </tbody>
 </table>
-<p>Raw per-target summaries: <code>rt_tqdm.json</code>, <code>rt_dateutil.json</code>, <code>rt_pyyaml.json</code>.</p>
-<h2 id="honest-reading-what-this-does-and-does-not-show">Honest reading (what this does and does NOT show)</h2>
-<ul>
-<li><strong>It does show robustness:</strong> the pipeline runs end-to-end on three never-tuned
-  external repositories, emits a structurally valid bundle, and the reverse
-  synthesizer produces code that compiles (<code>generated_code_ok = yes</code>) every time.</li>
-<li><strong>It does NOT show "COGANT generalizes" in any strong sense.</strong> The
-  <code>role_preservation_score</code> saturates at <strong>1.0</strong> out-of-sample exactly as it does
-  in-sample — because role preservation is a coarse symmetric multiset-overlap
-  measure that the rule-derived reverse→forward cycle largely preserves by
-  construction. A saturating 1.0 is therefore weak evidence, consistent with the
-  manuscript's own framing that the score upper-bounds rather than estimates.</li>
-<li><strong>The harder bar fails out-of-sample too.</strong> <code>structurally_isomorphic = no</code> for
-  all three (matrix/structural scores ≈ 0.6), mirroring the in-sample
-  result that strict isomorphism is confined to the deliberately minimal
-  <code>roundtrip_strict_minimal</code> fixture. The
-  out-of-sample behavior is consistent with the in-sample story, which is the
-  most this pilot can honestly support.</li>
-</ul>
-<p><strong>Net:</strong> this is a robustness probe, not an accuracy result. A real
-external-validity study still needs human-labeled role ground truth on these
-repos (to measure false negatives, false positives, and semantic-role accuracy
-against truth rather than roundtrip self-consistency) before any generalization
-claim enters the manuscript.</p>
+<p>The table preserves the reported pilot measurements. The checkout does
+not include the raw per-target JSON reports. A fresh run must record the
+resolved commits, configuration, generator revision and raw output before
+these results can be independently verified.</p>
+<h2 id="interpretation">Interpretation</h2>
+<p>Each pilot package reached a role-preservation score of 1.0. None met the
+strict structural checks in the June pilot. The current in-sample
+<a href="../ROUNDTRIP_EVAL/">native ledger</a> uses a
+<a href="../ROUNDTRIP_IMPROVEMENT/">structural projection</a> for supported inputs.
+These pilot results predate that method. Running the commands below with a
+current checkout measures a new revision and may select a different profile.</p>
+<p>Role counts measure the consistency of the translation and synthesis
+cycle. Assessing semantic-role accuracy requires independent labels for
+the original packages and an explicit evaluation of false positives and
+false negatives. The pilot cannot establish generalization.</p>
 <h2 id="reproduce">Reproduce</h2>
 <div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>/tmp/cogant_heldout<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/tmp/cogant_heldout
 git<span class="w"> </span>clone<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>--branch<span class="w"> </span>v4.66.5<span class="w">     </span>https://github.com/tqdm/tqdm.git<span class="w"> </span>tqdm

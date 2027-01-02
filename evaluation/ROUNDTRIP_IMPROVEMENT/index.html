@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -11040,6 +11068,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#why-the-earlier-runtime-missed-every-strict-target" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why the earlier runtime missed every strict target
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#current-reverse-synthesis-mechanism" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12179,7 +12218,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12207,7 +12246,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12235,7 +12274,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12263,7 +12302,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12291,7 +12330,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12319,7 +12358,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12347,7 +12386,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12375,7 +12414,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12403,7 +12442,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12431,7 +12470,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12459,7 +12498,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12487,7 +12526,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12627,6 +12666,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#why-the-earlier-runtime-missed-every-strict-target" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why the earlier runtime missed every strict target
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#current-reverse-synthesis-mechanism" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -12692,72 +12742,94 @@
 
 <h1 id="cogant-roundtrip-synthesis-status">COGANT Roundtrip Synthesis Status</h1>
 <p><strong>Current source of truth:</strong> <a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/METRICS.yaml"><code>evaluation/METRICS.yaml</code></a> and <a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/dataset/roundtrip_results.jsonl"><code>evaluation/dataset/roundtrip_results.jsonl</code></a>.</p>
-<p>This page describes the current reverse-synthesis status, not a dated change log.</p>
 <h2 id="current-result">Current Result</h2>
+<p>The <a href="../ROUNDTRIP_EVAL/">native target table</a> records the outcome for each
+shipped Python fixture. Read the strict column alongside the
+<a href="../ROUNDTRIP_VALIDATION/">validation contract</a>. A role count alone cannot
+show which method updates a state or which function calls another.</p>
+<h2 id="why-the-earlier-runtime-missed-every-strict-target">Why the earlier runtime missed every strict target</h2>
+<p>In a replay of <code>7e2ff012</code>, all 24 runtime graphs changed node or edge
+totals and the distribution of edge types. On <code>calculator</code> the runtime
+expanded 12 nodes and 27 edges to 65 and 173. The minimal
+<code>01_simple_state</code> kept five nodes but lost two of nine edges. The matrix
+check also failed on 23 targets. Satisfying the role threshold could
+never compensate for these graph changes.</p>
+<p>The paired ledgers use one version of the forward extractor. Older
+checkouts could break semantic conflicts by path-dependent identifiers.
+The revised ordering uses the rule and qualified symbols while keeping
+the priority and confidence comparison. In the recorded replay, the
+selected inheritance mapping in <code>flask_app</code> changed from <code>NotFoundError</code>
+to <code>AuthorizationError</code>. In <code>requests_lib</code>, the <code>MockAdapter</code> mapping
+dropped out and the hidden-state count fell from eight to seven. These
+changes affect the input to the comparison. A strict result tests
+agreement between the two current passes. It cannot establish that
+historic mapping choices or historical numerical values were preserved.</p>
+<h2 id="current-reverse-synthesis-mechanism">Current Reverse-Synthesis Mechanism</h2>
+<p>A runtime package and a structural projection answer different questions.</p>
 <table>
 <thead>
 <tr>
-<th>Metric</th>
-<th style="text-align: right;">Value</th>
+<th>Artifact</th>
+<th>What the generator uses</th>
+<th>What the check establishes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Targets</td>
-<td style="text-align: right;">24</td>
+<td>Runtime package</td>
+<td>The parsed GNN, matrix declarations and role plan</td>
+<td>The generated model code compiles. Runtime helpers can add declarations and edges absent from the original graph.</td>
 </tr>
 <tr>
-<td>ROLE_PRESERVED</td>
-<td style="text-align: right;">24</td>
+<td>Projection from tables (<code>gnn-tables</code>)</td>
+<td>Existing Source Coverage and Program Graph Connections tables for a single unambiguous Python module</td>
+<td>A new extraction checks the reconstructed declarations, relations, roles and derived model without additional metadata.</td>
 </tr>
 <tr>
-<td>DRIFT</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>FAILED</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>Strict structural isomorphism</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr>
-<td>Mean role-preservation score</td>
-<td style="text-align: right;">0.9819</td>
-</tr>
-<tr>
-<td>Median role-preservation score</td>
-<td style="text-align: right;">1.0000</td>
+<td>Projection from a record (<code>gnn-structure-v1</code>)</td>
+<td>A bounded <code>cogant-structure-v1</code> fence for supported graphs with multiple modules, ambiguous names or truncated tables</td>
+<td>The same checks run on a projection that uses explicit module paths and link endpoints.</td>
 </tr>
 </tbody>
 </table>
-<p>The current native ledger meets the role-preservation threshold for all measured
-fixtures. Six rows score below 1.0, so this does not imply identical role counts.
-No current row clears the stricter structural-isomorphism contract. Release-facing
-language should report threshold acceptance and the remaining structural deltas.</p>
-<h2 id="current-reverse-synthesis-mechanism">Current Reverse-Synthesis Mechanism</h2>
-<p>The reverse path is:</p>
-<div class="highlight"><pre><span></span><code>parse_gnn -&gt; plan_package -&gt; synthesize_package -&gt; forward COGANT bundle
-</code></pre></div>
-<p>The synthesizer emits:</p>
-<ul>
-<li>state, observation, action, policy, constraint, matrix, context, and main
-  modules for the generated package;</li>
-<li>a stable-minimal profile for the reversible subset with one hidden-state
-  class, one observation reader, and action mutators, avoiding scaffold growth
-  when the source model already has that shape;</li>
-<li>POLICY / CONTEXT / CONSTRAINT scaffolds proportional to the origin role counts;</li>
-<li>generated-code metadata consumed by the roundtrip ledger; and</li>
-<li>enough package structure for the second forward pass to recover semantic-role
-  populations when the source GNN carries usable role evidence.</li>
-</ul>
+<p>COGANT chooses the mode before scoring. It never retries a failed verdict
+with a different mode. The ordinary Markdown connections table groups relations by kind, limits
+displayed rows and names endpoints without fully identifying their owners.
+Two classes can each define <code>update</code>. A row that names <code>update</code> alone loses
+the distinction. The fenced record assigns local references to declarations
+and retains their relative module paths, names, kinds and async flags. It
+records typed links between those references. Unconnected declarations
+remain visible even when they have no links.</p>
+<p>For example, when a method reads and writes its owning class, the projection
+emits a state access and a state assignment. It discards the original
+expression and its data. Re-extracting that module must recover both directed
+links. The verifier also compares the complete typed graph, the roles of
+each symbol and independently derived matrices. No source code, original role verdicts or
+target scores are copied into the record.</p>
+<p>For a supported repository, COGANT retains and compiles the runtime package
+separately. The new forward pass runs on the projection without runtime
+helpers or a semantic-target manifest. Unsupported or over-budget input keeps
+the runtime path. A standalone GNN file passed to <code>reverse</code> does not acquire
+the repository's structural evidence. Use a fresh output directory when
+changing inputs.</p>
 <h2 id="current-failure-modes">Current Failure Modes</h2>
-<p>The previous DRIFT rows, <code>cli_tool</code> and <code>notebook_module</code>, now carry source
-HIDDEN_STATE, OBSERVATION, and ACTION roles and roundtrip as <code>ROLE_PRESERVED</code>.
-They remain useful controls because <code>tools/check_metrics_fresh.py</code> still rejects
-zero-origin control-positive rows that would otherwise launder generated
-scaffolding into a saturated pass rate.</p>
+<ul>
+<li>The <a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/dataset/roundtrip_runtime_only.jsonl">runtime-only comparison</a>
+  on the same fixtures did not reach the strict tier. Wrappers, matrix
+  functions and policy scaffolding change node and
+  link counts even when the role threshold passes. Compare rows by group
+  and repository name, since ranking can change. The comparison changes
+  the artifact that the verifier scores and, for the fenced mode, the
+  available evidence.</li>
+<li>Each structural mode has a stateless action-only case with no observed
+  A/B/C/D entries. See the <a href="../ROUNDTRIP_EVAL/">per-target results</a>.
+  Matching graph structure does not supply the missing numerical evidence.</li>
+<li>A match covers only relationships the front end extracted. Application
+  logic, input values and side effects remain outside this representation.</li>
+<li>The <code>cli_tool</code> and <code>notebook_module</code> fixtures carry source roles. The
+  freshness gate rejects control-positive rows that have no original role
+  evidence. Generated helpers cannot supply that evidence.</li>
+</ul>
 <h2 id="validation-commands">Validation Commands</h2>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>cogant
 uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>../tools/regenerate_roundtrip_ledger.py
@@ -12774,9 +12846,9 @@ uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </sp
 <li>Promote the existing held-out pilot into a frozen metrics/claim pipeline with no rule tuning after selection.</li>
 <li>Add JS/TS targets to the native roundtrip ledger, or keep cross-language
   evidence separate from Python-front-end release claims.</li>
-<li>Add one more small permissively licensed held-out fixture to stress the now-saturated in-sample ledger.</li>
-<li>Establish strict structural fidelity on the current fixtures without weakening
-  the invariant definition.</li>
+<li>Add one more small permissively licensed held-out fixture to test the limits of the in-sample result.</li>
+<li>Extend the supported projection subset while retaining independent graph
+  and matrix checks. Report unsupported structures separately.</li>
 </ul>
 
 

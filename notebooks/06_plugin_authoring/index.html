@@ -27,7 +27,7 @@
     
     
       
-        <title>06 Plugin Authoring (planned) - COGANT — Codebase-to-GNN Translation Engine</title>
+        <title>06 Plugin Authoring - COGANT — Codebase-to-GNN Translation Engine</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#06-plugin-authoring" class="md-skip">
+        <a href="#06-author-a-language-plugin" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              06 Plugin Authoring (planned)
+              06 Plugin Authoring
             
           </span>
         </div>
@@ -2819,6 +2819,34 @@
     
   
     Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
   
 
     
@@ -12077,7 +12105,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12105,7 +12133,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12133,7 +12161,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12161,7 +12189,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12189,7 +12217,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12219,6 +12247,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06 Plugin Authoring
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -12226,7 +12272,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12235,6 +12281,125 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-discovery-mechanism" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The discovery mechanism
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-write-a-minimal-in-process-languageplugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Write a minimal in-process LanguagePlugin
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Write a minimal in-process LanguagePlugin">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#smoke-test-the-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Smoke-test the plugin
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-register-a-local-instance-for-this-exercise" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Register a local instance for this exercise
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-use-the-registry-list-inspect-retrieve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Use the registry: list, inspect, retrieve
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-how-a-packaged-plugin-declares-itself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. How a packaged plugin declares itself
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. How a packaged plugin declares itself">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#discovery-for-an-installed-distribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Discovery for an installed distribution
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-next-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Next step
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -12255,7 +12420,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12283,7 +12448,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12311,7 +12476,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12339,7 +12504,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12367,7 +12532,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12395,7 +12560,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12517,6 +12682,114 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-discovery-mechanism" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The discovery mechanism
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-write-a-minimal-in-process-languageplugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Write a minimal in-process LanguagePlugin
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Write a minimal in-process LanguagePlugin">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#smoke-test-the-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Smoke-test the plugin
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-register-a-local-instance-for-this-exercise" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Register a local instance for this exercise
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-use-the-registry-list-inspect-retrieve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Use the registry: list, inspect, retrieve
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-how-a-packaged-plugin-declares-itself" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. How a packaged plugin declares itself
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. How a packaged plugin declares itself">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#discovery-for-an-installed-distribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Discovery for an installed distribution
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-next-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Next step
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -12535,15 +12808,174 @@
   
 
 
-<h1 id="06-plugin-authoring">06 — Plugin Authoring</h1>
-<p>Coming soon. This tutorial will walk through authoring a parser, rule, or
-exporter plugin and publishing it for reuse.</p>
-<blockquote>
-<p><strong>Background:</strong> The plugin contract you will implement is documented in
-<a href="../../api/plugin_api/">api/plugin_api.md</a>, and the rule / extension model that plugins slot
-into is in <a href="../../rules/overview/">rules/overview.md</a>.</p>
-</blockquote>
-<p>See <a href="../../">related docs</a> for now.</p>
+<h1 id="06-author-a-language-plugin">06 — Author a language plugin</h1>
+<p>Implement a parser for a tiny line-based language. Try it in one registry instance, then inspect how an installed distribution would expose it through a Python entry point. Start with the <a href="../">notebook setup</a>.</p>
+<h2 id="1-the-discovery-mechanism">1. The discovery mechanism</h2>
+<p><code>PluginRegistry.discover()</code> enumerates every entry point in the <code>cogant.plugins</code> group. On a clean COGANT checkout with no third-party plugins installed, this list is usually empty — which is exactly what we expect and want to verify.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cogant.plugins</span><span class="w"> </span><span class="kn">import</span> <span class="n">PluginInfo</span><span class="p">,</span> <span class="n">PluginRegistry</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cogant.plugins.base</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">LanguagePlugin</span><span class="p">,</span>
+    <span class="n">PluginMetadata</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">registry</span> <span class="o">=</span> <span class="n">PluginRegistry</span><span class="p">()</span>
+<span class="n">discovered</span> <span class="o">=</span> <span class="n">registry</span><span class="o">.</span><span class="n">discover</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"ENTRY_POINT_GROUP: cogant.plugins"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Discovered </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">discovered</span><span class="p">)</span><span class="si">}</span><span class="s2"> plugin(s) via entry points."</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">info</span> <span class="ow">in</span> <span class="n">discovered</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  - </span><span class="si">{</span><span class="n">info</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">info</span><span class="o">.</span><span class="n">version</span><span class="si">}</span><span class="s2">) → </span><span class="si">{</span><span class="n">info</span><span class="o">.</span><span class="n">entry_point</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">discovered</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"  (none installed — this is normal on a clean checkout)"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>ENTRY_POINT_GROUP: cogant.plugins
+Discovered 0 plugin(s) via entry points.
+  (none installed — this is normal on a clean checkout)
+</code></pre></div>
+<h2 id="2-write-a-minimal-in-process-languageplugin">2. Write a minimal in-process <code>LanguagePlugin</code></h2>
+<p>The <code>LanguagePlugin</code> protocol requires four abstract methods: <code>parse</code>, <code>extract_symbols</code>, <code>extract_types</code>, and <code>resolve_imports</code>, plus the <code>initialize</code> and <code>shutdown</code> lifecycle methods inherited from <code>Plugin</code>.</p>
+<p>This demo plugin pretends to handle an imaginary language called <strong>Toy</strong> whose source code is a flat list of <code>KEYWORD: name</code> lines.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ToyLanguagePlugin</span><span class="p">(</span><span class="n">LanguagePlugin</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Tiny LanguagePlugin that parses `KEYWORD: name` lines."""</span>
+
+    <span class="n">supported_languages</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"toy"</span><span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">metadata</span><span class="o">=</span><span class="n">PluginMetadata</span><span class="p">(</span>
+                <span class="n">name</span><span class="o">=</span><span class="s2">"toy_language"</span><span class="p">,</span>
+                <span class="n">version</span><span class="o">=</span><span class="s2">"0.1.0"</span><span class="p">,</span>
+                <span class="n">author</span><span class="o">=</span><span class="s2">"COGANT tutorials"</span><span class="p">,</span>
+                <span class="n">description</span><span class="o">=</span><span class="s2">"Demo plugin for the notebook tutorial."</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">initialize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_config</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">shutdown</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_config</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source_code</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+        <span class="n">nodes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">lineno</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">source_code</span><span class="o">.</span><span class="n">splitlines</span><span class="p">(),</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">stripped</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">stripped</span> <span class="ow">or</span> <span class="n">stripped</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"#"</span><span class="p">):</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="s2">":"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">stripped</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">kw</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">name</span> <span class="o">=</span> <span class="n">stripped</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">":"</span><span class="p">)</span>
+            <span class="n">nodes</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"kind"</span><span class="p">:</span> <span class="n">kw</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="s2">"name"</span><span class="p">:</span> <span class="n">name</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span> <span class="s2">"lineno"</span><span class="p">:</span> <span class="n">lineno</span><span class="p">})</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"language"</span><span class="p">:</span> <span class="s2">"toy"</span><span class="p">,</span> <span class="s2">"nodes"</span><span class="p">:</span> <span class="n">nodes</span><span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">extract_symbols</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ast</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+        <span class="k">return</span> <span class="p">[{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">n</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="s2">"kind"</span><span class="p">:</span> <span class="n">n</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">]}</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">ast</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"nodes"</span><span class="p">,</span> <span class="p">[])]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">extract_types</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ast</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+        <span class="c1"># Toy has no types; return an empty dict to satisfy the contract.</span>
+        <span class="k">return</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">resolve_imports</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ast</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">n</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">ast</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"nodes"</span><span class="p">,</span> <span class="p">[])</span> <span class="k">if</span> <span class="n">n</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"import"</span><span class="p">]</span>
+
+
+<span class="n">toy</span> <span class="o">=</span> <span class="n">ToyLanguagePlugin</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Instantiated plugin: </span><span class="si">{</span><span class="n">toy</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> v</span><span class="si">{</span><span class="n">toy</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">version</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Instantiated plugin: toy_language v0.1.0
+</code></pre></div>
+<h3 id="smoke-test-the-plugin">Smoke-test the plugin</h3>
+<p>Before registering we confirm the plugin actually does something useful on a tiny snippet of toy source.</p>
+<div class="highlight"><pre><span></span><code><span class="n">toy</span><span class="o">.</span><span class="n">initialize</span><span class="p">({</span><span class="s2">"strict"</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
+
+<span class="n">source</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2"># a tiny toy program</span>
+<span class="s2">IMPORT: stdlib</span>
+<span class="s2">CLASS:  Widget</span>
+<span class="s2">METHOD: update</span>
+<span class="s2">"""</span>
+<span class="n">ast</span> <span class="o">=</span> <span class="n">toy</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"AST      :"</span><span class="p">,</span> <span class="n">ast</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Symbols  :"</span><span class="p">,</span> <span class="n">toy</span><span class="o">.</span><span class="n">extract_symbols</span><span class="p">(</span><span class="n">ast</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Types    :"</span><span class="p">,</span> <span class="n">toy</span><span class="o">.</span><span class="n">extract_types</span><span class="p">(</span><span class="n">ast</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Imports  :"</span><span class="p">,</span> <span class="n">toy</span><span class="o">.</span><span class="n">resolve_imports</span><span class="p">(</span><span class="n">ast</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>AST      : {'language': 'toy', 'nodes': [{'kind': 'import', 'name': 'stdlib', 'lineno': 3}, {'kind': 'class', 'name': 'Widget', 'lineno': 4}, {'kind': 'method', 'name': 'update', 'lineno': 5}]}
+Symbols  : [{'name': 'stdlib', 'kind': 'import'}, {'name': 'Widget', 'kind': 'class'}, {'name': 'update', 'kind': 'method'}]
+Types    : {}
+Imports  : ['stdlib']
+</code></pre></div>
+<h2 id="3-register-a-local-instance-for-this-exercise">3. Register a local instance for this exercise</h2>
+<p>The example fills two private caches in this registry instance only. This step lets us test lookup before packaging. The supported discovery mechanism for an installed plugin is the entry point below.</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">register_in_process</span><span class="p">(</span><span class="n">registry</span><span class="p">:</span> <span class="n">PluginRegistry</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">plugin_obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PluginInfo</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Inject an already-instantiated plugin into a PluginRegistry cache.</span>
+
+<span class="sd">    This is the notebook-friendly equivalent of the entry-point loading</span>
+<span class="sd">    path: it makes *plugin_obj* visible to ``list_plugins``, ``get_plugin_info``,</span>
+<span class="sd">    and ``get_loaded_object`` without requiring a package install.</span>
+<span class="sd">    """</span>
+    <span class="n">info</span> <span class="o">=</span> <span class="n">PluginInfo</span><span class="p">(</span>
+        <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+        <span class="n">version</span><span class="o">=</span><span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">plugin_obj</span><span class="p">,</span> <span class="s2">"metadata"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"version"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">),</span>
+        <span class="n">entry_point</span><span class="o">=</span><span class="sa">f</span><span class="s2">"&lt;in-process&gt;:</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">plugin_obj</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="n">loaded</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">error</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">registry</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">info</span>  <span class="c1"># noqa: SLF001 — documented notebook pattern</span>
+    <span class="n">registry</span><span class="o">.</span><span class="n">_loaded_objects</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">plugin_obj</span>  <span class="c1"># noqa: SLF001</span>
+    <span class="k">return</span> <span class="n">info</span>
+
+
+<span class="n">info</span> <span class="o">=</span> <span class="n">register_in_process</span><span class="p">(</span><span class="n">registry</span><span class="p">,</span> <span class="s2">"toy_language"</span><span class="p">,</span> <span class="n">toy</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Registered:"</span><span class="p">,</span> <span class="n">info</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Registered: PluginInfo(name='toy_language', version='0.1.0', entry_point='&lt;in-process&gt;:ToyLanguagePlugin', loaded=True, error=None)
+</code></pre></div>
+<h2 id="4-use-the-registry-list-inspect-retrieve">4. Use the registry: list, inspect, retrieve</h2>
+<p>Once registered, the plugin is visible to every read-only method on the registry.</p>
+<div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="s2">"list_plugins() :"</span><span class="p">,</span> <span class="n">registry</span><span class="o">.</span><span class="n">list_plugins</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"get_plugin_info:"</span><span class="p">,</span> <span class="n">registry</span><span class="o">.</span><span class="n">get_plugin_info</span><span class="p">(</span><span class="s2">"toy_language"</span><span class="p">))</span>
+<span class="n">loaded_obj</span> <span class="o">=</span> <span class="n">registry</span><span class="o">.</span><span class="n">get_loaded_object</span><span class="p">(</span><span class="s2">"toy_language"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Loaded class:"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">loaded_obj</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Is our instance  :"</span><span class="p">,</span> <span class="n">loaded_obj</span> <span class="ow">is</span> <span class="n">toy</span><span class="p">)</span>
+
+<span class="k">assert</span> <span class="s2">"toy_language"</span> <span class="ow">in</span> <span class="n">registry</span><span class="o">.</span><span class="n">list_plugins</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">loaded_obj</span> <span class="ow">is</span> <span class="n">toy</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"OK — registry round-trips the plugin object."</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>list_plugins() : ['toy_language']
+get_plugin_info: PluginInfo(name='toy_language', version='0.1.0', entry_point='&lt;in-process&gt;:ToyLanguagePlugin', loaded=True, error=None)
+Loaded class: ToyLanguagePlugin
+Is our instance  : True
+OK — registry round-trips the plugin object.
+</code></pre></div>
+<h2 id="5-how-a-packaged-plugin-declares-itself">5. How a packaged plugin declares itself</h2>
+<p>The in-process pattern above is fine for tests and notebooks, but a real distribution of the Toy plugin would declare an entry point in its <code>pyproject.toml</code>. COGANT will then discover it automatically whenever the package is installed in the active environment.</p>
+<div class="highlight"><pre><span></span><code><span class="n">PYPROJECT_SNIPPET</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">[project]</span>
+<span class="s2">name = "cogant-toy-plugin"</span>
+<span class="s2">version = "0.1.0"</span>
+<span class="s2">description = "COGANT language plugin for the Toy DSL."</span>
+<span class="s2">requires-python = "&gt;=3.12"</span>
+<span class="s2">dependencies = ["cogant&gt;=0.8.0"]</span>
+
+<span class="s2">[project.entry-points."cogant.plugins"]</span>
+<span class="s2">toy_language = "cogant_toy_plugin.plugin:ToyLanguagePlugin"</span>
+
+<span class="s2">[build-system]</span>
+<span class="s2">requires = ["hatchling"]</span>
+<span class="s2">build-backend = "hatchling.build"</span>
+<span class="s2">"""</span>
+</code></pre></div>
+<h3 id="discovery-for-an-installed-distribution">Discovery for an installed distribution</h3>
+<p>After packaging your own class and installing the distribution into the same environment, create a fresh registry. Use <code>discover()</code> to list the entry point and <code>load("toy_language")</code> to import the declared class. Instantiate the class and call its lifecycle methods before parsing.</p>
+<h2 id="6-next-step">6. Next step</h2>
+<p><a href="../09_plugin_authoring/">Notebook 09</a> turns parsed symbols and imports into nodes and edges. You can reuse the extraction methods in this example as a starting point.</p>
 
 
 

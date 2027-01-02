@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -12190,7 +12218,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12218,7 +12246,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12246,7 +12274,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12274,7 +12302,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12302,7 +12330,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12330,7 +12358,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12358,7 +12386,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12386,7 +12414,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12414,7 +12442,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12442,7 +12470,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12470,7 +12498,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12498,7 +12526,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12736,91 +12764,25 @@ checks and independent toggle/counter reference tests concern the declared model
 they do not increase the repository roundtrip success counts.</p>
 <p>The project is strongest for Python static analysis and GNN export. JavaScript
 and TypeScript support exist as forward parsers and cross-language fixtures, but
-the native v0.6 release ledger is Python-centered.</p>
+the native roundtrip ledger covers Python fixtures.</p>
 <h2 id="current-evidence-snapshot">Current Evidence Snapshot</h2>
-<table>
-<thead>
-<tr>
-<th>Evidence area</th>
-<th style="text-align: right;">Current checked-in status</th>
-<th>Source</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Collected tests</td>
-<td style="text-align: right;">10068</td>
-<td><code>METRICS.yaml</code></td>
-</tr>
-<tr>
-<td>Passing tests</td>
-<td style="text-align: right;">10019</td>
-<td><code>METRICS.yaml</code></td>
-</tr>
-<tr>
-<td>Failing tests</td>
-<td style="text-align: right;">0</td>
-<td><code>METRICS.yaml</code></td>
-</tr>
-<tr>
-<td>Line coverage</td>
-<td style="text-align: right;">94.59%</td>
-<td><code>METRICS.yaml</code> / <code>coverage.json</code></td>
-</tr>
-<tr>
-<td>mypy strict errors</td>
-<td style="text-align: right;">0</td>
-<td><code>METRICS.yaml</code></td>
-</tr>
-<tr>
-<td>ruff violations</td>
-<td style="text-align: right;">0</td>
-<td><code>METRICS.yaml</code></td>
-</tr>
-<tr>
-<td>Python source files</td>
-<td style="text-align: right;">251</td>
-<td><code>METRICS.yaml</code></td>
-</tr>
-<tr>
-<td>Roundtrip targets</td>
-<td style="text-align: right;">24</td>
-<td><code>METRICS.yaml</code></td>
-</tr>
-<tr>
-<td>Role-preserved targets</td>
-<td style="text-align: right;">24</td>
-<td><code>METRICS.yaml</code></td>
-</tr>
-<tr>
-<td>Drift targets</td>
-<td style="text-align: right;">0</td>
-<td><code>METRICS.yaml</code></td>
-</tr>
-<tr>
-<td>Failed targets</td>
-<td style="text-align: right;">0</td>
-<td><code>METRICS.yaml</code></td>
-</tr>
-<tr>
-<td>Strict structural isomorphism</td>
-<td style="text-align: right;">0</td>
-<td><code>METRICS.yaml</code></td>
-</tr>
-</tbody>
-</table>
+<p>Read <a href="https://github.com/ActiveInferenceInstitute/COGANT/blob/main/cogant/evaluation/METRICS.yaml"><code>METRICS.yaml</code></a>
+at its recorded source revision. The <code>testing</code> section reports test counts,
+coverage, lint and type checks. The <code>codebase</code> section records source files
+and lines. The <a href="../ROUNDTRIP_EVAL/">roundtrip report</a> summarizes
+<code>evaluation.roundtrip</code> and shows the corresponding native fixture rows.</p>
 <h2 id="supported-claims">Supported Claims</h2>
 <ul>
 <li>The package has a deterministic Python pipeline from repository input to
   validated GNN bundle output.</li>
 <li>The default translation engine registers 22 concrete rules across structural,
   semantic, control, behavioral, and resilience families.</li>
-<li>The native v0.7 roundtrip ledger in <code>METRICS.yaml</code> reports the current
-  role-preserved, drift, and failed target counts.</li>
-<li>No current native ledger row meets the strict structural-isomorphism contract;
-  all measured fixtures meet the public role-preservation threshold.</li>
-<li>The forward external-repository fixture completes on eight Python libraries,
-  but its dulwich row remains a scaling caveat until that fixture is rerun.</li>
+<li>The <a href="../ROUNDTRIP_EVAL/">native ledger</a> reports the role threshold and
+  the stricter graph and model checks separately. On supported inputs the
+  verifier scores a Python projection derived from the Markdown tables
+  or a bounded structural record. The runtime package compiles separately.</li>
+<li>The dated <a href="../REAL_WORLD_EVAL/">external forward evaluation</a> covers a
+  separate library sample. Its Dulwich row needs a new scaling measurement.</li>
 </ul>
 <h2 id="out-of-scope-for-current-claims">Out of Scope for Current Claims</h2>
 <ul>
@@ -12842,9 +12804,9 @@ the native v0.6 release ledger is Python-centered.</p>
 </thead>
 <tbody>
 <tr>
-<td>No strict structural matches in the current ledger</td>
-<td>Broad strict roundtrip wording remains unsupported</td>
-<td>Structural-invariant preservation on ordinary fixtures or narrower published claim</td>
+<td>Scope of structural recovery</td>
+<td>The projection has access to typed links and declarations</td>
+<td>Evaluate paired profiles on frozen unseen fixtures and disclose any missing matrix evidence</td>
 </tr>
 <tr>
 <td>External-repository fixture needs refresh</td>
@@ -12871,7 +12833,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
 uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tools/audit_manuscript_citations.py
 uv<span class="w"> </span>run<span class="w"> </span>--directory<span class="w"> </span>cogant<span class="w"> </span>python<span class="w"> </span>docs/verify_doc_links.py
 uv<span class="w"> </span>run<span class="w"> </span>--directory<span class="w"> </span>cogant<span class="w"> </span>python<span class="w"> </span>docs/verify_manuscript_links.py
-uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tools/claim_ledger.py<span class="w"> </span>--manuscript-dir<span class="w"> </span>manuscript<span class="w"> </span>--output-dir<span class="w"> </span>output/reports/claim_ledger<span class="w"> </span>--fail-on-literal-numbers
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>tools/claim_ledger.py<span class="w"> </span>--manuscript-dir<span class="w"> </span>docs/manuscript<span class="w"> </span>--output-dir<span class="w"> </span>output/reports/claim_ledger<span class="w"> </span>--fail-on-literal-numbers
 </code></pre></div>
 
 

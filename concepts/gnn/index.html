@@ -3038,6 +3038,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -12273,7 +12301,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12301,7 +12329,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12329,7 +12357,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12357,7 +12385,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12385,7 +12413,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12413,7 +12441,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12441,7 +12469,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12469,7 +12497,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12497,7 +12525,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12525,7 +12553,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12553,7 +12581,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12581,7 +12609,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12892,7 +12920,7 @@
 <h2 id="anatomy-of-a-gnn-file">Anatomy of a GNN file</h2>
 <p>A GNN file emitted by COGANT contains these sections in canonical order:</p>
 <h3 id="gnnsection-and-gnnversionandflags">GNNSection and GNNVersionAndFlags</h3>
-<p>The header block that identifies the file as a GNN model and declares the version. COGANT emits <code>GNN v2.0.0</code> — COGANT's own schema identifier (<code>cogant.schema.versions.CURRENT_GNN_VERSION</code>), independent of the upstream package release — so the upstream checker and COGANT's own validator agree on the required header surface.</p>
+<p>The header block that identifies the file as a GNN model and declares the version. COGANT emits the upstream value <code>GNN v1</code> under <code>## GNNVersionAndFlags</code> and carries its own schema identifier as <code>cogant_schema: 2.0.0</code> under <code>## ModelParameters</code> (<code>cogant.schema.versions.COGANT_SCHEMA_ID</code>), independent of the upstream package release. The detector accepts both that form and the old <code>GNN v2.0.0</code> header, so the upstream checker and COGANT's own validator agree on the required header surface.</p>
 <h3 id="modelname-and-modelannotation">ModelName and ModelAnnotation</h3>
 <p>Human-readable name and description. COGANT fills these from the repository name and commit hash.</p>
 <h3 id="statespaceblock">StateSpaceBlock</h3>
@@ -13031,7 +13059,7 @@ connection evidence or explanatory provenance.</p>
 <td><code>load_gnn_package</code></td>
 </tr>
 <tr>
-<td>GNN v2.0.0 schema conformance + 0–100 score</td>
+<td>GNN schema conformance + 0–100 score</td>
 <td><code>gnn/validator.py</code></td>
 <td><a href="../../api/gnn/#validator"><code>cogant.gnn</code> → Validator</a></td>
 <td><code>GNNValidator</code></td>

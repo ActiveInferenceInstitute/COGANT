@@ -2833,6 +2833,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../cli/command_index/" class="md-nav__link">
         
   
@@ -12068,7 +12096,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12096,7 +12124,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12124,7 +12152,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12152,7 +12180,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12180,7 +12208,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12208,7 +12236,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12236,7 +12264,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12264,7 +12292,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12292,7 +12320,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12320,7 +12348,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12348,7 +12376,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12376,7 +12404,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12602,7 +12630,7 @@
 <li><a href="../fix_links.py"><code>fix_links.py</code></a> — rewrites monolith filenames to <code>../&lt;module&gt;/README.md</code>. <code>DOCS_DIR</code> is <code>Path(__file__).resolve().parent</code>. If a module folder lacks <code>AGENTS.md</code>, the script writes a small generated module note; replace that generated note with a real module index the first time you edit that directory.</li>
 <li><code>split_docs.py</code> — splits a monolithic guide into section files; empty heading slugs become <code>_unnamed_section_&lt;n&gt;.md</code> (never <code>.md</code> alone). Lives next to <code>fix_links.py</code> in this directory when present in the checkout; it is not part of the MkDocs-published page set.</li>
 <li><a href="../verify_doc_links.py"><code>verify_doc_links.py</code></a> — checks relative links from Markdown under <code>docs/</code> against the package root (parent of <code>docs/</code>). Run after editing cross-links to <code>py/</code>, <code>specs/</code>, or <code>examples/</code> (same directory as <code>fix_links.py</code> when checked in).</li>
-<li><a href="../verify_manuscript_links.py"><code>verify_manuscript_links.py</code></a> — resolves <code>manuscript/</code> as <code>parent(package_root)/manuscript</code> (e.g. template: <code>…/projects/working/cogant/manuscript</code> next to inner <code>cogant/</code>). <strong>Standalone</strong> clones that only contain the installable package tree with no sibling <code>manuscript/</code> will get “directory not found” — expected, not a tool bug. Links beginning with <code>../../../</code> are skipped (parent template checkout). Run from the package root: <code>uv run python docs/verify_manuscript_links.py</code>.</li>
+<li><a href="../verify_manuscript_links.py"><code>verify_manuscript_links.py</code></a> — resolves <code>docs/manuscript/</code> as <code>parent(package_root)/manuscript</code> (e.g. template: <code>…/projects/working/cogant/manuscript</code> next to inner <code>cogant/</code>). <strong>Standalone</strong> clones that only contain the installable package tree with no sibling <code>docs/manuscript/</code> will get “directory not found” — expected, not a tool bug. Links beginning with <code>../../../</code> are skipped (parent template checkout). Run from the package root: <code>uv run python docs/verify_manuscript_links.py</code>.</li>
 <li><strong>Manuscript pandoc-crossref audit (template render path)</strong> — when your checkout includes the Research Template tree <code>projects/working/cogant/</code>, run <code>uv run python tools/audit_manuscript_crossrefs.py</code> from that project root (sibling <code>tools/</code> directory) after editing <code>{#sec:…}</code> / <code>@sec:</code> identifiers so orphan references fail CI locally before PDF builds.</li>
 <li><strong>Changelog</strong> — <a href="../changelog/"><code>changelog.md</code></a> is copied from <strong><code>CHANGELOG.md</code></strong> at the <strong>package root</strong> (same directory as <code>py/</code>, <code>docs/</code>, <code>mkdocs.yml</code>). After editing the root file: <code>cp CHANGELOG.md docs/changelog.md</code>. <a href="../roadmap/changelog/"><code>roadmap/changelog.md</code></a> is a compatibility stub, not a second mirror. MkDocs nav exposes a single <strong>Changelog</strong> page (<code>changelog.md</code>).</li>
 <li><strong>Invoking fix/verify scripts</strong> — from the package root: <code>uv run python docs/fix_links.py</code>, <code>uv run python docs/verify_doc_links.py</code>. From a monorepo root one level above, if your tree is <code>…/cogant/</code> (inner package): <code>uv run python cogant/docs/fix_links.py</code> (adjust the prefix to match your checkout).</li>

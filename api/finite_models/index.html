@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -12179,7 +12207,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12207,7 +12235,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12235,7 +12263,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12263,7 +12291,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12291,7 +12319,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12319,7 +12347,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12347,7 +12375,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12375,7 +12403,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12403,7 +12431,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12431,7 +12459,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12459,7 +12487,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12487,7 +12515,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12829,8 +12857,13 @@ agree, it visits every A/B/C/D entry, including implied zeros, and requires exac
 agreement with the parsed declaration. It counts all mismatches while retaining
 only a bounded diagnostic sample. Shape and normalization checks alone would
 accept a wrong successor with unit probability; this checker rejects it.</p>
-<p>Tests additionally compare toggle and counter traces against independently
-written Python logic. This application-level check is separate from checking a
+<p>Tests compare toggle and counter traces against independently written Python
+logic. A noisy sensor case reorders and renames the state, observation and
+action axes independently. It derives the posterior and action scores from the
+declared rows. Swapping only the transition slices changes the forecast under
+a tie and changes the winning label when one action scores strictly better.
+The validator also rejects a missing or extra action slice even when every
+remaining column sums to one. This application-level check is separate from checking a
 matrix representation of the authored tables. Neither result establishes
 behavioral equivalence for arbitrary source-code translation.</p>
 <p>The design draws on Handwired's explicit numeric builders, domain contracts,

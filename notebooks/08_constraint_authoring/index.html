@@ -27,7 +27,7 @@
     
     
       
-        <title>08 Constraint Authoring (planned) - COGANT — Codebase-to-GNN Translation Engine</title>
+        <title>08 Constraint Authoring - COGANT — Codebase-to-GNN Translation Engine</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#08-constraint-authoring" class="md-skip">
+        <a href="#08-inspect-constraint-mappings" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              08 Constraint Authoring (planned)
+              08 Constraint Authoring
             
           </span>
         </div>
@@ -2819,6 +2819,34 @@
     
   
     Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
   
 
     
@@ -12077,7 +12105,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12105,7 +12133,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12133,7 +12161,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12161,7 +12189,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12189,7 +12217,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12217,7 +12245,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12245,7 +12273,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12275,6 +12303,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    08 Constraint Authoring
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -12282,7 +12328,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12291,6 +12337,91 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-a-tiny-constraint-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. A tiny constraint module
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-forward-pipeline-version-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Forward pipeline — version 1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-add-a-new-constraint-and-re-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Add a new constraint and re-run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-compare-mapping-fractions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Compare mapping fractions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-investigate-an-unchanged-fraction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Investigate an unchanged fraction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-next-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Next step
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -12311,7 +12442,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12339,7 +12470,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12367,7 +12498,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12395,7 +12526,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12517,6 +12648,80 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-a-tiny-constraint-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. A tiny constraint module
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-forward-pipeline-version-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Forward pipeline — version 1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-add-a-new-constraint-and-re-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Add a new constraint and re-run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-compare-mapping-fractions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Compare mapping fractions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-investigate-an-unchanged-fraction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Investigate an unchanged fraction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-next-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Next step
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -12535,22 +12740,219 @@
   
 
 
-<!-- Auto-generated from 08_constraint_authoring.ipynb -->
+<h1 id="08-inspect-constraint-mappings">08 — Inspect constraint mappings</h1>
+<p>Compare two versions of a small validation module. Add a new validation function and measure how the share of <code>CONSTRAINT</code> mappings changes. Use the <a href="../">notebook setup</a>.</p>
+<h2 id="1-a-tiny-constraint-module">1. A tiny constraint module</h2>
+<p>We write the module to a temp directory so the notebook is hermetic. The module contains:</p>
+<ul>
+<li><code>ModelChecker</code> class with <code>validate_distribution</code>, <code>check_transition_matrix</code>, <code>assert_positive</code> methods.</li>
+<li>A top-level <code>check_dimensionality</code> helper.</li>
+</ul>
+<p>Every symbol exercises a different CONSTRAINT trigger keyword.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<h1 id="08-constraint-authoring">08 — Constraint Authoring</h1>
-<p>Coming soon. This tutorial shows how to write Python modules whose functions
-and classes are translated into the <strong>CONSTRAINT</strong> role, run the forward
-pipeline over two versions of the module, and read the ε (epsilon) delta in
-the semantic mapping as new constraints are added.</p>
-<blockquote>
-<p><strong>Background:</strong> The CONSTRAINT role and the <code>check_*</code> / <code>validate_*</code> /
-<code>assert_*</code> trigger keywords are defined in
-<a href="../../concepts/role_assignment/">role assignment</a>. The translation rules
-that fire on those keywords live in
-<a href="../../rules/overview/">rules/overview.md</a> and
-<a href="../../reference/translation_rules/">reference/translation_rules.md</a>.</p>
-</blockquote>
-<p>See <a href="../../">related docs</a> for now.</p>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">textwrap</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">workspace</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span>
+<span class="n">WORKDIR_V1</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">workspace</span><span class="o">.</span><span class="n">name</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"version_one"</span>
+<span class="n">WORKDIR_V1</span><span class="o">.</span><span class="n">mkdir</span><span class="p">()</span>
+<span class="n">MODULE_V1</span> <span class="o">=</span> <span class="n">WORKDIR_V1</span> <span class="o">/</span> <span class="s2">"constraints.py"</span>
+
+<span class="n">MODULE_V1</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+    <span class="n">textwrap</span><span class="o">.</span><span class="n">dedent</span><span class="p">(</span><span class="s1">'''</span>
+<span class="s1">    """Constraint module v1 — three built-in checks."""</span>
+<span class="s1">    from __future__ import annotations</span>
+
+
+<span class="s1">    class ModelChecker:</span>
+<span class="s1">        """Validates structural invariants on small Active Inference models."""</span>
+
+<span class="s1">        def __init__(self, tolerance: float = 1e-6) -&gt; None:</span>
+<span class="s1">            self.tolerance = tolerance</span>
+<span class="s1">            self._violations: list[str] = []</span>
+
+<span class="s1">        def validate_distribution(self, dist: list[float]) -&gt; bool:</span>
+<span class="s1">            """A distribution must sum to 1 and be non-negative."""</span>
+<span class="s1">            self._violations.clear()</span>
+<span class="s1">            if any(v &lt; -self.tolerance for v in dist):</span>
+<span class="s1">                self._violations.append("negative values")</span>
+<span class="s1">            if abs(sum(dist) - 1.0) &gt; self.tolerance:</span>
+<span class="s1">                self._violations.append("sum != 1")</span>
+<span class="s1">            return not self._violations</span>
+
+<span class="s1">        def check_transition_matrix(self, matrix: list[list[float]]) -&gt; bool:</span>
+<span class="s1">            """Each column of a transition matrix must sum to 1."""</span>
+<span class="s1">            self._violations.clear()</span>
+<span class="s1">            if not matrix or not matrix[0]:</span>
+<span class="s1">                return False</span>
+<span class="s1">            for col in range(len(matrix[0])):</span>
+<span class="s1">                total = sum(matrix[row][col] for row in range(len(matrix)))</span>
+<span class="s1">                if abs(total - 1.0) &gt; self.tolerance:</span>
+<span class="s1">                    self._violations.append(f"col </span><span class="si">{col}</span><span class="s1"> sums to </span><span class="si">{total}</span><span class="s1">")</span>
+<span class="s1">            return not self._violations</span>
+
+<span class="s1">        def assert_positive(self, values: list[float]) -&gt; None:</span>
+<span class="s1">            for i, v in enumerate(values):</span>
+<span class="s1">                if v &lt; 0:</span>
+<span class="s1">                    raise ValueError(f"values[</span><span class="si">{i}</span><span class="s1">] = </span><span class="si">{v}</span><span class="s1"> &lt; 0")</span>
+
+<span class="s1">        def get_violations(self) -&gt; list[str]:</span>
+<span class="s1">            return list(self._violations)</span>
+
+
+<span class="s1">    def check_dimensionality(matrix, rows: int, cols: int) -&gt; bool:</span>
+<span class="s1">        """Verify matrix shape matches expectations."""</span>
+<span class="s1">        if len(matrix) != rows:</span>
+<span class="s1">            return False</span>
+<span class="s1">        return all(len(row) == cols for row in matrix)</span>
+<span class="s1">'''</span><span class="p">)</span><span class="o">.</span><span class="n">lstrip</span><span class="p">()</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Wrote </span><span class="si">{</span><span class="n">MODULE_V1</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">MODULE_V1</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Wrote constraints.py
+"""Constraint module v1 — three built-in checks."""
+</code></pre></div>
+<h2 id="2-forward-pipeline-version-1">2. Forward pipeline — version 1</h2>
+<p>Point a <code>Session</code> at the v1 module, build the graph, and translate it to the GNN semantic mapping. We then count how many nodes landed in CONSTRAINT.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cogant.api.session</span><span class="w"> </span><span class="kn">import</span> <span class="n">Session</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_role_of</span><span class="p">(</span><span class="n">mapping</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">kind</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">mapping</span><span class="p">,</span> <span class="s2">"kind"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">kind</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mapping</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="n">kind</span> <span class="o">=</span> <span class="n">mapping</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"kind"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">kind</span><span class="p">))</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span> <span class="k">if</span> <span class="n">kind</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"UNKNOWN"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">analyse</span><span class="p">(</span><span class="n">repo</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="n">session</span> <span class="o">=</span> <span class="n">Session</span><span class="p">(</span><span class="n">repo_path</span><span class="o">=</span><span class="n">repo</span><span class="p">)</span>
+    <span class="n">graph</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">build_graph</span><span class="p">()</span>
+    <span class="n">session</span><span class="o">.</span><span class="n">translate_to_gnn</span><span class="p">()</span>
+    <span class="n">semantic_mappings</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">_bundle</span><span class="o">.</span><span class="n">artifacts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_semantic_mappings"</span><span class="p">,</span> <span class="p">{})</span>  <span class="c1"># noqa: SLF001</span>
+
+    <span class="n">role_counts</span><span class="p">:</span> <span class="n">Counter</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">()</span>
+    <span class="n">constraint_nodes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">mapping</span> <span class="ow">in</span> <span class="n">semantic_mappings</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="n">role</span> <span class="o">=</span> <span class="n">_role_of</span><span class="p">(</span><span class="n">mapping</span><span class="p">)</span>
+        <span class="n">role_counts</span><span class="p">[</span><span class="n">role</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">role</span> <span class="o">!=</span> <span class="s2">"CONSTRAINT"</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">fragment_ids</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">mapping</span><span class="p">,</span> <span class="s2">"graph_fragment_node_ids"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">nid</span> <span class="ow">in</span> <span class="n">fragment_ids</span><span class="p">:</span>
+            <span class="n">node</span> <span class="o">=</span> <span class="n">graph</span><span class="p">[</span><span class="s2">"nodes"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">nid</span><span class="p">,</span> <span class="p">{})</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"qualified_name"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">node</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">nid</span>
+            <span class="n">constraint_nodes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">fragment_ids</span><span class="p">:</span>
+            <span class="n">label</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">mapping</span><span class="p">,</span> <span class="s2">"semantic_label"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"&lt;unlabeled&gt;"</span>
+            <span class="n">constraint_nodes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"node_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"nodes"</span><span class="p">,</span> <span class="p">{})),</span>
+        <span class="s2">"edge_count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"edges"</span><span class="p">,</span> <span class="p">{})),</span>
+        <span class="s2">"role_counts"</span><span class="p">:</span> <span class="n">role_counts</span><span class="p">,</span>
+        <span class="s2">"constraint_nodes"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">constraint_nodes</span><span class="p">)),</span>
+        <span class="s2">"total_mapped"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">role_counts</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span>
+    <span class="p">}</span>
+
+
+<span class="n">result_v1</span> <span class="o">=</span> <span class="n">analyse</span><span class="p">(</span><span class="n">WORKDIR_V1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"v1 nodes      : </span><span class="si">{</span><span class="n">result_v1</span><span class="p">[</span><span class="s1">'node_count'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"v1 edges      : </span><span class="si">{</span><span class="n">result_v1</span><span class="p">[</span><span class="s1">'edge_count'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"v1 mapped     : </span><span class="si">{</span><span class="n">result_v1</span><span class="p">[</span><span class="s1">'total_mapped'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"v1 CONSTRAINT : </span><span class="si">{</span><span class="n">result_v1</span><span class="p">[</span><span class="s1">'role_counts'</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'CONSTRAINT'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"v1 constraint nodes:"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">result_v1</span><span class="p">[</span><span class="s2">"constraint_nodes"</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    - </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>v1 nodes      : 8
+v1 edges      : 12
+v1 mapped     : 7
+v1 CONSTRAINT : 4
+v1 constraint nodes:
+    - constraints.ModelChecker.assert_positive
+    - constraints.ModelChecker.check_transition_matrix
+    - constraints.ModelChecker.validate_distribution
+    - constraints.check_dimensionality
+</code></pre></div>
+<h2 id="3-add-a-new-constraint-and-re-run">3. Add a new constraint and re-run</h2>
+<p>Version 2 of the module adds a single new function — <code>validate_preference_vector</code> — that enforces the C vector is finite and bounded. We write it to a <em>fresh</em> temp directory so the pipeline can't accidentally reuse a prior graph cache, then re-run <code>analyse(...)</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="n">WORKDIR_V2</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">workspace</span><span class="o">.</span><span class="n">name</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"version_two"</span>
+<span class="n">WORKDIR_V2</span><span class="o">.</span><span class="n">mkdir</span><span class="p">()</span>
+<span class="n">MODULE_V2</span> <span class="o">=</span> <span class="n">WORKDIR_V2</span> <span class="o">/</span> <span class="s2">"constraints.py"</span>
+
+<span class="n">v1_text</span> <span class="o">=</span> <span class="n">MODULE_V1</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
+<span class="n">new_fn</span> <span class="o">=</span> <span class="n">textwrap</span><span class="o">.</span><span class="n">dedent</span><span class="p">(</span><span class="s1">'''</span>
+<span class="s1">    def validate_preference_vector(c: list[float], *, max_magnitude: float = 100.0) -&gt; bool:</span>
+<span class="s1">        """Preference vector C must be finite and bounded in magnitude."""</span>
+<span class="s1">        if not c:</span>
+<span class="s1">            return False</span>
+<span class="s1">        for v in c:</span>
+<span class="s1">            if v != v:  # NaN</span>
+<span class="s1">                return False</span>
+<span class="s1">            if abs(v) &gt; max_magnitude:</span>
+<span class="s1">                return False</span>
+<span class="s1">        return True</span>
+<span class="s1">'''</span><span class="p">)</span>
+<span class="n">MODULE_V2</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">v1_text</span> <span class="o">+</span> <span class="n">new_fn</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Wrote </span><span class="si">{</span><span class="n">MODULE_V2</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">result_v2</span> <span class="o">=</span> <span class="n">analyse</span><span class="p">(</span><span class="n">WORKDIR_V2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"v2 nodes      : </span><span class="si">{</span><span class="n">result_v2</span><span class="p">[</span><span class="s1">'node_count'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"v2 mapped     : </span><span class="si">{</span><span class="n">result_v2</span><span class="p">[</span><span class="s1">'total_mapped'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"v2 CONSTRAINT : </span><span class="si">{</span><span class="n">result_v2</span><span class="p">[</span><span class="s1">'role_counts'</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'CONSTRAINT'</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"v2 constraint nodes:"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">result_v2</span><span class="p">[</span><span class="s2">"constraint_nodes"</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    - </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Wrote constraints.py
+v2 nodes      : 9
+v2 mapped     : 8
+v2 CONSTRAINT : 5
+v2 constraint nodes:
+    - constraints.ModelChecker.assert_positive
+    - constraints.ModelChecker.check_transition_matrix
+    - constraints.ModelChecker.validate_distribution
+    - constraints.check_dimensionality
+    - constraints.validate_preference_vector
+</code></pre></div>
+<h2 id="4-compare-mapping-fractions">4. Compare mapping fractions</h2>
+<p>Divide the number of constraint mappings by the total number of mappings in each scan. Their difference is an absolute change in share. Inspect the names too, because the denominator can change.</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">_constraint_fraction</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"total_mapped"</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="n">total</span> <span class="o">&gt;</span> <span class="mi">0</span>
+    <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"role_counts"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"CONSTRAINT"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="n">total</span>
+
+
+<span class="n">frac_v1</span> <span class="o">=</span> <span class="n">_constraint_fraction</span><span class="p">(</span><span class="n">result_v1</span><span class="p">)</span>
+<span class="n">frac_v2</span> <span class="o">=</span> <span class="n">_constraint_fraction</span><span class="p">(</span><span class="n">result_v2</span><span class="p">)</span>
+<span class="n">epsilon</span> <span class="o">=</span> <span class="n">frac_v2</span> <span class="o">-</span> <span class="n">frac_v1</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"CONSTRAINT fraction v1: </span><span class="si">{</span><span class="n">frac_v1</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"CONSTRAINT fraction v2: </span><span class="si">{</span><span class="n">frac_v2</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\u03b5</span><span class="s2"> (delta)          : </span><span class="si">{</span><span class="n">epsilon</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">added</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">result_v2</span><span class="p">[</span><span class="s2">"constraint_nodes"</span><span class="p">])</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">result_v1</span><span class="p">[</span><span class="s2">"constraint_nodes"</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Newly CONSTRAINT-mapped nodes:"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">added</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    + </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">added</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"    (none — the new function was not picked up)"</span><span class="p">)</span>
+<span class="n">workspace</span><span class="o">.</span><span class="n">cleanup</span><span class="p">()</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>CONSTRAINT fraction v1: 0.571
+CONSTRAINT fraction v2: 0.625
+ε (delta)          : +0.054
+Newly CONSTRAINT-mapped nodes:
+    + constraints.validate_preference_vector
+</code></pre></div>
+<h2 id="5-investigate-an-unchanged-fraction">5. Investigate an unchanged fraction</h2>
+<p>A stable fraction can hide changes in both counts. Compare the lists of names and check whether the new symbol appears in the program graph before drawing conclusions about a rule.</p>
+<h2 id="6-next-step">6. Next step</h2>
+<p>Try adding an explicit <code>node_kind: function</code> condition and a <code>validate_*</code> name glob to the <a href="../10_rule_dsl/">rule DSL exercise</a>. Check the resulting matches against a hand-labeled example.</p>
 
 
 

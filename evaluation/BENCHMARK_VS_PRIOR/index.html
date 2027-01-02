@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -12390,7 +12418,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12418,7 +12446,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12446,7 +12474,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12474,7 +12502,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12502,7 +12530,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12530,7 +12558,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12558,7 +12586,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12586,7 +12614,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12614,7 +12642,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12642,7 +12670,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12670,7 +12698,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12698,7 +12726,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -13114,7 +13142,7 @@
 
 <h1 id="cogant-benchmark-vs-prior-approaches">COGANT Benchmark vs Prior Approaches</h1>
 <p><strong>Date:</strong> 2026-04-09
-<strong>COGANT version:</strong> immutable current snapshot; not a current-version claim
+This comparison records estimates from the April 2026 study.
 <strong>Scope:</strong> Semantic role assignment for codebase-to-GNN translation</p>
 <p>This document compares COGANT's automated semantic role assignment against
 four baselines: tree-sitter alone, pyan (call graph), LLM-only (GPT-4),
@@ -13554,9 +13582,9 @@ roles).</p>
 and FeatureFlagRule requires flag-checking patterns. Implicit constraints
 (e.g., resource limits enforced by the runtime rather than explicit code)
 are invisible to static analysis.</p>
-<p><strong>Language coverage.</strong> COGANT currently supports Python (primary) and
-partial JS/TS. pyan is Python-only but well-established. GPT-4 handles
-any language. tree-sitter supports 100+ languages at the parse level.</p>
+<p><strong>Language coverage.</strong> The comparison focused on Python and partial JS/TS
+support. See the <a href="../SCOPING_REPORT/">scope report</a> for the current evidence
+boundary.</p>
 <p><strong>Confidence bands are not yet calibrated.</strong> As documented in
 CALIBRATION.md section 3.1, the 0.65-0.90 confidence bands are principled
 defaults, not empirically validated values. The calibration backlog
@@ -13615,10 +13643,8 @@ future work.</p>
    similar semantic annotation tasks range from 0.75-0.85 kappa.</p>
 </li>
 <li>
-<p><strong>Single-snapshot evaluation.</strong> All numbers reflect the immutable COGANT current audit state as of
-   2026-04-09. The calibration backlog will change these numbers -- ideally
-   upward, but the "(est.)" qualification means they could also move
-   downward once empirical data is collected.</p>
+<p><strong>Single-snapshot evaluation.</strong> These estimates describe the April 2026
+   study. An independently labeled sample is needed to measure accuracy.</p>
 </li>
 </ol>
 <hr />
@@ -13634,7 +13660,7 @@ future work.</p>
 <hr />
 <h2 id="see-also">See also</h2>
 <ul>
-<li><strong>Roundtrip evaluation report:</strong> <a href="../ROUNDTRIP_EVAL/">ROUNDTRIP_EVAL.md</a> (current native ledger: 25/25 role-preserved rows, 0 drift rows, 0 non-native rows, and 1 strict row confined to <code>roundtrip_strict_minimal</code>)</li>
+<li><a href="../ROUNDTRIP_EVAL/">Native Python roundtrip evaluation</a> reports role preservation and strict structural outcomes separately.</li>
 <li><strong>Calibration registry:</strong> <a href="../CALIBRATION/">CALIBRATION.md</a></li>
 <li><strong>Active Inference mapping (theory):</strong> <a href="../ACTIVE_INFERENCE_MAPPING/">ACTIVE_INFERENCE_MAPPING.md</a></li>
 <li><strong>Published roundtrip explainer:</strong> <a href="../../concepts/roundtrip/"><code>docs/concepts/roundtrip.md</code></a></li>

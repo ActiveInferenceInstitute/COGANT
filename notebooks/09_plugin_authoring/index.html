@@ -27,7 +27,7 @@
     
     
       
-        <title>09 Plugin Authoring (Minimal LanguagePlugin) (planned) - COGANT — Codebase-to-GNN Translation Engine</title>
+        <title>09 Plugin Authoring (Minimal LanguagePlugin) - COGANT — Codebase-to-GNN Translation Engine</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#09-plugin-authoring-a-minimal-languageplugin" class="md-skip">
+        <a href="#09-build-a-small-javascript-like-language-plugin" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+              09 Plugin Authoring (Minimal LanguagePlugin)
             
           </span>
         </div>
@@ -2819,6 +2819,34 @@
     
   
     Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
   
 
     
@@ -12077,7 +12105,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12105,7 +12133,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12133,7 +12161,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12161,7 +12189,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12189,7 +12217,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12217,7 +12245,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12245,7 +12273,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12273,7 +12301,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12303,6 +12331,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09 Plugin Authoring (Minimal LanguagePlugin)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -12310,7 +12356,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12319,6 +12365,91 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-languageplugin-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The LanguagePlugin contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-register-the-plugin-in-one-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Register the plugin in one process
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-parse-a-three-line-js-snippet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Parse a three-line JS snippet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-add-the-parsed-nodes-to-a-cogant-programgraph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Add the parsed nodes to a COGANT ProgramGraph
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-sanity-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Sanity check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-interpret-the-graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Interpret the graph
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -12339,7 +12470,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12367,7 +12498,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12395,7 +12526,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12517,6 +12648,80 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-languageplugin-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The LanguagePlugin contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-register-the-plugin-in-one-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Register the plugin in one process
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-parse-a-three-line-js-snippet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Parse a three-line JS snippet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-add-the-parsed-nodes-to-a-cogant-programgraph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Add the parsed nodes to a COGANT ProgramGraph
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-sanity-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Sanity check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-interpret-the-graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Interpret the graph
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -12535,22 +12740,250 @@
   
 
 
-<!-- Auto-generated from 09_plugin_authoring.ipynb -->
+<h1 id="09-build-a-small-javascript-like-language-plugin">09 — Build a small JavaScript-like language plugin</h1>
+<p>Extend <a href="../06_plugin_authoring/">notebook 06</a> by converting parsed symbols and imports into a program graph. The example recognizes three line patterns. For JavaScript parsing with tree-sitter see <a href="../12_cross_language/">notebook 12</a>.</p>
+<h2 id="1-the-languageplugin-contract">1. The <code>LanguagePlugin</code> contract</h2>
+<p>Every language plugin subclasses <code>cogant.plugins.base.LanguagePlugin</code> and must implement four abstract methods:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>parse(source_code)</code></td>
+<td>Produce an AST-shaped dict from raw source.</td>
+</tr>
+<tr>
+<td><code>extract_symbols(ast)</code></td>
+<td>Return a list of <code>{name, kind, ...}</code> dicts.</td>
+</tr>
+<tr>
+<td><code>extract_types(ast)</code></td>
+<td>Return a type environment (may be empty).</td>
+</tr>
+<tr>
+<td><code>resolve_imports(ast)</code></td>
+<td>Return a list of import target strings.</td>
+</tr>
+</tbody>
+</table>
+<p>Plus the <code>Plugin</code> lifecycle methods <code>initialize(config)</code> and <code>shutdown()</code>. That's it — no required configuration, no required base-class wiring.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<h1 id="09-plugin-authoring-a-minimal-languageplugin">09 — Plugin Authoring: A Minimal <code>LanguagePlugin</code></h1>
-<p>Coming soon. This tutorial goes deeper than notebook 06: it walks through
-authoring a minimal <code>LanguagePlugin</code> for a toy language (Mini-JS),
-registering it programmatically against a <code>PluginRegistry</code>, and running the
-result end-to-end on a three-line snippet.</p>
-<blockquote>
-<p><strong>Background:</strong> The <code>LanguagePlugin</code> contract and the <code>parse</code> /
-<code>extract_symbols</code> / <code>extract_types</code> / <code>resolve_imports</code> abstract methods
-are documented in <a href="../../api/plugin_api/">api/plugin_api.md</a>. The discovery
-and packaging conventions plugins slot into are in
-<a href="../../rules/overview/">rules/overview.md</a> and
-<a href="../../rules/custom_rules/">rules/custom_rules.md</a>.</p>
-</blockquote>
-<p>See <a href="../../">related docs</a> for now.</p>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cogant.plugins.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">LanguagePlugin</span><span class="p">,</span> <span class="n">PluginMetadata</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MiniJsPlugin</span><span class="p">(</span><span class="n">LanguagePlugin</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Tiny regex-based plugin for a subset of JavaScript.</span>
+
+<span class="sd">    Recognises three constructs:</span>
+<span class="sd">      - `function NAME(...) { ... }`</span>
+<span class="sd">      - `const NAME = ...`</span>
+<span class="sd">      - `import ... from 'TARGET'`</span>
+<span class="sd">    """</span>
+
+    <span class="n">supported_languages</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"minijs"</span><span class="p">}</span>
+
+    <span class="n">_FN</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"function\s+([A-Za-z_][\w]*)\s*\("</span><span class="p">)</span>
+    <span class="n">_CONST</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"const\s+([A-Za-z_][\w]*)\s*="</span><span class="p">)</span>
+    <span class="n">_IMPORT</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"import\s+.+?\s+from\s+(?P&lt;quote&gt;['</span><span class="se">\"</span><span class="s2">])(?P&lt;target&gt;[^'</span><span class="se">\"</span><span class="s2">]+)(?P=quote)"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">PluginMetadata</span><span class="p">(</span>
+                <span class="n">name</span><span class="o">=</span><span class="s2">"minijs"</span><span class="p">,</span>
+                <span class="n">version</span><span class="o">=</span><span class="s2">"0.1.0"</span><span class="p">,</span>
+                <span class="n">author</span><span class="o">=</span><span class="s2">"COGANT tutorials"</span><span class="p">,</span>
+                <span class="n">description</span><span class="o">=</span><span class="s2">"Regex-based Mini-JS plugin for notebook 09."</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="c1"># --- lifecycle ---------------------------------------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">initialize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_config</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">shutdown</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_config</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+    <span class="c1"># --- LanguagePlugin contract ------------------------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source_code</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+        <span class="n">nodes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">imports</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">lineno</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">source_code</span><span class="o">.</span><span class="n">splitlines</span><span class="p">(),</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">stripped</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">stripped</span> <span class="ow">or</span> <span class="n">stripped</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"//"</span><span class="p">):</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">m</span> <span class="o">:=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_FN</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">stripped</span><span class="p">):</span>
+                <span class="n">nodes</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"function"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="s2">"lineno"</span><span class="p">:</span> <span class="n">lineno</span><span class="p">})</span>
+            <span class="k">elif</span> <span class="n">m</span> <span class="o">:=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_CONST</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">stripped</span><span class="p">):</span>
+                <span class="n">nodes</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"const"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="s2">"lineno"</span><span class="p">:</span> <span class="n">lineno</span><span class="p">})</span>
+            <span class="k">if</span> <span class="n">m</span> <span class="o">:=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_IMPORT</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">stripped</span><span class="p">):</span>
+                <span class="n">imports</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="s2">"target"</span><span class="p">))</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"language"</span><span class="p">:</span> <span class="s2">"minijs"</span><span class="p">,</span> <span class="s2">"nodes"</span><span class="p">:</span> <span class="n">nodes</span><span class="p">,</span> <span class="s2">"imports"</span><span class="p">:</span> <span class="n">imports</span><span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">extract_symbols</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ast</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">n</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="s2">"kind"</span><span class="p">:</span> <span class="n">n</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">],</span> <span class="s2">"line_start"</span><span class="p">:</span> <span class="n">n</span><span class="p">[</span><span class="s2">"lineno"</span><span class="p">]}</span>
+            <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">ast</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"nodes"</span><span class="p">,</span> <span class="p">[])</span>
+        <span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">extract_types</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ast</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+        <span class="c1"># Mini-JS has no static types — return an empty env.</span>
+        <span class="k">return</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">resolve_imports</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ast</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">ast</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"imports"</span><span class="p">,</span> <span class="p">[]))</span>
+
+
+<span class="n">plugin</span> <span class="o">=</span> <span class="n">MiniJsPlugin</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Instantiated: </span><span class="si">{</span><span class="n">plugin</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> v</span><span class="si">{</span><span class="n">plugin</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">version</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Instantiated: minijs v0.1.0
+</code></pre></div>
+<h2 id="2-register-the-plugin-in-one-process">2. Register the plugin in one process</h2>
+<p>This demonstration writes to private registry caches. Use the entry-point mechanism in <a href="../06_plugin_authoring/">notebook 06</a> to distribute a plugin.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cogant.plugins</span><span class="w"> </span><span class="kn">import</span> <span class="n">PluginInfo</span><span class="p">,</span> <span class="n">PluginRegistry</span>
+
+<span class="n">registry</span> <span class="o">=</span> <span class="n">PluginRegistry</span><span class="p">()</span>
+<span class="n">discovered</span> <span class="o">=</span> <span class="n">registry</span><span class="o">.</span><span class="n">discover</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Discovered via entry points: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">discovered</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">info</span> <span class="o">=</span> <span class="n">PluginInfo</span><span class="p">(</span>
+    <span class="n">name</span><span class="o">=</span><span class="n">plugin</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+    <span class="n">version</span><span class="o">=</span><span class="n">plugin</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
+    <span class="n">entry_point</span><span class="o">=</span><span class="sa">f</span><span class="s2">"&lt;in-process&gt;:</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">plugin</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+    <span class="n">loaded</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">error</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">registry</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="n">info</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">info</span>  <span class="c1"># noqa: SLF001</span>
+<span class="n">registry</span><span class="o">.</span><span class="n">_loaded_objects</span><span class="p">[</span><span class="n">info</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">plugin</span>  <span class="c1"># noqa: SLF001</span>
+
+<span class="n">plugin</span><span class="o">.</span><span class="n">initialize</span><span class="p">({</span><span class="s2">"strict"</span><span class="p">:</span> <span class="kc">False</span><span class="p">})</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Plugins visible to the registry:"</span><span class="p">,</span> <span class="n">registry</span><span class="o">.</span><span class="n">list_plugins</span><span class="p">())</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Discovered via entry points: 0
+Plugins visible to the registry: ['minijs']
+</code></pre></div>
+<h2 id="3-parse-a-three-line-js-snippet">3. Parse a three-line JS snippet</h2>
+<p>We feed Mini-JS a tiny snippet that exercises every construct it knows about: one <code>import</code>, one <code>const</code>, and one <code>function</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="n">snippet</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">import { Widget } from 'widgets';</span>
+<span class="s2">const MAX_ITEMS = 10;</span>
+<span class="s2">function renderList(items) { return items.slice(0, MAX_ITEMS); }</span>
+<span class="s2">"""</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Source:"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">snippet</span><span class="o">.</span><span class="n">splitlines</span><span class="p">(),</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">| </span><span class="si">{</span><span class="n">line</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># Retrieve the plugin through the registry to prove the registration worked.</span>
+<span class="n">loaded</span> <span class="o">=</span> <span class="n">registry</span><span class="o">.</span><span class="n">get_loaded_object</span><span class="p">(</span><span class="s2">"minijs"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">loaded</span> <span class="ow">is</span> <span class="n">plugin</span><span class="p">,</span> <span class="s2">"registry round-trip failed"</span>
+
+<span class="n">ast</span> <span class="o">=</span> <span class="n">loaded</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">snippet</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"AST      :"</span><span class="p">,</span> <span class="n">ast</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Symbols  :"</span><span class="p">,</span> <span class="n">loaded</span><span class="o">.</span><span class="n">extract_symbols</span><span class="p">(</span><span class="n">ast</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Imports  :"</span><span class="p">,</span> <span class="n">loaded</span><span class="o">.</span><span class="n">resolve_imports</span><span class="p">(</span><span class="n">ast</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Source:
+  1| import { Widget } from 'widgets';
+  2| const MAX_ITEMS = 10;
+  3| function renderList(items) { return items.slice(0, MAX_ITEMS); }
+AST      : {'language': 'minijs', 'nodes': [{'kind': 'const', 'name': 'MAX_ITEMS', 'lineno': 2}, {'kind': 'function', 'name': 'renderList', 'lineno': 3}], 'imports': ['widgets']}
+Symbols  : [{'name': 'MAX_ITEMS', 'kind': 'const', 'line_start': 2}, {'name': 'renderList', 'kind': 'function', 'line_start': 3}]
+Imports  : ['widgets']
+</code></pre></div>
+<h2 id="4-add-the-parsed-nodes-to-a-cogant-programgraph">4. Add the parsed nodes to a COGANT <code>ProgramGraph</code></h2>
+<p>A language plugin stops at the AST boundary — turning AST nodes into <code>ProgramGraph</code> nodes is the pipeline's job. For a notebook demo we do it by hand so you can see exactly how the bridge works: each Mini-JS symbol becomes a <code>Node</code> with a matching <code>NodeKind</code>, and the <code>import</code> becomes an <code>IMPORTS</code> edge from a synthetic module node.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cogant.schemas.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Edge</span><span class="p">,</span> <span class="n">EdgeKind</span><span class="p">,</span> <span class="n">Node</span><span class="p">,</span> <span class="n">NodeKind</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cogant.schemas.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">GraphMetadata</span><span class="p">,</span> <span class="n">ProgramGraph</span>
+
+<span class="n">graph</span> <span class="o">=</span> <span class="n">ProgramGraph</span><span class="p">(</span><span class="n">metadata</span><span class="o">=</span><span class="n">GraphMetadata</span><span class="p">(</span><span class="n">repo_uri</span><span class="o">=</span><span class="s2">"synthetic://minijs"</span><span class="p">))</span>
+
+<span class="c1"># Module root node.</span>
+<span class="n">mod_id</span> <span class="o">=</span> <span class="s2">"mod:snippet"</span>
+<span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">Node</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">mod_id</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">NodeKind</span><span class="o">.</span><span class="n">MODULE</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"snippet"</span><span class="p">,</span> <span class="n">qualified_name</span><span class="o">=</span><span class="s2">"snippet"</span><span class="p">))</span>
+
+<span class="n">KIND_MAP</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"function"</span><span class="p">:</span> <span class="n">NodeKind</span><span class="o">.</span><span class="n">FUNCTION</span><span class="p">,</span> <span class="s2">"const"</span><span class="p">:</span> <span class="n">NodeKind</span><span class="o">.</span><span class="n">VARIABLE</span><span class="p">}</span>
+<span class="n">DEFAULT_KIND</span> <span class="o">=</span> <span class="n">NodeKind</span><span class="o">.</span><span class="n">VARIABLE</span>
+
+<span class="n">symbol_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">sym</span> <span class="ow">in</span> <span class="n">loaded</span><span class="o">.</span><span class="n">extract_symbols</span><span class="p">(</span><span class="n">ast</span><span class="p">):</span>
+    <span class="n">nid</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"sym:</span><span class="si">{</span><span class="n">sym</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span>
+        <span class="n">Node</span><span class="p">(</span>
+            <span class="nb">id</span><span class="o">=</span><span class="n">nid</span><span class="p">,</span>
+            <span class="n">kind</span><span class="o">=</span><span class="n">KIND_MAP</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">sym</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">],</span> <span class="n">DEFAULT_KIND</span><span class="p">),</span>
+            <span class="n">name</span><span class="o">=</span><span class="n">sym</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
+            <span class="n">qualified_name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"snippet.</span><span class="si">{</span><span class="n">sym</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span>
+        <span class="n">Edge</span><span class="p">(</span>
+            <span class="nb">id</span><span class="o">=</span><span class="sa">f</span><span class="s2">"e:contains:</span><span class="si">{</span><span class="n">sym</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">source_id</span><span class="o">=</span><span class="n">mod_id</span><span class="p">,</span> <span class="n">target_id</span><span class="o">=</span><span class="n">nid</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">EdgeKind</span><span class="o">.</span><span class="n">CONTAINS</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">symbol_ids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">nid</span><span class="p">)</span>
+
+<span class="c1"># One IMPORTS edge per import target.</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">target</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">loaded</span><span class="o">.</span><span class="n">resolve_imports</span><span class="p">(</span><span class="n">ast</span><span class="p">)):</span>
+    <span class="n">target_id</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"ext:</span><span class="si">{</span><span class="n">target</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">graph</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">Node</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">target_id</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">NodeKind</span><span class="o">.</span><span class="n">MODULE</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">target</span><span class="p">,</span> <span class="n">qualified_name</span><span class="o">=</span><span class="n">target</span><span class="p">))</span>
+    <span class="n">graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span>
+        <span class="n">Edge</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="sa">f</span><span class="s2">"e:imports:</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">source_id</span><span class="o">=</span><span class="n">mod_id</span><span class="p">,</span> <span class="n">target_id</span><span class="o">=</span><span class="n">target_id</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">EdgeKind</span><span class="o">.</span><span class="n">IMPORTS</span><span class="p">)</span>
+    <span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Graph: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span><span class="si">}</span><span class="s2"> nodes, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">edges</span><span class="p">)</span><span class="si">}</span><span class="s2"> edges"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Nodes:"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">n</span><span class="o">.</span><span class="n">id</span><span class="si">:</span><span class="s2">&lt;20</span><span class="si">}</span><span class="s2"> kind=</span><span class="si">{</span><span class="n">n</span><span class="o">.</span><span class="n">kind</span><span class="o">.</span><span class="n">value</span><span class="si">:</span><span class="s2">&lt;12</span><span class="si">}</span><span class="s2"> name=</span><span class="si">{</span><span class="n">n</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Edges:"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">edges</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">source_id</span><span class="si">}</span><span class="s2"> --[</span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">kind</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2">]--&gt; </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">target_id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Graph: 4 nodes, 3 edges
+Nodes:
+  mod:snippet          kind=module       name=snippet
+  sym:MAX_ITEMS        kind=variable     name=MAX_ITEMS
+  sym:renderList       kind=function     name=renderList
+  ext:widgets          kind=module       name=widgets
+Edges:
+  mod:snippet --[contains]--&gt; sym:MAX_ITEMS
+  mod:snippet --[contains]--&gt; sym:renderList
+  mod:snippet --[imports]--&gt; ext:widgets
+</code></pre></div>
+<h2 id="5-sanity-check">5. Sanity check</h2>
+<p>A successful run of this notebook should yield a graph with exactly:</p>
+<ul>
+<li>the module node,</li>
+<li>one FUNCTION node (<code>renderList</code>),</li>
+<li>one VARIABLE node (<code>MAX_ITEMS</code>),</li>
+<li>one external module node (<code>widgets</code>),</li>
+<li>two <code>CONTAINS</code> edges, and one <code>IMPORTS</code> edge.</li>
+</ul>
+<p>If any of those counts drift, the regexes or the <code>KIND_MAP</code> need updating.</p>
+<div class="highlight"><pre><span></span><code><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">4</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"expected 4 nodes, got </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">edges</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"expected 3 edges, got </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">edges</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+<span class="n">kinds</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">kind</span><span class="o">.</span><span class="n">value</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="k">assert</span> <span class="n">kinds</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"module"</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="n">kinds</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"OK — plugin produced the expected graph shape."</span><span class="p">)</span>
+
+<span class="n">plugin</span><span class="o">.</span><span class="n">shutdown</span><span class="p">()</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>OK — plugin produced the expected graph shape.
+</code></pre></div>
+<h2 id="6-interpret-the-graph">6. Interpret the graph</h2>
+<p>The module contains two declarations and imports an external module. Try changing the import target, then inspect the new <code>IMPORTS</code> edge. The regular expressions support only the line patterns shown here.</p>
 
 
 

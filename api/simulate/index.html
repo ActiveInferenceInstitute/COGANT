@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -13028,7 +13056,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -13056,7 +13084,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -13084,7 +13112,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -13112,7 +13140,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -13140,7 +13168,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -13168,7 +13196,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -13196,7 +13224,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -13224,7 +13252,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -13252,7 +13280,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -13280,7 +13308,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -13308,7 +13336,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -13336,7 +13364,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -19035,8 +19063,7 @@
 <span class="normal">276</span>
 <span class="normal">277</span>
 <span class="normal">278</span>
-<span class="normal">279</span>
-<span class="normal">280</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TransitionMatrix</span><span class="p">:</span>
+<span class="normal">279</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TransitionMatrix</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Transition probabilities between states under actions."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">states</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">actions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]):</span>
@@ -19053,9 +19080,15 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">CategoricalDistribution</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">action</span><span class="p">:</span> <span class="p">{}</span> <span class="k">for</span> <span class="n">action</span> <span class="ow">in</span> <span class="n">actions</span>
         <span class="p">}</span>
+        <span class="c1"># Only targets assigned through set_transition are fixed. The other</span>
+        <span class="c1"># entries in each materialized row share the remaining probability.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_assigned</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">set_transition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">next_state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">prob</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Set a single transition probability.</span>
+<span class="w">        </span><span class="sd">"""Set or replace one target without changing earlier assignments.</span>
+
+<span class="sd">        Unassigned targets divide the remaining mass equally. A complete</span>
+<span class="sd">        row must sum to one. Invalid updates leave the prior row intact.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            state: Current state.</span>
@@ -19070,27 +19103,22 @@
         <span class="k">if</span> <span class="n">next_state</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown next_state: </span><span class="si">{</span><span class="n">next_state</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="n">state</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">]:</span>
-            <span class="c1"># Create new distribution for this state (uniform)</span>
-            <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">][</span><span class="n">state</span><span class="p">]</span> <span class="o">=</span> <span class="n">CategoricalDistribution</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">n</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;=</span> <span class="n">prob</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Transition probability must be finite and between 0 and 1"</span><span class="p">)</span>
 
-        <span class="c1"># Update the distribution</span>
-        <span class="n">current_dist</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">][</span><span class="n">state</span><span class="p">]</span>
-        <span class="n">probs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">current_dist</span><span class="o">.</span><span class="n">probabilities</span><span class="p">)</span>
-        <span class="n">idx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">next_state</span><span class="p">)</span>
-
-        <span class="c1"># Set the probability for this transition</span>
-        <span class="c1"># Adjust other probabilities to sum to 1</span>
-        <span class="n">probs</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">prob</span>
-        <span class="n">remaining_prob</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">prob</span>
-        <span class="n">other_indices</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">))</span> <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="n">idx</span><span class="p">]</span>
-        <span class="k">if</span> <span class="n">other_indices</span><span class="p">:</span>
-            <span class="n">other_prob</span> <span class="o">=</span> <span class="n">remaining_prob</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">other_indices</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">other_indices</span><span class="p">:</span>
-                <span class="n">probs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">other_prob</span>
-
+        <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">action</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>
+        <span class="n">assigned</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_assigned</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">{}),</span> <span class="n">next_state</span><span class="p">:</span> <span class="n">prob</span><span class="p">}</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">assigned</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="n">remaining</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">assigned</span><span class="p">)</span>
+        <span class="n">complete</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">rel_tol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">total</span> <span class="o">&gt;</span> <span class="mf">1.0</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">complete</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Assigned transition probabilities cannot exceed 1 in total"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">remaining</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">complete</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Transition probabilities must sum to 1 when the row is complete"</span><span class="p">)</span>
+        <span class="n">share</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">total</span><span class="p">)</span> <span class="o">/</span> <span class="n">remaining</span> <span class="k">if</span> <span class="n">remaining</span> <span class="k">else</span> <span class="mf">0.0</span>
+        <span class="n">probs</span> <span class="o">=</span> <span class="p">[</span><span class="n">assigned</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">share</span><span class="p">)</span> <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">][</span><span class="n">state</span><span class="p">]</span> <span class="o">=</span> <span class="n">CategoricalDistribution</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">,</span> <span class="n">probs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_assigned</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">assigned</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">get_next_state_dist</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CategoricalDistribution</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Get the distribution over next states.</span>
@@ -19151,10 +19179,8 @@
                 <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">:</span>
                     <span class="n">transition_counts</span><span class="p">[(</span><span class="n">source</span><span class="p">,</span> <span class="n">action_id</span><span class="p">,</span> <span class="n">target</span><span class="p">)]</span> <span class="o">+=</span> <span class="mi">1</span>
 
-        <span class="c1"># Convert counts to probabilities. Each observed (action, source) row</span>
-        <span class="c1"># is built in one go from its normalised count vector: going through</span>
-        <span class="c1"># ``set_transition`` per target would re-spread the remaining mass</span>
-        <span class="c1"># uniformly on every call and overwrite earlier targets.</span>
+        <span class="c1"># Normalize each observed row once. Count-derived probabilities are</span>
+        <span class="c1"># inferred defaults, separate from explicit set_transition requests.</span>
         <span class="n">row_counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">action</span><span class="p">,</span> <span class="n">target</span><span class="p">),</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">transition_counts</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="n">row</span> <span class="o">=</span> <span class="n">row_counts</span><span class="o">.</span><span class="n">setdefault</span><span class="p">((</span><span class="n">action</span><span class="p">,</span> <span class="n">source</span><span class="p">),</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">))</span>
@@ -19263,7 +19289,10 @@
 <span class="normal">159</span>
 <span class="normal">160</span>
 <span class="normal">161</span>
-<span class="normal">162</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">states</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">actions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]):</span>
+<span class="normal">162</span>
+<span class="normal">163</span>
+<span class="normal">164</span>
+<span class="normal">165</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">states</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">actions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Initialize a transition matrix.</span>
 
@@ -19277,6 +19306,9 @@
     <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">CategoricalDistribution</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
         <span class="n">action</span><span class="p">:</span> <span class="p">{}</span> <span class="k">for</span> <span class="n">action</span> <span class="ow">in</span> <span class="n">actions</span>
     <span class="p">}</span>
+    <span class="c1"># Only targets assigned through set_transition are fixed. The other</span>
+    <span class="c1"># entries in each materialized row share the remaining probability.</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_assigned</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -19299,9 +19331,9 @@
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/simulate/distributions.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">278</span>
-<span class="normal">279</span>
-<span class="normal">280</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""String representation."""</span>
     <span class="k">return</span> <span class="sa">f</span><span class="s2">"TransitionMatrix(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">)</span><span class="si">}</span><span class="s2"> states, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">actions</span><span class="p">)</span><span class="si">}</span><span class="s2"> actions)"</span>
 </code></pre></div></td></tr></table></div>
@@ -19389,8 +19421,7 @@
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/simulate/distributions.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">223</span>
-<span class="normal">224</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">224</span>
 <span class="normal">225</span>
 <span class="normal">226</span>
 <span class="normal">227</span>
@@ -19441,8 +19472,7 @@
 <span class="normal">272</span>
 <span class="normal">273</span>
 <span class="normal">274</span>
-<span class="normal">275</span>
-<span class="normal">276</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@classmethod</span>
+<span class="normal">275</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@classmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">from_state_space</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">state_space</span><span class="p">:</span> <span class="n">StateSpaceModel</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"TransitionMatrix"</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Build a transition matrix from a StateSpaceModel.</span>
 
@@ -19480,10 +19510,8 @@
             <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">:</span>
                 <span class="n">transition_counts</span><span class="p">[(</span><span class="n">source</span><span class="p">,</span> <span class="n">action_id</span><span class="p">,</span> <span class="n">target</span><span class="p">)]</span> <span class="o">+=</span> <span class="mi">1</span>
 
-    <span class="c1"># Convert counts to probabilities. Each observed (action, source) row</span>
-    <span class="c1"># is built in one go from its normalised count vector: going through</span>
-    <span class="c1"># ``set_transition`` per target would re-spread the remaining mass</span>
-    <span class="c1"># uniformly on every call and overwrite earlier targets.</span>
+    <span class="c1"># Normalize each observed row once. Count-derived probabilities are</span>
+    <span class="c1"># inferred defaults, separate from explicit set_transition requests.</span>
     <span class="n">row_counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">action</span><span class="p">,</span> <span class="n">target</span><span class="p">),</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">transition_counts</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">row</span> <span class="o">=</span> <span class="n">row_counts</span><span class="o">.</span><span class="n">setdefault</span><span class="p">((</span><span class="n">action</span><span class="p">,</span> <span class="n">source</span><span class="p">),</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">))</span>
@@ -19588,8 +19616,7 @@
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/simulate/distributions.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">202</span>
-<span class="normal">203</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">203</span>
 <span class="normal">204</span>
 <span class="normal">205</span>
 <span class="normal">206</span>
@@ -19607,7 +19634,8 @@
 <span class="normal">218</span>
 <span class="normal">219</span>
 <span class="normal">220</span>
-<span class="normal">221</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_next_state_dist</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CategoricalDistribution</span><span class="p">:</span>
+<span class="normal">221</span>
+<span class="normal">222</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_next_state_dist</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CategoricalDistribution</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Get the distribution over next states.</span>
 
 <span class="sd">    Args:</span>
@@ -19644,7 +19672,9 @@
 
     <div class="doc doc-contents ">
 
-        <p>Set a single transition probability.</p>
+        <p>Set or replace one target without changing earlier assignments.</p>
+<p>Unassigned targets divide the remaining mass equally. A complete
+row must sum to one. Invalid updates leave the prior row intact.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -19728,10 +19758,7 @@
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/simulate/distributions.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">164</span>
-<span class="normal">165</span>
-<span class="normal">166</span>
-<span class="normal">167</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">167</span>
 <span class="normal">168</span>
 <span class="normal">169</span>
 <span class="normal">170</span>
@@ -19764,8 +19791,12 @@
 <span class="normal">197</span>
 <span class="normal">198</span>
 <span class="normal">199</span>
-<span class="normal">200</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_transition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">next_state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">prob</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Set a single transition probability.</span>
+<span class="normal">200</span>
+<span class="normal">201</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_transition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">next_state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">prob</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Set or replace one target without changing earlier assignments.</span>
+
+<span class="sd">    Unassigned targets divide the remaining mass equally. A complete</span>
+<span class="sd">    row must sum to one. Invalid updates leave the prior row intact.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        state: Current state.</span>
@@ -19780,27 +19811,22 @@
     <span class="k">if</span> <span class="n">next_state</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown next_state: </span><span class="si">{</span><span class="n">next_state</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">state</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">]:</span>
-        <span class="c1"># Create new distribution for this state (uniform)</span>
-        <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">][</span><span class="n">state</span><span class="p">]</span> <span class="o">=</span> <span class="n">CategoricalDistribution</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">n</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;=</span> <span class="n">prob</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Transition probability must be finite and between 0 and 1"</span><span class="p">)</span>
 
-    <span class="c1"># Update the distribution</span>
-    <span class="n">current_dist</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">][</span><span class="n">state</span><span class="p">]</span>
-    <span class="n">probs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">current_dist</span><span class="o">.</span><span class="n">probabilities</span><span class="p">)</span>
-    <span class="n">idx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">next_state</span><span class="p">)</span>
-
-    <span class="c1"># Set the probability for this transition</span>
-    <span class="c1"># Adjust other probabilities to sum to 1</span>
-    <span class="n">probs</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">prob</span>
-    <span class="n">remaining_prob</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">prob</span>
-    <span class="n">other_indices</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">))</span> <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="n">idx</span><span class="p">]</span>
-    <span class="k">if</span> <span class="n">other_indices</span><span class="p">:</span>
-        <span class="n">other_prob</span> <span class="o">=</span> <span class="n">remaining_prob</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">other_indices</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">other_indices</span><span class="p">:</span>
-            <span class="n">probs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">other_prob</span>
-
+    <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">action</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>
+    <span class="n">assigned</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_assigned</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">{}),</span> <span class="n">next_state</span><span class="p">:</span> <span class="n">prob</span><span class="p">}</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">assigned</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">remaining</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">assigned</span><span class="p">)</span>
+    <span class="n">complete</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">rel_tol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">total</span> <span class="o">&gt;</span> <span class="mf">1.0</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">complete</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Assigned transition probabilities cannot exceed 1 in total"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">remaining</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">complete</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Transition probabilities must sum to 1 when the row is complete"</span><span class="p">)</span>
+    <span class="n">share</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">total</span><span class="p">)</span> <span class="o">/</span> <span class="n">remaining</span> <span class="k">if</span> <span class="n">remaining</span> <span class="k">else</span> <span class="mf">0.0</span>
+    <span class="n">probs</span> <span class="o">=</span> <span class="p">[</span><span class="n">assigned</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">share</span><span class="p">)</span> <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">]</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">][</span><span class="n">state</span><span class="p">]</span> <span class="o">=</span> <span class="n">CategoricalDistribution</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">,</span> <span class="n">probs</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_assigned</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">assigned</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -21793,8 +21819,7 @@
 <span class="normal">276</span>
 <span class="normal">277</span>
 <span class="normal">278</span>
-<span class="normal">279</span>
-<span class="normal">280</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TransitionMatrix</span><span class="p">:</span>
+<span class="normal">279</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TransitionMatrix</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Transition probabilities between states under actions."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">states</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">actions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]):</span>
@@ -21811,9 +21836,15 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">CategoricalDistribution</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">action</span><span class="p">:</span> <span class="p">{}</span> <span class="k">for</span> <span class="n">action</span> <span class="ow">in</span> <span class="n">actions</span>
         <span class="p">}</span>
+        <span class="c1"># Only targets assigned through set_transition are fixed. The other</span>
+        <span class="c1"># entries in each materialized row share the remaining probability.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_assigned</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">set_transition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">next_state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">prob</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Set a single transition probability.</span>
+<span class="w">        </span><span class="sd">"""Set or replace one target without changing earlier assignments.</span>
+
+<span class="sd">        Unassigned targets divide the remaining mass equally. A complete</span>
+<span class="sd">        row must sum to one. Invalid updates leave the prior row intact.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            state: Current state.</span>
@@ -21828,27 +21859,22 @@
         <span class="k">if</span> <span class="n">next_state</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown next_state: </span><span class="si">{</span><span class="n">next_state</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="n">state</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">]:</span>
-            <span class="c1"># Create new distribution for this state (uniform)</span>
-            <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">][</span><span class="n">state</span><span class="p">]</span> <span class="o">=</span> <span class="n">CategoricalDistribution</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">n</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;=</span> <span class="n">prob</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Transition probability must be finite and between 0 and 1"</span><span class="p">)</span>
 
-        <span class="c1"># Update the distribution</span>
-        <span class="n">current_dist</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">][</span><span class="n">state</span><span class="p">]</span>
-        <span class="n">probs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">current_dist</span><span class="o">.</span><span class="n">probabilities</span><span class="p">)</span>
-        <span class="n">idx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">next_state</span><span class="p">)</span>
-
-        <span class="c1"># Set the probability for this transition</span>
-        <span class="c1"># Adjust other probabilities to sum to 1</span>
-        <span class="n">probs</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">prob</span>
-        <span class="n">remaining_prob</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">prob</span>
-        <span class="n">other_indices</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">))</span> <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="n">idx</span><span class="p">]</span>
-        <span class="k">if</span> <span class="n">other_indices</span><span class="p">:</span>
-            <span class="n">other_prob</span> <span class="o">=</span> <span class="n">remaining_prob</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">other_indices</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">other_indices</span><span class="p">:</span>
-                <span class="n">probs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">other_prob</span>
-
+        <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">action</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>
+        <span class="n">assigned</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_assigned</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">{}),</span> <span class="n">next_state</span><span class="p">:</span> <span class="n">prob</span><span class="p">}</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">assigned</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="n">remaining</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">assigned</span><span class="p">)</span>
+        <span class="n">complete</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">rel_tol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">total</span> <span class="o">&gt;</span> <span class="mf">1.0</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">complete</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Assigned transition probabilities cannot exceed 1 in total"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">remaining</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">complete</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Transition probabilities must sum to 1 when the row is complete"</span><span class="p">)</span>
+        <span class="n">share</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">total</span><span class="p">)</span> <span class="o">/</span> <span class="n">remaining</span> <span class="k">if</span> <span class="n">remaining</span> <span class="k">else</span> <span class="mf">0.0</span>
+        <span class="n">probs</span> <span class="o">=</span> <span class="p">[</span><span class="n">assigned</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">share</span><span class="p">)</span> <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">][</span><span class="n">state</span><span class="p">]</span> <span class="o">=</span> <span class="n">CategoricalDistribution</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">,</span> <span class="n">probs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_assigned</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">assigned</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">get_next_state_dist</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CategoricalDistribution</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Get the distribution over next states.</span>
@@ -21909,10 +21935,8 @@
                 <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">:</span>
                     <span class="n">transition_counts</span><span class="p">[(</span><span class="n">source</span><span class="p">,</span> <span class="n">action_id</span><span class="p">,</span> <span class="n">target</span><span class="p">)]</span> <span class="o">+=</span> <span class="mi">1</span>
 
-        <span class="c1"># Convert counts to probabilities. Each observed (action, source) row</span>
-        <span class="c1"># is built in one go from its normalised count vector: going through</span>
-        <span class="c1"># ``set_transition`` per target would re-spread the remaining mass</span>
-        <span class="c1"># uniformly on every call and overwrite earlier targets.</span>
+        <span class="c1"># Normalize each observed row once. Count-derived probabilities are</span>
+        <span class="c1"># inferred defaults, separate from explicit set_transition requests.</span>
         <span class="n">row_counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">for</span> <span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">action</span><span class="p">,</span> <span class="n">target</span><span class="p">),</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">transition_counts</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="n">row</span> <span class="o">=</span> <span class="n">row_counts</span><span class="o">.</span><span class="n">setdefault</span><span class="p">((</span><span class="n">action</span><span class="p">,</span> <span class="n">source</span><span class="p">),</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">))</span>
@@ -22021,7 +22045,10 @@
 <span class="normal">159</span>
 <span class="normal">160</span>
 <span class="normal">161</span>
-<span class="normal">162</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">states</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">actions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]):</span>
+<span class="normal">162</span>
+<span class="normal">163</span>
+<span class="normal">164</span>
+<span class="normal">165</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">states</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">actions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Initialize a transition matrix.</span>
 
@@ -22035,6 +22062,9 @@
     <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">CategoricalDistribution</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
         <span class="n">action</span><span class="p">:</span> <span class="p">{}</span> <span class="k">for</span> <span class="n">action</span> <span class="ow">in</span> <span class="n">actions</span>
     <span class="p">}</span>
+    <span class="c1"># Only targets assigned through set_transition are fixed. The other</span>
+    <span class="c1"># entries in each materialized row share the remaining probability.</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_assigned</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -22057,9 +22087,9 @@
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/simulate/distributions.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">278</span>
-<span class="normal">279</span>
-<span class="normal">280</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""String representation."""</span>
     <span class="k">return</span> <span class="sa">f</span><span class="s2">"TransitionMatrix(</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">)</span><span class="si">}</span><span class="s2"> states, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">actions</span><span class="p">)</span><span class="si">}</span><span class="s2"> actions)"</span>
 </code></pre></div></td></tr></table></div>
@@ -22147,8 +22177,7 @@
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/simulate/distributions.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">223</span>
-<span class="normal">224</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">224</span>
 <span class="normal">225</span>
 <span class="normal">226</span>
 <span class="normal">227</span>
@@ -22199,8 +22228,7 @@
 <span class="normal">272</span>
 <span class="normal">273</span>
 <span class="normal">274</span>
-<span class="normal">275</span>
-<span class="normal">276</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@classmethod</span>
+<span class="normal">275</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@classmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">from_state_space</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">state_space</span><span class="p">:</span> <span class="n">StateSpaceModel</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"TransitionMatrix"</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Build a transition matrix from a StateSpaceModel.</span>
 
@@ -22238,10 +22266,8 @@
             <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">:</span>
                 <span class="n">transition_counts</span><span class="p">[(</span><span class="n">source</span><span class="p">,</span> <span class="n">action_id</span><span class="p">,</span> <span class="n">target</span><span class="p">)]</span> <span class="o">+=</span> <span class="mi">1</span>
 
-    <span class="c1"># Convert counts to probabilities. Each observed (action, source) row</span>
-    <span class="c1"># is built in one go from its normalised count vector: going through</span>
-    <span class="c1"># ``set_transition`` per target would re-spread the remaining mass</span>
-    <span class="c1"># uniformly on every call and overwrite earlier targets.</span>
+    <span class="c1"># Normalize each observed row once. Count-derived probabilities are</span>
+    <span class="c1"># inferred defaults, separate from explicit set_transition requests.</span>
     <span class="n">row_counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">action</span><span class="p">,</span> <span class="n">target</span><span class="p">),</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">transition_counts</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">row</span> <span class="o">=</span> <span class="n">row_counts</span><span class="o">.</span><span class="n">setdefault</span><span class="p">((</span><span class="n">action</span><span class="p">,</span> <span class="n">source</span><span class="p">),</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">))</span>
@@ -22346,8 +22372,7 @@
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/simulate/distributions.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">202</span>
-<span class="normal">203</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">203</span>
 <span class="normal">204</span>
 <span class="normal">205</span>
 <span class="normal">206</span>
@@ -22365,7 +22390,8 @@
 <span class="normal">218</span>
 <span class="normal">219</span>
 <span class="normal">220</span>
-<span class="normal">221</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_next_state_dist</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CategoricalDistribution</span><span class="p">:</span>
+<span class="normal">221</span>
+<span class="normal">222</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_next_state_dist</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CategoricalDistribution</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Get the distribution over next states.</span>
 
 <span class="sd">    Args:</span>
@@ -22402,7 +22428,9 @@
 
     <div class="doc doc-contents ">
 
-        <p>Set a single transition probability.</p>
+        <p>Set or replace one target without changing earlier assignments.</p>
+<p>Unassigned targets divide the remaining mass equally. A complete
+row must sum to one. Invalid updates leave the prior row intact.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -22486,10 +22514,7 @@
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/simulate/distributions.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">164</span>
-<span class="normal">165</span>
-<span class="normal">166</span>
-<span class="normal">167</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">167</span>
 <span class="normal">168</span>
 <span class="normal">169</span>
 <span class="normal">170</span>
@@ -22522,8 +22547,12 @@
 <span class="normal">197</span>
 <span class="normal">198</span>
 <span class="normal">199</span>
-<span class="normal">200</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_transition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">next_state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">prob</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Set a single transition probability.</span>
+<span class="normal">200</span>
+<span class="normal">201</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">set_transition</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">next_state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">prob</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Set or replace one target without changing earlier assignments.</span>
+
+<span class="sd">    Unassigned targets divide the remaining mass equally. A complete</span>
+<span class="sd">    row must sum to one. Invalid updates leave the prior row intact.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        state: Current state.</span>
@@ -22538,27 +22567,22 @@
     <span class="k">if</span> <span class="n">next_state</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown next_state: </span><span class="si">{</span><span class="n">next_state</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">state</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">]:</span>
-        <span class="c1"># Create new distribution for this state (uniform)</span>
-        <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">][</span><span class="n">state</span><span class="p">]</span> <span class="o">=</span> <span class="n">CategoricalDistribution</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">,</span> <span class="p">[</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">n</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;=</span> <span class="n">prob</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Transition probability must be finite and between 0 and 1"</span><span class="p">)</span>
 
-    <span class="c1"># Update the distribution</span>
-    <span class="n">current_dist</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">][</span><span class="n">state</span><span class="p">]</span>
-    <span class="n">probs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">current_dist</span><span class="o">.</span><span class="n">probabilities</span><span class="p">)</span>
-    <span class="n">idx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">next_state</span><span class="p">)</span>
-
-    <span class="c1"># Set the probability for this transition</span>
-    <span class="c1"># Adjust other probabilities to sum to 1</span>
-    <span class="n">probs</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">prob</span>
-    <span class="n">remaining_prob</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">prob</span>
-    <span class="n">other_indices</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">))</span> <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="n">idx</span><span class="p">]</span>
-    <span class="k">if</span> <span class="n">other_indices</span><span class="p">:</span>
-        <span class="n">other_prob</span> <span class="o">=</span> <span class="n">remaining_prob</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">other_indices</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">other_indices</span><span class="p">:</span>
-            <span class="n">probs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">other_prob</span>
-
+    <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">action</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>
+    <span class="n">assigned</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_assigned</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">{}),</span> <span class="n">next_state</span><span class="p">:</span> <span class="n">prob</span><span class="p">}</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">assigned</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">remaining</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">assigned</span><span class="p">)</span>
+    <span class="n">complete</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">rel_tol</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">total</span> <span class="o">&gt;</span> <span class="mf">1.0</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">complete</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Assigned transition probabilities cannot exceed 1 in total"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">remaining</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">complete</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Transition probabilities must sum to 1 when the row is complete"</span><span class="p">)</span>
+    <span class="n">share</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">total</span><span class="p">)</span> <span class="o">/</span> <span class="n">remaining</span> <span class="k">if</span> <span class="n">remaining</span> <span class="k">else</span> <span class="mf">0.0</span>
+    <span class="n">probs</span> <span class="o">=</span> <span class="p">[</span><span class="n">assigned</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">share</span><span class="p">)</span> <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">]</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="n">action</span><span class="p">][</span><span class="n">state</span><span class="p">]</span> <span class="o">=</span> <span class="n">CategoricalDistribution</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">states</span><span class="p">,</span> <span class="n">probs</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_assigned</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">assigned</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>

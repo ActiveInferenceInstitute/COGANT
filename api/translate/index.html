@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -6355,6 +6383,28 @@
   
     <nav class="md-nav" aria-label="semantic">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cogant.translate.rules.semantic.ACTION_KEYWORDS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ACTION_KEYWORDS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cogant.translate.rules.semantic.OBSERVATION_KEYWORDS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OBSERVATION_KEYWORDS
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#cogant.translate.rules.semantic.ActionRule" class="md-nav__link">
@@ -16368,7 +16418,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -16396,7 +16446,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -16424,7 +16474,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -16452,7 +16502,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -16480,7 +16530,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -16508,7 +16558,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -16536,7 +16586,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -16564,7 +16614,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -16592,7 +16642,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -16620,7 +16670,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -16648,7 +16698,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -16676,7 +16726,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -19833,6 +19883,28 @@
   
     <nav class="md-nav" aria-label="semantic">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cogant.translate.rules.semantic.ACTION_KEYWORDS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ACTION_KEYWORDS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cogant.translate.rules.semantic.OBSERVATION_KEYWORDS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OBSERVATION_KEYWORDS
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#cogant.translate.rules.semantic.ActionRule" class="md-nav__link">
@@ -41109,7 +41181,24 @@ overlapping node sets.</p>
 <span class="normal">818</span>
 <span class="normal">819</span>
 <span class="normal">820</span>
-<span class="normal">821</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TranslationEngine</span><span class="p">:</span>
+<span class="normal">821</span>
+<span class="normal">822</span>
+<span class="normal">823</span>
+<span class="normal">824</span>
+<span class="normal">825</span>
+<span class="normal">826</span>
+<span class="normal">827</span>
+<span class="normal">828</span>
+<span class="normal">829</span>
+<span class="normal">830</span>
+<span class="normal">831</span>
+<span class="normal">832</span>
+<span class="normal">833</span>
+<span class="normal">834</span>
+<span class="normal">835</span>
+<span class="normal">836</span>
+<span class="normal">837</span>
+<span class="normal">838</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TranslationEngine</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Orchestrates translation of program graphs to semantic concepts.</span>
 
 <span class="sd">    Applies the registered translation rules with iterative rule</span>
@@ -41258,7 +41347,7 @@ overlapping node sets.</p>
 
         <span class="c1"># Resolve conflicts among overlapping mappings</span>
         <span class="n">conflicts_before</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
         <span class="n">conflicts_removed</span> <span class="o">=</span> <span class="n">conflicts_before</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">conflicts_removed</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
@@ -41430,11 +41519,11 @@ overlapping node sets.</p>
         <span class="n">model</span><span class="o">.</span><span class="n">score_batch</span><span class="p">(</span><span class="n">mappings</span><span class="p">)</span>
 
         <span class="c1"># Re-resolve conflicts now that scores are updated</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_conflicts</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_conflicts</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">graph</span><span class="p">:</span> <span class="n">ProgramGraph</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Resolve conflicts when multiple mappings target overlapping node sets.</span>
 
 <span class="sd">        Uses a node-to-mappings inverted index so conflict detection is</span>
@@ -41442,34 +41531,51 @@ overlapping node sets.</p>
 <span class="sd">        colliding pair, the loser is chosen by comparing</span>
 <span class="sd">        ``(rule_priority, confidence_score)`` tuples (higher wins), with</span>
 <span class="sd">        the confidence score acting as a tiebreaker when priorities are</span>
-<span class="sd">        equal.</span>
+<span class="sd">        equal. Exact ties favor the earlier qualified fragment in a</span>
+<span class="sd">        stable ordering. The same ordering governs which pairs meet</span>
+<span class="sd">        first when a mapping conflicts with multiple other mappings.</span>
 <span class="sd">        """</span>
-        <span class="c1"># Build inverted index: node_id -&gt; list of mapping IDs touching it.</span>
-        <span class="n">node_to_mappings</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="k">for</span> <span class="n">mapping</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">fragment_key</span><span class="p">(</span><span class="n">mapping</span><span class="p">:</span> <span class="n">SemanticMapping</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+            <span class="c1"># IDs incorporate the source path. A checkout move must not</span>
+            <span class="c1"># change the selected subject, even for two equally named</span>
+            <span class="c1"># classes in different modules with a shared base.</span>
+            <span class="k">if</span> <span class="n">graph</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">mapping</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="p">(),</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">qualified_name</span> <span class="ow">or</span> <span class="n">node</span><span class="o">.</span><span class="n">name</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">node</span> <span class="o">:=</span> <span class="n">graph</span><span class="o">.</span><span class="n">get_node</span><span class="p">(</span><span class="n">nid</span><span class="p">))</span> <span class="k">else</span> <span class="s2">""</span>
+                <span class="k">for</span> <span class="n">nid</span> <span class="ow">in</span> <span class="n">mapping</span><span class="o">.</span><span class="n">graph_fragment_node_ids</span>
+            <span class="p">]</span>
+            <span class="c1"># Rules put the subject first. Other nodes are supporting evidence.</span>
+            <span class="n">fragment</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">names</span><span class="p">[:</span><span class="mi">1</span><span class="p">],</span> <span class="o">*</span><span class="nb">sorted</span><span class="p">(</span><span class="n">names</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="nb">str</span><span class="p">(</span><span class="n">mapping</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"rule_id"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)),</span>
+                <span class="n">fragment</span><span class="p">,</span>
+                <span class="n">mapping</span><span class="o">.</span><span class="n">kind</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+                <span class="n">mapping</span><span class="o">.</span><span class="n">semantic_label</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="n">ranked</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="n">fragment_key</span><span class="p">)</span>
+        <span class="c1"># The inverted index contains ranks in ascending order.</span>
+        <span class="n">node_to_mappings</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">rank</span><span class="p">,</span> <span class="n">mapping</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">ranked</span><span class="p">):</span>
             <span class="k">for</span> <span class="n">node_id</span> <span class="ow">in</span> <span class="n">mapping</span><span class="o">.</span><span class="n">graph_fragment_node_ids</span><span class="p">:</span>
-                <span class="n">node_to_mappings</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">node_id</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mapping</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+                <span class="n">node_to_mappings</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">node_id</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rank</span><span class="p">)</span>
 
         <span class="c1"># Collect unique colliding pairs via the inverted index.</span>
-        <span class="n">conflict_pairs</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="n">conflict_pairs</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">mids</span> <span class="ow">in</span> <span class="n">node_to_mappings</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
             <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">mids</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
                 <span class="k">continue</span>
             <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">mids</span><span class="p">)):</span>
                 <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">mids</span><span class="p">)):</span>
-                    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">mids</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">mids</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
-                    <span class="n">conflict_pairs</span><span class="o">.</span><span class="n">add</span><span class="p">((</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="k">if</span> <span class="n">a</span> <span class="o">&lt;</span> <span class="n">b</span> <span class="k">else</span> <span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">))</span>
+                    <span class="n">conflict_pairs</span><span class="o">.</span><span class="n">add</span><span class="p">((</span><span class="n">mids</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">mids</span><span class="p">[</span><span class="n">j</span><span class="p">]))</span>
 
         <span class="n">to_remove</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
-        <span class="c1"># Sets have undefined iteration order; use sorted pair order so</span>
-        <span class="c1"># conflict resolution is deterministic for identical inputs (benchmarks</span>
-        <span class="c1"># vs generate_figures, CI vs local).</span>
-        <span class="k">for</span> <span class="n">a_id</span><span class="p">,</span> <span class="n">b_id</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">conflict_pairs</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">conflict_pairs</span><span class="p">):</span>
+            <span class="n">mapping_a</span><span class="p">,</span> <span class="n">mapping_b</span> <span class="o">=</span> <span class="n">ranked</span><span class="p">[</span><span class="n">a</span><span class="p">],</span> <span class="n">ranked</span><span class="p">[</span><span class="n">b</span><span class="p">]</span>
+            <span class="n">a_id</span><span class="p">,</span> <span class="n">b_id</span> <span class="o">=</span> <span class="n">mapping_a</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">mapping_b</span><span class="o">.</span><span class="n">id</span>
             <span class="k">if</span> <span class="n">a_id</span> <span class="ow">in</span> <span class="n">to_remove</span> <span class="ow">or</span> <span class="n">b_id</span> <span class="ow">in</span> <span class="n">to_remove</span><span class="p">:</span>
-                <span class="k">continue</span>
-            <span class="n">mapping_a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">a_id</span><span class="p">)</span>
-            <span class="n">mapping_b</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">b_id</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">mapping_a</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">mapping_b</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">continue</span>
             <span class="n">pri_a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rule_priority</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">a_id</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
             <span class="n">pri_b</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rule_priority</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">b_id</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
@@ -41883,24 +41989,7 @@ Empty list if no translation has been run yet.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">717</span>
-<span class="normal">718</span>
-<span class="normal">719</span>
-<span class="normal">720</span>
-<span class="normal">721</span>
-<span class="normal">722</span>
-<span class="normal">723</span>
-<span class="normal">724</span>
-<span class="normal">725</span>
-<span class="normal">726</span>
-<span class="normal">727</span>
-<span class="normal">728</span>
-<span class="normal">729</span>
-<span class="normal">730</span>
-<span class="normal">731</span>
-<span class="normal">732</span>
-<span class="normal">733</span>
-<span class="normal">734</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">734</span>
 <span class="normal">735</span>
 <span class="normal">736</span>
 <span class="normal">737</span>
@@ -41918,7 +42007,24 @@ Empty list if no translation has been run yet.</p>
 <span class="normal">749</span>
 <span class="normal">750</span>
 <span class="normal">751</span>
-<span class="normal">752</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">explain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="normal">752</span>
+<span class="normal">753</span>
+<span class="normal">754</span>
+<span class="normal">755</span>
+<span class="normal">756</span>
+<span class="normal">757</span>
+<span class="normal">758</span>
+<span class="normal">759</span>
+<span class="normal">760</span>
+<span class="normal">761</span>
+<span class="normal">762</span>
+<span class="normal">763</span>
+<span class="normal">764</span>
+<span class="normal">765</span>
+<span class="normal">766</span>
+<span class="normal">767</span>
+<span class="normal">768</span>
+<span class="normal">769</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">explain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Produce human-readable explanations of which rules fired and why.</span>
 
 <span class="sd">    Returns a list of formatted explanation strings describing the</span>
@@ -42007,27 +42113,27 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">801</span>
-<span class="normal">802</span>
-<span class="normal">803</span>
-<span class="normal">804</span>
-<span class="normal">805</span>
-<span class="normal">806</span>
-<span class="normal">807</span>
-<span class="normal">808</span>
-<span class="normal">809</span>
-<span class="normal">810</span>
-<span class="normal">811</span>
-<span class="normal">812</span>
-<span class="normal">813</span>
-<span class="normal">814</span>
-<span class="normal">815</span>
-<span class="normal">816</span>
-<span class="normal">817</span>
-<span class="normal">818</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">818</span>
 <span class="normal">819</span>
 <span class="normal">820</span>
-<span class="normal">821</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_convergence_info</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="normal">821</span>
+<span class="normal">822</span>
+<span class="normal">823</span>
+<span class="normal">824</span>
+<span class="normal">825</span>
+<span class="normal">826</span>
+<span class="normal">827</span>
+<span class="normal">828</span>
+<span class="normal">829</span>
+<span class="normal">830</span>
+<span class="normal">831</span>
+<span class="normal">832</span>
+<span class="normal">833</span>
+<span class="normal">834</span>
+<span class="normal">835</span>
+<span class="normal">836</span>
+<span class="normal">837</span>
+<span class="normal">838</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_convergence_info</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Get information about translation-pass convergence.</span>
 
 <span class="sd">    "Converged" here means the loop reached a pass that produced no</span>
@@ -42134,24 +42240,7 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">603</span>
-<span class="normal">604</span>
-<span class="normal">605</span>
-<span class="normal">606</span>
-<span class="normal">607</span>
-<span class="normal">608</span>
-<span class="normal">609</span>
-<span class="normal">610</span>
-<span class="normal">611</span>
-<span class="normal">612</span>
-<span class="normal">613</span>
-<span class="normal">614</span>
-<span class="normal">615</span>
-<span class="normal">616</span>
-<span class="normal">617</span>
-<span class="normal">618</span>
-<span class="normal">619</span>
-<span class="normal">620</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">620</span>
 <span class="normal">621</span>
 <span class="normal">622</span>
 <span class="normal">623</span>
@@ -42163,7 +42252,24 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 <span class="normal">629</span>
 <span class="normal">630</span>
 <span class="normal">631</span>
-<span class="normal">632</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_coverage_report</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">graph</span><span class="p">:</span> <span class="n">ProgramGraph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="normal">632</span>
+<span class="normal">633</span>
+<span class="normal">634</span>
+<span class="normal">635</span>
+<span class="normal">636</span>
+<span class="normal">637</span>
+<span class="normal">638</span>
+<span class="normal">639</span>
+<span class="normal">640</span>
+<span class="normal">641</span>
+<span class="normal">642</span>
+<span class="normal">643</span>
+<span class="normal">644</span>
+<span class="normal">645</span>
+<span class="normal">646</span>
+<span class="normal">647</span>
+<span class="normal">648</span>
+<span class="normal">649</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_coverage_report</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">graph</span><span class="p">:</span> <span class="n">ProgramGraph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Report what percentage of graph nodes received at least one mapping.</span>
 
 <span class="sd">    Args:</span>
@@ -42269,16 +42375,16 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">659</span>
-<span class="normal">660</span>
-<span class="normal">661</span>
-<span class="normal">662</span>
-<span class="normal">663</span>
-<span class="normal">664</span>
-<span class="normal">665</span>
-<span class="normal">666</span>
-<span class="normal">667</span>
-<span class="normal">668</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_mapping</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mapping_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SemanticMapping</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">676</span>
+<span class="normal">677</span>
+<span class="normal">678</span>
+<span class="normal">679</span>
+<span class="normal">680</span>
+<span class="normal">681</span>
+<span class="normal">682</span>
+<span class="normal">683</span>
+<span class="normal">684</span>
+<span class="normal">685</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_mapping</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mapping_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SemanticMapping</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Get a mapping by ID.</span>
 
 <span class="sd">    Args:</span>
@@ -42364,19 +42470,19 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">645</span>
-<span class="normal">646</span>
-<span class="normal">647</span>
-<span class="normal">648</span>
-<span class="normal">649</span>
-<span class="normal">650</span>
-<span class="normal">651</span>
-<span class="normal">652</span>
-<span class="normal">653</span>
-<span class="normal">654</span>
-<span class="normal">655</span>
-<span class="normal">656</span>
-<span class="normal">657</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_mappings_by_confidence</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">662</span>
+<span class="normal">663</span>
+<span class="normal">664</span>
+<span class="normal">665</span>
+<span class="normal">666</span>
+<span class="normal">667</span>
+<span class="normal">668</span>
+<span class="normal">669</span>
+<span class="normal">670</span>
+<span class="normal">671</span>
+<span class="normal">672</span>
+<span class="normal">673</span>
+<span class="normal">674</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_mappings_by_confidence</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">tier</span><span class="p">:</span> <span class="n">ConfidenceTier</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">SemanticMapping</span><span class="p">]:</span>
@@ -42465,16 +42571,16 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">634</span>
-<span class="normal">635</span>
-<span class="normal">636</span>
-<span class="normal">637</span>
-<span class="normal">638</span>
-<span class="normal">639</span>
-<span class="normal">640</span>
-<span class="normal">641</span>
-<span class="normal">642</span>
-<span class="normal">643</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_mappings_by_kind</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="n">MappingKind</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">SemanticMapping</span><span class="p">]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">651</span>
+<span class="normal">652</span>
+<span class="normal">653</span>
+<span class="normal">654</span>
+<span class="normal">655</span>
+<span class="normal">656</span>
+<span class="normal">657</span>
+<span class="normal">658</span>
+<span class="normal">659</span>
+<span class="normal">660</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_mappings_by_kind</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="n">MappingKind</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">SemanticMapping</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Get all mappings of a specific kind.</span>
 
 <span class="sd">    Args:</span>
@@ -42529,13 +42635,13 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">686</span>
-<span class="normal">687</span>
-<span class="normal">688</span>
-<span class="normal">689</span>
-<span class="normal">690</span>
-<span class="normal">691</span>
-<span class="normal">692</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_match_log</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">703</span>
+<span class="normal">704</span>
+<span class="normal">705</span>
+<span class="normal">706</span>
+<span class="normal">707</span>
+<span class="normal">708</span>
+<span class="normal">709</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_match_log</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Get the match log.</span>
 
 <span class="sd">    Returns:</span>
@@ -42587,28 +42693,28 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">694</span>
-<span class="normal">695</span>
-<span class="normal">696</span>
-<span class="normal">697</span>
-<span class="normal">698</span>
-<span class="normal">699</span>
-<span class="normal">700</span>
-<span class="normal">701</span>
-<span class="normal">702</span>
-<span class="normal">703</span>
-<span class="normal">704</span>
-<span class="normal">705</span>
-<span class="normal">706</span>
-<span class="normal">707</span>
-<span class="normal">708</span>
-<span class="normal">709</span>
-<span class="normal">710</span>
-<span class="normal">711</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">711</span>
 <span class="normal">712</span>
 <span class="normal">713</span>
 <span class="normal">714</span>
-<span class="normal">715</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_statistics</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="normal">715</span>
+<span class="normal">716</span>
+<span class="normal">717</span>
+<span class="normal">718</span>
+<span class="normal">719</span>
+<span class="normal">720</span>
+<span class="normal">721</span>
+<span class="normal">722</span>
+<span class="normal">723</span>
+<span class="normal">724</span>
+<span class="normal">725</span>
+<span class="normal">726</span>
+<span class="normal">727</span>
+<span class="normal">728</span>
+<span class="normal">729</span>
+<span class="normal">730</span>
+<span class="normal">731</span>
+<span class="normal">732</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_statistics</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Get statistics about translations.</span>
 
 <span class="sd">    Returns:</span>
@@ -43103,7 +43209,7 @@ True</p>
 
     <span class="c1"># Resolve conflicts among overlapping mappings</span>
     <span class="n">conflicts_before</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
     <span class="n">conflicts_removed</span> <span class="o">=</span> <span class="n">conflicts_before</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">conflicts_removed</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
@@ -43281,7 +43387,7 @@ conflict penalties on every resulting mapping.</p>
     <span class="n">model</span><span class="o">.</span><span class="n">score_batch</span><span class="p">(</span><span class="n">mappings</span><span class="p">)</span>
 
     <span class="c1"># Re-resolve conflicts now that scores are updated</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
 </code></pre></div></td></tr></table></div>
@@ -43344,24 +43450,7 @@ conflict penalties on every resulting mapping.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">754</span>
-<span class="normal">755</span>
-<span class="normal">756</span>
-<span class="normal">757</span>
-<span class="normal">758</span>
-<span class="normal">759</span>
-<span class="normal">760</span>
-<span class="normal">761</span>
-<span class="normal">762</span>
-<span class="normal">763</span>
-<span class="normal">764</span>
-<span class="normal">765</span>
-<span class="normal">766</span>
-<span class="normal">767</span>
-<span class="normal">768</span>
-<span class="normal">769</span>
-<span class="normal">770</span>
-<span class="normal">771</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">771</span>
 <span class="normal">772</span>
 <span class="normal">773</span>
 <span class="normal">774</span>
@@ -43389,7 +43478,24 @@ conflict penalties on every resulting mapping.</p>
 <span class="normal">796</span>
 <span class="normal">797</span>
 <span class="normal">798</span>
-<span class="normal">799</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="normal">799</span>
+<span class="normal">800</span>
+<span class="normal">801</span>
+<span class="normal">802</span>
+<span class="normal">803</span>
+<span class="normal">804</span>
+<span class="normal">805</span>
+<span class="normal">806</span>
+<span class="normal">807</span>
+<span class="normal">808</span>
+<span class="normal">809</span>
+<span class="normal">810</span>
+<span class="normal">811</span>
+<span class="normal">812</span>
+<span class="normal">813</span>
+<span class="normal">814</span>
+<span class="normal">815</span>
+<span class="normal">816</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Validate SemanticMappings for internal consistency.</span>
 
 <span class="sd">    Checks all mappings in :attr:`mappings` for:</span>
@@ -45356,7 +45462,24 @@ overlapping node sets.</p>
 <span class="normal">818</span>
 <span class="normal">819</span>
 <span class="normal">820</span>
-<span class="normal">821</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TranslationEngine</span><span class="p">:</span>
+<span class="normal">821</span>
+<span class="normal">822</span>
+<span class="normal">823</span>
+<span class="normal">824</span>
+<span class="normal">825</span>
+<span class="normal">826</span>
+<span class="normal">827</span>
+<span class="normal">828</span>
+<span class="normal">829</span>
+<span class="normal">830</span>
+<span class="normal">831</span>
+<span class="normal">832</span>
+<span class="normal">833</span>
+<span class="normal">834</span>
+<span class="normal">835</span>
+<span class="normal">836</span>
+<span class="normal">837</span>
+<span class="normal">838</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TranslationEngine</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Orchestrates translation of program graphs to semantic concepts.</span>
 
 <span class="sd">    Applies the registered translation rules with iterative rule</span>
@@ -45505,7 +45628,7 @@ overlapping node sets.</p>
 
         <span class="c1"># Resolve conflicts among overlapping mappings</span>
         <span class="n">conflicts_before</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
         <span class="n">conflicts_removed</span> <span class="o">=</span> <span class="n">conflicts_before</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">conflicts_removed</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
@@ -45677,11 +45800,11 @@ overlapping node sets.</p>
         <span class="n">model</span><span class="o">.</span><span class="n">score_batch</span><span class="p">(</span><span class="n">mappings</span><span class="p">)</span>
 
         <span class="c1"># Re-resolve conflicts now that scores are updated</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_conflicts</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_conflicts</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">graph</span><span class="p">:</span> <span class="n">ProgramGraph</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Resolve conflicts when multiple mappings target overlapping node sets.</span>
 
 <span class="sd">        Uses a node-to-mappings inverted index so conflict detection is</span>
@@ -45689,34 +45812,51 @@ overlapping node sets.</p>
 <span class="sd">        colliding pair, the loser is chosen by comparing</span>
 <span class="sd">        ``(rule_priority, confidence_score)`` tuples (higher wins), with</span>
 <span class="sd">        the confidence score acting as a tiebreaker when priorities are</span>
-<span class="sd">        equal.</span>
+<span class="sd">        equal. Exact ties favor the earlier qualified fragment in a</span>
+<span class="sd">        stable ordering. The same ordering governs which pairs meet</span>
+<span class="sd">        first when a mapping conflicts with multiple other mappings.</span>
 <span class="sd">        """</span>
-        <span class="c1"># Build inverted index: node_id -&gt; list of mapping IDs touching it.</span>
-        <span class="n">node_to_mappings</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="k">for</span> <span class="n">mapping</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">fragment_key</span><span class="p">(</span><span class="n">mapping</span><span class="p">:</span> <span class="n">SemanticMapping</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+            <span class="c1"># IDs incorporate the source path. A checkout move must not</span>
+            <span class="c1"># change the selected subject, even for two equally named</span>
+            <span class="c1"># classes in different modules with a shared base.</span>
+            <span class="k">if</span> <span class="n">graph</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">mapping</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="p">(),</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">qualified_name</span> <span class="ow">or</span> <span class="n">node</span><span class="o">.</span><span class="n">name</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">node</span> <span class="o">:=</span> <span class="n">graph</span><span class="o">.</span><span class="n">get_node</span><span class="p">(</span><span class="n">nid</span><span class="p">))</span> <span class="k">else</span> <span class="s2">""</span>
+                <span class="k">for</span> <span class="n">nid</span> <span class="ow">in</span> <span class="n">mapping</span><span class="o">.</span><span class="n">graph_fragment_node_ids</span>
+            <span class="p">]</span>
+            <span class="c1"># Rules put the subject first. Other nodes are supporting evidence.</span>
+            <span class="n">fragment</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">names</span><span class="p">[:</span><span class="mi">1</span><span class="p">],</span> <span class="o">*</span><span class="nb">sorted</span><span class="p">(</span><span class="n">names</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="nb">str</span><span class="p">(</span><span class="n">mapping</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"rule_id"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)),</span>
+                <span class="n">fragment</span><span class="p">,</span>
+                <span class="n">mapping</span><span class="o">.</span><span class="n">kind</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+                <span class="n">mapping</span><span class="o">.</span><span class="n">semantic_label</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="n">ranked</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="n">fragment_key</span><span class="p">)</span>
+        <span class="c1"># The inverted index contains ranks in ascending order.</span>
+        <span class="n">node_to_mappings</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">rank</span><span class="p">,</span> <span class="n">mapping</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">ranked</span><span class="p">):</span>
             <span class="k">for</span> <span class="n">node_id</span> <span class="ow">in</span> <span class="n">mapping</span><span class="o">.</span><span class="n">graph_fragment_node_ids</span><span class="p">:</span>
-                <span class="n">node_to_mappings</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">node_id</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mapping</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+                <span class="n">node_to_mappings</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">node_id</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rank</span><span class="p">)</span>
 
         <span class="c1"># Collect unique colliding pairs via the inverted index.</span>
-        <span class="n">conflict_pairs</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="n">conflict_pairs</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">mids</span> <span class="ow">in</span> <span class="n">node_to_mappings</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
             <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">mids</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
                 <span class="k">continue</span>
             <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">mids</span><span class="p">)):</span>
                 <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">mids</span><span class="p">)):</span>
-                    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">mids</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">mids</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
-                    <span class="n">conflict_pairs</span><span class="o">.</span><span class="n">add</span><span class="p">((</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="k">if</span> <span class="n">a</span> <span class="o">&lt;</span> <span class="n">b</span> <span class="k">else</span> <span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">))</span>
+                    <span class="n">conflict_pairs</span><span class="o">.</span><span class="n">add</span><span class="p">((</span><span class="n">mids</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">mids</span><span class="p">[</span><span class="n">j</span><span class="p">]))</span>
 
         <span class="n">to_remove</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
-        <span class="c1"># Sets have undefined iteration order; use sorted pair order so</span>
-        <span class="c1"># conflict resolution is deterministic for identical inputs (benchmarks</span>
-        <span class="c1"># vs generate_figures, CI vs local).</span>
-        <span class="k">for</span> <span class="n">a_id</span><span class="p">,</span> <span class="n">b_id</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">conflict_pairs</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">conflict_pairs</span><span class="p">):</span>
+            <span class="n">mapping_a</span><span class="p">,</span> <span class="n">mapping_b</span> <span class="o">=</span> <span class="n">ranked</span><span class="p">[</span><span class="n">a</span><span class="p">],</span> <span class="n">ranked</span><span class="p">[</span><span class="n">b</span><span class="p">]</span>
+            <span class="n">a_id</span><span class="p">,</span> <span class="n">b_id</span> <span class="o">=</span> <span class="n">mapping_a</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">mapping_b</span><span class="o">.</span><span class="n">id</span>
             <span class="k">if</span> <span class="n">a_id</span> <span class="ow">in</span> <span class="n">to_remove</span> <span class="ow">or</span> <span class="n">b_id</span> <span class="ow">in</span> <span class="n">to_remove</span><span class="p">:</span>
-                <span class="k">continue</span>
-            <span class="n">mapping_a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">a_id</span><span class="p">)</span>
-            <span class="n">mapping_b</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">b_id</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">mapping_a</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">mapping_b</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">continue</span>
             <span class="n">pri_a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rule_priority</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">a_id</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
             <span class="n">pri_b</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rule_priority</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">b_id</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
@@ -46130,24 +46270,7 @@ Empty list if no translation has been run yet.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">717</span>
-<span class="normal">718</span>
-<span class="normal">719</span>
-<span class="normal">720</span>
-<span class="normal">721</span>
-<span class="normal">722</span>
-<span class="normal">723</span>
-<span class="normal">724</span>
-<span class="normal">725</span>
-<span class="normal">726</span>
-<span class="normal">727</span>
-<span class="normal">728</span>
-<span class="normal">729</span>
-<span class="normal">730</span>
-<span class="normal">731</span>
-<span class="normal">732</span>
-<span class="normal">733</span>
-<span class="normal">734</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">734</span>
 <span class="normal">735</span>
 <span class="normal">736</span>
 <span class="normal">737</span>
@@ -46165,7 +46288,24 @@ Empty list if no translation has been run yet.</p>
 <span class="normal">749</span>
 <span class="normal">750</span>
 <span class="normal">751</span>
-<span class="normal">752</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">explain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="normal">752</span>
+<span class="normal">753</span>
+<span class="normal">754</span>
+<span class="normal">755</span>
+<span class="normal">756</span>
+<span class="normal">757</span>
+<span class="normal">758</span>
+<span class="normal">759</span>
+<span class="normal">760</span>
+<span class="normal">761</span>
+<span class="normal">762</span>
+<span class="normal">763</span>
+<span class="normal">764</span>
+<span class="normal">765</span>
+<span class="normal">766</span>
+<span class="normal">767</span>
+<span class="normal">768</span>
+<span class="normal">769</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">explain</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Produce human-readable explanations of which rules fired and why.</span>
 
 <span class="sd">    Returns a list of formatted explanation strings describing the</span>
@@ -46254,27 +46394,27 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">801</span>
-<span class="normal">802</span>
-<span class="normal">803</span>
-<span class="normal">804</span>
-<span class="normal">805</span>
-<span class="normal">806</span>
-<span class="normal">807</span>
-<span class="normal">808</span>
-<span class="normal">809</span>
-<span class="normal">810</span>
-<span class="normal">811</span>
-<span class="normal">812</span>
-<span class="normal">813</span>
-<span class="normal">814</span>
-<span class="normal">815</span>
-<span class="normal">816</span>
-<span class="normal">817</span>
-<span class="normal">818</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">818</span>
 <span class="normal">819</span>
 <span class="normal">820</span>
-<span class="normal">821</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_convergence_info</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="normal">821</span>
+<span class="normal">822</span>
+<span class="normal">823</span>
+<span class="normal">824</span>
+<span class="normal">825</span>
+<span class="normal">826</span>
+<span class="normal">827</span>
+<span class="normal">828</span>
+<span class="normal">829</span>
+<span class="normal">830</span>
+<span class="normal">831</span>
+<span class="normal">832</span>
+<span class="normal">833</span>
+<span class="normal">834</span>
+<span class="normal">835</span>
+<span class="normal">836</span>
+<span class="normal">837</span>
+<span class="normal">838</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_convergence_info</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Get information about translation-pass convergence.</span>
 
 <span class="sd">    "Converged" here means the loop reached a pass that produced no</span>
@@ -46381,24 +46521,7 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">603</span>
-<span class="normal">604</span>
-<span class="normal">605</span>
-<span class="normal">606</span>
-<span class="normal">607</span>
-<span class="normal">608</span>
-<span class="normal">609</span>
-<span class="normal">610</span>
-<span class="normal">611</span>
-<span class="normal">612</span>
-<span class="normal">613</span>
-<span class="normal">614</span>
-<span class="normal">615</span>
-<span class="normal">616</span>
-<span class="normal">617</span>
-<span class="normal">618</span>
-<span class="normal">619</span>
-<span class="normal">620</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">620</span>
 <span class="normal">621</span>
 <span class="normal">622</span>
 <span class="normal">623</span>
@@ -46410,7 +46533,24 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 <span class="normal">629</span>
 <span class="normal">630</span>
 <span class="normal">631</span>
-<span class="normal">632</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_coverage_report</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">graph</span><span class="p">:</span> <span class="n">ProgramGraph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="normal">632</span>
+<span class="normal">633</span>
+<span class="normal">634</span>
+<span class="normal">635</span>
+<span class="normal">636</span>
+<span class="normal">637</span>
+<span class="normal">638</span>
+<span class="normal">639</span>
+<span class="normal">640</span>
+<span class="normal">641</span>
+<span class="normal">642</span>
+<span class="normal">643</span>
+<span class="normal">644</span>
+<span class="normal">645</span>
+<span class="normal">646</span>
+<span class="normal">647</span>
+<span class="normal">648</span>
+<span class="normal">649</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_coverage_report</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">graph</span><span class="p">:</span> <span class="n">ProgramGraph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Report what percentage of graph nodes received at least one mapping.</span>
 
 <span class="sd">    Args:</span>
@@ -46516,16 +46656,16 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">659</span>
-<span class="normal">660</span>
-<span class="normal">661</span>
-<span class="normal">662</span>
-<span class="normal">663</span>
-<span class="normal">664</span>
-<span class="normal">665</span>
-<span class="normal">666</span>
-<span class="normal">667</span>
-<span class="normal">668</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_mapping</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mapping_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SemanticMapping</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">676</span>
+<span class="normal">677</span>
+<span class="normal">678</span>
+<span class="normal">679</span>
+<span class="normal">680</span>
+<span class="normal">681</span>
+<span class="normal">682</span>
+<span class="normal">683</span>
+<span class="normal">684</span>
+<span class="normal">685</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_mapping</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mapping_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SemanticMapping</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Get a mapping by ID.</span>
 
 <span class="sd">    Args:</span>
@@ -46611,19 +46751,19 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">645</span>
-<span class="normal">646</span>
-<span class="normal">647</span>
-<span class="normal">648</span>
-<span class="normal">649</span>
-<span class="normal">650</span>
-<span class="normal">651</span>
-<span class="normal">652</span>
-<span class="normal">653</span>
-<span class="normal">654</span>
-<span class="normal">655</span>
-<span class="normal">656</span>
-<span class="normal">657</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_mappings_by_confidence</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">662</span>
+<span class="normal">663</span>
+<span class="normal">664</span>
+<span class="normal">665</span>
+<span class="normal">666</span>
+<span class="normal">667</span>
+<span class="normal">668</span>
+<span class="normal">669</span>
+<span class="normal">670</span>
+<span class="normal">671</span>
+<span class="normal">672</span>
+<span class="normal">673</span>
+<span class="normal">674</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_mappings_by_confidence</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">tier</span><span class="p">:</span> <span class="n">ConfidenceTier</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">SemanticMapping</span><span class="p">]:</span>
@@ -46712,16 +46852,16 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">634</span>
-<span class="normal">635</span>
-<span class="normal">636</span>
-<span class="normal">637</span>
-<span class="normal">638</span>
-<span class="normal">639</span>
-<span class="normal">640</span>
-<span class="normal">641</span>
-<span class="normal">642</span>
-<span class="normal">643</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_mappings_by_kind</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="n">MappingKind</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">SemanticMapping</span><span class="p">]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">651</span>
+<span class="normal">652</span>
+<span class="normal">653</span>
+<span class="normal">654</span>
+<span class="normal">655</span>
+<span class="normal">656</span>
+<span class="normal">657</span>
+<span class="normal">658</span>
+<span class="normal">659</span>
+<span class="normal">660</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_mappings_by_kind</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="n">MappingKind</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">SemanticMapping</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Get all mappings of a specific kind.</span>
 
 <span class="sd">    Args:</span>
@@ -46776,13 +46916,13 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">686</span>
-<span class="normal">687</span>
-<span class="normal">688</span>
-<span class="normal">689</span>
-<span class="normal">690</span>
-<span class="normal">691</span>
-<span class="normal">692</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_match_log</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">703</span>
+<span class="normal">704</span>
+<span class="normal">705</span>
+<span class="normal">706</span>
+<span class="normal">707</span>
+<span class="normal">708</span>
+<span class="normal">709</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_match_log</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Get the match log.</span>
 
 <span class="sd">    Returns:</span>
@@ -46834,28 +46974,28 @@ mappings. The dict keys are kept stable for callers/tests.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">694</span>
-<span class="normal">695</span>
-<span class="normal">696</span>
-<span class="normal">697</span>
-<span class="normal">698</span>
-<span class="normal">699</span>
-<span class="normal">700</span>
-<span class="normal">701</span>
-<span class="normal">702</span>
-<span class="normal">703</span>
-<span class="normal">704</span>
-<span class="normal">705</span>
-<span class="normal">706</span>
-<span class="normal">707</span>
-<span class="normal">708</span>
-<span class="normal">709</span>
-<span class="normal">710</span>
-<span class="normal">711</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">711</span>
 <span class="normal">712</span>
 <span class="normal">713</span>
 <span class="normal">714</span>
-<span class="normal">715</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_statistics</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="normal">715</span>
+<span class="normal">716</span>
+<span class="normal">717</span>
+<span class="normal">718</span>
+<span class="normal">719</span>
+<span class="normal">720</span>
+<span class="normal">721</span>
+<span class="normal">722</span>
+<span class="normal">723</span>
+<span class="normal">724</span>
+<span class="normal">725</span>
+<span class="normal">726</span>
+<span class="normal">727</span>
+<span class="normal">728</span>
+<span class="normal">729</span>
+<span class="normal">730</span>
+<span class="normal">731</span>
+<span class="normal">732</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_statistics</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Get statistics about translations.</span>
 
 <span class="sd">    Returns:</span>
@@ -47350,7 +47490,7 @@ True</p>
 
     <span class="c1"># Resolve conflicts among overlapping mappings</span>
     <span class="n">conflicts_before</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="p">)</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
     <span class="n">conflicts_removed</span> <span class="o">=</span> <span class="n">conflicts_before</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">conflicts_removed</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
@@ -47528,7 +47668,7 @@ conflict penalties on every resulting mapping.</p>
     <span class="n">model</span><span class="o">.</span><span class="n">score_batch</span><span class="p">(</span><span class="n">mappings</span><span class="p">)</span>
 
     <span class="c1"># Re-resolve conflicts now that scores are updated</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_conflicts</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mappings</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
 </code></pre></div></td></tr></table></div>
@@ -47591,24 +47731,7 @@ conflict penalties on every resulting mapping.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>py/cogant/translate/engine.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">754</span>
-<span class="normal">755</span>
-<span class="normal">756</span>
-<span class="normal">757</span>
-<span class="normal">758</span>
-<span class="normal">759</span>
-<span class="normal">760</span>
-<span class="normal">761</span>
-<span class="normal">762</span>
-<span class="normal">763</span>
-<span class="normal">764</span>
-<span class="normal">765</span>
-<span class="normal">766</span>
-<span class="normal">767</span>
-<span class="normal">768</span>
-<span class="normal">769</span>
-<span class="normal">770</span>
-<span class="normal">771</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">771</span>
 <span class="normal">772</span>
 <span class="normal">773</span>
 <span class="normal">774</span>
@@ -47636,7 +47759,24 @@ conflict penalties on every resulting mapping.</p>
 <span class="normal">796</span>
 <span class="normal">797</span>
 <span class="normal">798</span>
-<span class="normal">799</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="normal">799</span>
+<span class="normal">800</span>
+<span class="normal">801</span>
+<span class="normal">802</span>
+<span class="normal">803</span>
+<span class="normal">804</span>
+<span class="normal">805</span>
+<span class="normal">806</span>
+<span class="normal">807</span>
+<span class="normal">808</span>
+<span class="normal">809</span>
+<span class="normal">810</span>
+<span class="normal">811</span>
+<span class="normal">812</span>
+<span class="normal">813</span>
+<span class="normal">814</span>
+<span class="normal">815</span>
+<span class="normal">816</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Validate SemanticMappings for internal consistency.</span>
 
 <span class="sd">    Checks all mappings in :attr:`mappings` for:</span>
@@ -57318,6 +57458,54 @@ provenance and confidence.</p>
 
 
 
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="cogant.translate.rules.semantic.ACTION_KEYWORDS" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">ACTION_KEYWORDS</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'set'</span><span class="p">,</span> <span class="s1">'update'</span><span class="p">,</span> <span class="s1">'create'</span><span class="p">,</span> <span class="s1">'delete'</span><span class="p">,</span> <span class="s1">'send'</span><span class="p">,</span> <span class="s1">'push'</span><span class="p">,</span> <span class="s1">'execute'</span><span class="p">,</span> <span class="s1">'run'</span><span class="p">,</span> <span class="s1">'process'</span><span class="p">,</span> <span class="s1">'handle'</span><span class="p">,</span> <span class="s1">'dispatch'</span><span class="p">,</span> <span class="s1">'encode'</span><span class="p">,</span> <span class="s1">'decode'</span><span class="p">,</span> <span class="s1">'dump'</span><span class="p">,</span> <span class="s1">'load'</span><span class="p">,</span> <span class="s1">'act_'</span><span class="p">,</span> <span class="s1">'send_'</span><span class="p">,</span> <span class="s1">'write_'</span><span class="p">,</span> <span class="s1">'execute_'</span><span class="p">,</span> <span class="s1">'command_'</span><span class="p">,</span> <span class="s1">'emit_'</span><span class="p">,</span> <span class="s1">'commit'</span><span class="p">,</span> <span class="s1">'rollback'</span><span class="p">,</span> <span class="s1">'flush'</span><span class="p">,</span> <span class="s1">'apply'</span><span class="p">,</span> <span class="s1">'perform'</span><span class="p">,</span> <span class="s1">'invoke'</span><span class="p">]</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Functions/methods that signal an ACTION semantic role.</p>
+<p>CRUD + IO verbs; <code>handle</code>/<code>dispatch</code> straddle ACTION/POLICY intentionally
+and are resolved by confidence tie-breaking in <code>_resolve_conflicts</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="cogant.translate.rules.semantic.OBSERVATION_KEYWORDS" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">OBSERVATION_KEYWORDS</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'get'</span><span class="p">,</span> <span class="s1">'read'</span><span class="p">,</span> <span class="s1">'fetch'</span><span class="p">,</span> <span class="s1">'query'</span><span class="p">,</span> <span class="s1">'display'</span><span class="p">,</span> <span class="s1">'show'</span><span class="p">,</span> <span class="s1">'status'</span><span class="p">,</span> <span class="s1">'info'</span><span class="p">,</span> <span class="s1">'list'</span><span class="p">,</span> <span class="s1">'sensor_'</span><span class="p">,</span> <span class="s1">'read_'</span><span class="p">,</span> <span class="s1">'get_'</span><span class="p">,</span> <span class="s1">'fetch_'</span><span class="p">,</span> <span class="s1">'receive_'</span><span class="p">,</span> <span class="s1">'sense_'</span><span class="p">,</span> <span class="s1">'peek'</span><span class="p">,</span> <span class="s1">'sample'</span><span class="p">,</span> <span class="s1">'inspect'</span><span class="p">,</span> <span class="s1">'view'</span><span class="p">,</span> <span class="s1">'describe'</span><span class="p">]</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Functions/methods that signal an OBSERVATION semantic role.</p>
+<p>Canonical accessor prefixes (PEP 8) + UI/introspection verbs.
+Corpus gaps closed in wave-21: <code>peek</code>, <code>sample</code>, <code>inspect</code>.</p>
+
+    </div>
+
+</div>
 
 
 

@@ -2833,6 +2833,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -12068,7 +12096,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12096,7 +12124,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12124,7 +12152,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12152,7 +12180,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12180,7 +12208,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12208,7 +12236,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12236,7 +12264,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12264,7 +12292,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12292,7 +12320,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12320,7 +12348,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12348,7 +12376,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12376,7 +12404,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12629,7 +12657,7 @@ existing notebook outputs.</p>
 </tr>
 <tr>
 <td><code>01_forward_pipeline.ipynb</code> / <code>.md</code></td>
-<td>Code → GNN forward pipeline walkthrough</td>
+<td>Inspect the calculator program graph</td>
 <td>When the forward pipeline or its default config changes</td>
 </tr>
 <tr>
@@ -12654,17 +12682,17 @@ existing notebook outputs.</p>
 </tr>
 <tr>
 <td><code>06_plugin_authoring.ipynb</code> / <code>.md</code></td>
-<td>Authoring a parser/exporter plugin</td>
+<td>Implement a parser and inspect plugin discovery</td>
 <td>When the plugin API changes</td>
 </tr>
 <tr>
 <td><code>07_real_world_flask.ipynb</code> / <code>.md</code></td>
-<td>End-to-end run against a Flask application</td>
+<td>Analyze the Flask-style fixture</td>
 <td>When the Flask fixture or expected outputs change</td>
 </tr>
 <tr>
 <td><code>08_constraint_authoring.ipynb</code> / <code>.md</code></td>
-<td>Authoring CONSTRAINT-class rules</td>
+<td>Measure the effect of adding a validation function</td>
 <td>When CONSTRAINT rule semantics change</td>
 </tr>
 <tr>
@@ -12679,12 +12707,12 @@ existing notebook outputs.</p>
 </tr>
 <tr>
 <td><code>11_inference_learning.ipynb</code> / <code>.md</code></td>
-<td>Learning from review feedback to refine rules</td>
-<td>When the learning loop API changes</td>
+<td>Update the model prior from episode posteriors</td>
+<td>When the runtime or the Flask fixture changes</td>
 </tr>
 <tr>
 <td><code>12_cross_language.ipynb</code> / <code>.md</code></td>
-<td>Cross-language roundtrip and analysis</td>
+<td>Compare JavaScript and Python role assignments</td>
 <td>When a new language is added to the cross-language set</td>
 </tr>
 </tbody>
@@ -12694,7 +12722,7 @@ existing notebook outputs.</p>
 The <code>.md</code> is the rendered export and is checked in so the MkDocs site has
 something to display without running Jupyter at build time.</p>
 <h3 id="regenerating-the-md-export">Regenerating the <code>.md</code> export</h3>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>jupyter<span class="w"> </span>nbconvert<span class="w"> </span>--to<span class="w"> </span>markdown<span class="w"> </span>docs/notebooks/NN_slug.ipynb
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>--with<span class="w"> </span>nbconvert<span class="w"> </span>jupyter<span class="w"> </span>nbconvert<span class="w"> </span>--to<span class="w"> </span>markdown<span class="w"> </span>docs/notebooks/NN_slug.ipynb
 </code></pre></div>
 <p>Run that command after editing any notebook, commit both files in the same
 PR, and sanity-check the rendered output in a local <code>mkdocs serve</code> before

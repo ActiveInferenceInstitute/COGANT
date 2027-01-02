@@ -2842,6 +2842,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../command_index/" class="md-nav__link">
         
   
@@ -12131,7 +12159,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12159,7 +12187,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12187,7 +12215,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12215,7 +12243,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12243,7 +12271,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12271,7 +12299,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12299,7 +12327,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12327,7 +12355,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12355,7 +12383,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12383,7 +12411,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12411,7 +12439,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12439,7 +12467,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12599,16 +12627,25 @@
   <h1>Output Files</h1>
 
 <h2 id="output-files">Output Files</h2>
-<p>After running <code>translate</code>, the output directory contains:</p>
-<div class="highlight"><pre><span></span><code>output/
-├── bundle.json              # Complete analysis bundle
-├── syntax_tree.json         # Static analysis AST
-├── program_graph.json       # Program dependency graph
-├── gnn_model.json          # GNN representation
-├── state_space.json        # Semantic state space
-├── process_model.json      # Execution model
-└── validation.json         # Validation report
+<p>A flat translation puts <code>bundle.json</code> and its model JSON files at the run
+root. With <code>--layout-output</code>, look under <code>data/</code> instead. The available
+artifacts depend on the selected stages and rendering backends.</p>
+<div class="highlight"><pre><span></span><code>output/calculator/
+├── data/                  # Organized bundle and graph
+├── gnn_package/           # Model, package metadata and nested exports
+├── figures/               # Original translation figures
+├── site/                  # Original inspection dashboard and rendered site
+├── roundtrip/             # Later batch diagnostics, when requested
+└── review/                # Refreshed visuals for a saved bundle
+    ├── site/inspection_dashboard.html
+    ├── figures/           # Updated abstract, diagnostics and inference trace
+    └── gnn_package/       # Re-rendered model pages and diagram images
 </code></pre></div>
+<p>Both <code>bundle.json</code> and <code>data/bundle.json</code> mark a saved run. A review
+refresh reads the selected input layout and preserves the original
+translation. It can replace previous review files, so keep separate run
+directories for comparisons. The <a href="../inspect_run/">inspection guide</a>
+explains how to verify the original exports.</p>
 <p>After running <code>render</code>, the HTML site contains:</p>
 <div class="highlight"><pre><span></span><code>html_site/
 ├── index.html              # Overview

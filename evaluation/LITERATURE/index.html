@@ -2839,6 +2839,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../cli/command_index/" class="md-nav__link">
         
   
@@ -13528,7 +13556,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -13556,7 +13584,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -13584,7 +13612,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -13612,7 +13640,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -13640,7 +13668,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -13668,7 +13696,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -13696,7 +13724,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -13724,7 +13752,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -13752,7 +13780,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -13780,7 +13808,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -13808,7 +13836,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -13836,7 +13864,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -15577,7 +15605,7 @@
 <h2 id="4-gnn-tooling-and-notation-generalized-notation-notation">4. GNN Tooling and Notation (Generalized Notation Notation)</h2>
 <p><strong>Scope:</strong> The Active Inference Institute's Generalized Notation Notation (GNN) standard, which is the <em>output format</em> of COGANT. GNN here is a human-readable scientific notation, not graph neural networks.</p>
 <h3 id="smekal2023gnn-smekal-friedman-et-al-2023-generalized-notation-notation-a-text-based-format-for-active-inference-generative-models-details-need-verification">[smekal2023gnn] Smekal, Friedman et al. (2023) — "Generalized Notation Notation: A Text-Based Format for Active Inference Generative Models" (details need verification)</h3>
-<p><strong>Relevance</strong>: The specification lineage for the GNN format. COGANT's optional upstream check uses the <code>generalized-notation-notation</code> reference implementation pinned to its v5.1.0 release (import package <code>gnn</code>); COGANT's own header value <code>GNN v2.0.0</code> is COGANT's schema identifier, not the upstream release. Every COGANT output is a GNN bundle validated against this required-section surface plus COGANT's own package invariants.
+<p><strong>Relevance</strong>: The specification lineage for the GNN format. COGANT's optional upstream check uses the <code>generalized-notation-notation</code> reference implementation identified by <code>.github/gnn-pin.json</code> (import package <code>gnn</code>); COGANT emits the upstream header value <code>GNN v1</code> and carries its own schema identifier as <code>cogant_schema: 2.0.0</code> under <code>## ModelParameters</code>, not as an upstream release. Every COGANT output is a GNN bundle validated against this required-section surface plus COGANT's own package invariants.
 <strong>Key contribution</strong>: A Markdown-structured, section-based syntax for declaring state variables, observations, actions, matrices (A/B/C/D), time horizons, and Markov blankets in a form that is both human-readable and machine-parseable.
 <strong>Connection</strong>: COGANT emits GNN bundles whose upstream header is checked against the pinned upstream validator, with COGANT extension sections below it. The <code>GNNValidator</code> in <code>py/cogant/gnn/validator.py</code> checks the upstream section order, the COGANT package sidecars, matrix consistency, and, when explicitly enabled, upstream <code>gnn.validate_gnn_syntax</code> results through the bridge; <code>GNN_VALIDATION_REPORT.md</code> tracks the current compliance boundary.</p>
 <h3 id="activeinferenceinstitute2022gnn-active-inference-institute-20222026-generalized-notation-notation-reference-implementation-and-examples">[activeInferenceInstitute2022gnn] Active Inference Institute (2022–2026) — "Generalized Notation Notation Reference Implementation and Examples"</h3>

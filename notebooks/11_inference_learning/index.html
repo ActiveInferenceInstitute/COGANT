@@ -27,7 +27,7 @@
     
     
       
-        <title>11 Inference Learning (planned) - COGANT — Codebase-to-GNN Translation Engine</title>
+        <title>11 Inference Learning - COGANT — Codebase-to-GNN Translation Engine</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#11-inference-learning-updating-d-across-episodes" class="md-skip">
+        <a href="#11-update-the-prior-across-episodes" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              11 Inference Learning (planned)
+              11 Inference Learning
             
           </span>
         </div>
@@ -2819,6 +2819,34 @@
     
   
     Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/inspect_run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inspect a Saved Run
   
 
     
@@ -12077,7 +12105,7 @@
   <span class="md-ellipsis">
     
   
-    01 Forward Pipeline (planned)
+    01 Forward Pipeline
   
 
     
@@ -12105,7 +12133,7 @@
   <span class="md-ellipsis">
     
   
-    02 Explore GNN (planned)
+    02 Explore GNN
   
 
     
@@ -12133,7 +12161,7 @@
   <span class="md-ellipsis">
     
   
-    03 Reverse Synthesis (planned)
+    03 Reverse Synthesis
   
 
     
@@ -12161,7 +12189,7 @@
   <span class="md-ellipsis">
     
   
-    04 Roundtrip (planned)
+    04 Roundtrip
   
 
     
@@ -12189,7 +12217,7 @@
   <span class="md-ellipsis">
     
   
-    05 Custom Rules (planned)
+    05 Custom Rules
   
 
     
@@ -12217,7 +12245,7 @@
   <span class="md-ellipsis">
     
   
-    06 Plugin Authoring (planned)
+    06 Plugin Authoring
   
 
     
@@ -12245,7 +12273,7 @@
   <span class="md-ellipsis">
     
   
-    07 Real-world Flask (planned)
+    07 Real-world Flask
   
 
     
@@ -12273,7 +12301,7 @@
   <span class="md-ellipsis">
     
   
-    08 Constraint Authoring (planned)
+    08 Constraint Authoring
   
 
     
@@ -12301,7 +12329,7 @@
   <span class="md-ellipsis">
     
   
-    09 Plugin Authoring (Minimal LanguagePlugin) (planned)
+    09 Plugin Authoring (Minimal LanguagePlugin)
   
 
     
@@ -12329,7 +12357,7 @@
   <span class="md-ellipsis">
     
   
-    10 YAML Rule DSL (planned)
+    10 YAML Rule DSL
   
 
     
@@ -12359,6 +12387,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 Inference Learning
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -12366,7 +12412,7 @@
   <span class="md-ellipsis">
     
   
-    11 Inference Learning (planned)
+    11 Inference Learning
   
 
     
@@ -12375,6 +12421,102 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-export-a-multi-state-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Export a multi-state model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-read-the-exported-matrices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Read the exported matrices
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-create-an-agentruntime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Create an AgentRuntime
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-run-five-episodes-and-update-d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Run five episodes and update D
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-compare-the-trajectories" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Compare the trajectories
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-sanity-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Sanity checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-interpret-the-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Interpret the update
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -12395,7 +12537,7 @@
   <span class="md-ellipsis">
     
   
-    12 Cross-language Round-trip (planned)
+    12 Cross-language Role Comparison
   
 
     
@@ -12517,6 +12659,91 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-export-a-multi-state-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Export a multi-state model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-read-the-exported-matrices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Read the exported matrices
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-create-an-agentruntime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Create an AgentRuntime
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-run-five-episodes-and-update-d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Run five episodes and update D
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-compare-the-trajectories" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Compare the trajectories
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-sanity-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Sanity checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-interpret-the-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Interpret the update
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -12535,22 +12762,133 @@
   
 
 
-<!-- Auto-generated from 11_inference_learning.ipynb -->
+<h1 id="11-update-the-prior-across-episodes">11 — Update the prior across episodes</h1>
+<p>Translate a multi-state fixture and run five deterministic episodes through <code>AgentRuntime</code>. Inspect the prior <code>D</code> and mean variational free energy (VFE) after each episode. Use the <a href="../">notebook setup</a>.</p>
+<h2 id="1-export-a-multi-state-model">1. Export a multi-state model</h2>
+<p>The Flask-style fixture from <a href="../07_real_world_flask/">notebook 07</a> provides several hidden states. A one-state model has a fixed prior, so it cannot demonstrate redistribution of probability mass.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
-<h1 id="11-inference-learning-updating-d-across-episodes">11 — Inference Learning: Updating <code>D</code> Across Episodes</h1>
-<p>Coming soon. This tutorial runs the <code>AgentRuntime</code> Active Inference loop
-over the A / B / C / D matrices produced by COGANT's reverse pipeline for
-five episodes, then plots the variational free-energy trajectory alongside
-the evolving <code>D</code> prior to illustrate multi-episode inference learning.</p>
-<blockquote>
-<p><strong>Background:</strong> The A / B / C / D matrices and the perception-action loop
-are defined in <a href="../../concepts/active_inference/">Active Inference for Programmers</a>
-and <a href="../../concepts/gnn/">What is a GNN?</a>. The reverse pipeline that
-synthesises the model used here is documented in
-<a href="../../api/reverse/">api/reverse.md</a>, and the runtime surface is in
-<a href="../../api/runtime/">api/runtime.md</a>.</p>
-</blockquote>
-<p>See <a href="../../">related docs</a> for now.</p>
+<span class="n">relative</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"examples/real_world/flask_app"</span><span class="p">)</span>
+<span class="n">FIXTURE</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
+    <span class="n">base</span> <span class="o">/</span> <span class="n">relative</span>
+    <span class="k">for</span> <span class="n">base</span> <span class="ow">in</span> <span class="p">(</span><span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">(),</span> <span class="o">*</span><span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parents</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">base</span> <span class="o">/</span> <span class="n">relative</span><span class="p">)</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Fixture:"</span><span class="p">,</span> <span class="n">relative</span><span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cogant.api.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">PipelineConfig</span><span class="p">,</span> <span class="n">PipelineRunner</span>
+
+<span class="n">workspace</span> <span class="o">=</span> <span class="n">TemporaryDirectory</span><span class="p">()</span>
+<span class="n">workdir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">workspace</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+<span class="n">config</span> <span class="o">=</span> <span class="n">PipelineConfig</span><span class="p">(</span><span class="n">output_dir</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">workdir</span><span class="p">),</span> <span class="n">render_visualizations</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">bundle</span> <span class="o">=</span> <span class="n">PipelineRunner</span><span class="p">()</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">FIXTURE</span><span class="p">),</span> <span class="n">config</span><span class="p">)</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">bundle</span><span class="o">.</span><span class="n">errors</span><span class="p">,</span> <span class="n">bundle</span><span class="o">.</span><span class="n">errors</span>
+<span class="n">gnn_path</span> <span class="o">=</span> <span class="n">workdir</span> <span class="o">/</span> <span class="s2">"gnn_package/model.gnn.md"</span>
+<span class="k">assert</span> <span class="n">gnn_path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Exported:"</span><span class="p">,</span> <span class="n">gnn_path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">workdir</span><span class="p">))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Fixture: examples/real_world/flask_app
+Exported: gnn_package/model.gnn.md
+</code></pre></div>
+<h2 id="2-read-the-exported-matrices">2. Read the exported matrices</h2>
+<p>Load the actual GNN file. Check that the prior includes multiple states and that the matrices contain observations and transitions.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cogant.reverse</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_gnn</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">parse_gnn</span><span class="p">(</span><span class="n">gnn_path</span><span class="p">)</span>
+<span class="n">workspace</span><span class="o">.</span><span class="n">cleanup</span><span class="p">()</span>
+<span class="n">matrices</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="s2">"ABCD"</span><span class="p">}</span>
+<span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">matrices</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">D</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Model:"</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">model_name</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Executable states:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">D</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Observation outcomes:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">A</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Action choices:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">B</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Model: flask_app
+Executable states: 11
+Observation outcomes: 31
+Action choices: 27
+</code></pre></div>
+<h2 id="3-create-an-agentruntime">3. Create an <code>AgentRuntime</code></h2>
+<p><code>AgentRuntime.from_matrices_dict</code> builds a runtime from a plain dict with keys <code>A</code>, <code>B</code>, <code>C</code>, <code>D</code> and attaches sensible default helpers for likelihood, transition, and preference scoring.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cogant.runtime</span><span class="w"> </span><span class="kn">import</span> <span class="n">AgentRuntime</span>
+
+<span class="n">runtime</span> <span class="o">=</span> <span class="n">AgentRuntime</span><span class="o">.</span><span class="n">from_matrices_dict</span><span class="p">(</span><span class="n">matrices</span><span class="p">)</span>
+<span class="n">initial_D</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">runtime</span><span class="o">.</span><span class="n">D</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Initial D:"</span><span class="p">,</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">initial_D</span><span class="p">])</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Initial D: [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.05, 0.05]
+</code></pre></div>
+<h2 id="4-run-five-episodes-and-update-d">4. Run five episodes and update <code>D</code></h2>
+<p>Set the learning rate for the likelihood <code>A</code> to zero. The runtime still updates <code>D</code> to the running mean of the final corrected posteriors. Observations come from the model’s own predicted distribution. These are simulated episodes, independent of web traffic.</p>
+<div class="highlight"><pre><span></span><code><span class="n">N_EPISODES</span> <span class="o">=</span> <span class="mi">5</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">runtime</span><span class="o">.</span><span class="n">run_multi_episode</span><span class="p">(</span><span class="n">N_EPISODES</span><span class="p">,</span> <span class="n">steps_per_episode</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<span class="n">D_trajectory</span> <span class="o">=</span> <span class="p">[</span><span class="n">initial_D</span><span class="p">,</span> <span class="o">*</span><span class="n">result</span><span class="o">.</span><span class="n">D_trajectory</span><span class="p">]</span>
+<span class="n">vfe_trajectory</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">vfe_trajectory</span>
+
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">mean_vfe</span><span class="p">,</span> <span class="n">prior</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">vfe_trajectory</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">D_trajectory</span><span class="p">),</span> <span class="n">start</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Episode </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">   Mean VFE </span><span class="si">{</span><span class="n">mean_vfe</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">   D </span><span class="si">{</span><span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">prior</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Episode 1   Mean VFE 1.9647   D [0.0, 0.0, 0.0, 0.0, 0.001, 0.0, 0.0, 0.0, 0.999, 0.0, 0.0]
+Episode 2   Mean VFE 1.8721   D [0.0, 0.0, 0.0, 0.0, 0.499, 0.0, 0.0, 0.0, 0.501, 0.0, 0.0]
+Episode 3   Mean VFE 1.9287   D [0.0, 0.0, 0.0, 0.0, 0.665, 0.0, 0.0, 0.0, 0.335, 0.0, 0.0]
+Episode 4   Mean VFE 1.9613   D [0.0, 0.0, 0.0, 0.0, 0.748, 0.0, 0.0, 0.0, 0.252, 0.0, 0.0]
+Episode 5   Mean VFE 1.8955   D [0.0, 0.0, 0.0, 0.0, 0.599, 0.0, 0.0, 0.0, 0.401, 0.0, 0.0]
+</code></pre></div>
+<h2 id="5-compare-the-trajectories">5. Compare the trajectories</h2>
+<p>The left panel shows the mean VFE per episode. Each bar on the right stacks the probabilities of the hidden states, starting with the initial prior. The mean VFE can increase or decrease as the prior changes.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax1</span><span class="p">,</span> <span class="n">ax2</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+
+<span class="c1"># Left: mean VFE per episode.</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">N_EPISODES</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">vfe_trajectory</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"episode"</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"mean VFE"</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Mean VFE per episode"</span><span class="p">)</span>
+<span class="n">ax1</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+
+<span class="c1"># Right: D prior as a stacked bar across episodes.</span>
+<span class="n">n_s</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">D_trajectory</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">episodes</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">D_trajectory</span><span class="p">)))</span>
+<span class="n">bottom</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">D_trajectory</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_s</span><span class="p">):</span>
+    <span class="n">heights</span> <span class="o">=</span> <span class="p">[</span><span class="n">d</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">D_trajectory</span><span class="p">]</span>
+    <span class="n">ax2</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">episodes</span><span class="p">,</span> <span class="n">heights</span><span class="p">,</span> <span class="n">bottom</span><span class="o">=</span><span class="n">bottom</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"state </span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">bottom</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span> <span class="o">+</span> <span class="n">h</span> <span class="k">for</span> <span class="n">b</span><span class="p">,</span> <span class="n">h</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">bottom</span><span class="p">,</span> <span class="n">heights</span><span class="p">)]</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"episode (0 = initial)"</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"D prior mass"</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Prior D across episodes"</span><span class="p">)</span>
+<span class="n">ax2</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+<h2 id="6-sanity-checks">6. Sanity checks</h2>
+<ul>
+<li>Every <code>D</code> snapshot should sum to ~1 (normalised distribution).</li>
+<li>The length of <code>vfe_trajectory</code> should equal <code>N_EPISODES</code>.</li>
+<li>VFE values should be finite — no NaN, no infinities.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">D_trajectory</span><span class="p">)</span> <span class="o">==</span> <span class="n">N_EPISODES</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">vfe_trajectory</span><span class="p">)</span> <span class="o">==</span> <span class="n">N_EPISODES</span>
+<span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">vfe_trajectory</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">prior</span> <span class="ow">in</span> <span class="n">D_trajectory</span><span class="p">:</span>
+    <span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="ow">and</span> <span class="n">p</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">prior</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">prior</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">probability</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">runtime</span><span class="o">.</span><span class="n">D</span><span class="p">):</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">ep</span><span class="o">.</span><span class="n">final_posterior</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">ep</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">episodes</span><span class="p">)</span> <span class="o">/</span> <span class="n">N_EPISODES</span>
+    <span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">probability</span><span class="p">,</span> <span class="n">expected</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Validated the priors and reproduced the final update from posterior values."</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Validated the priors and reproduced the final update from posterior values.
+</code></pre></div>
+<h2 id="7-interpret-the-update">7. Interpret the update</h2>
+<p>The last check reconstructs the prior from the corrected posterior at the end of each episode. The next-state prediction in <code>AgentStep.state_dist</code> also includes the effect of the selected action. These two distributions can differ.</p>
 
 
 
