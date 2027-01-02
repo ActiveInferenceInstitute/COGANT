@@ -1,0 +1,68 @@
+name: Verify manuscript render
+on:
+  push:
+    branches: ['verify/cogant-coverage-93-20270102']
+permissions:
+  contents: read
+concurrency:
+  group: verify/cogant-coverage-93-20270102
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.repository == 'ActiveInferenceInstitute/COGANT'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+          python-version: "3.12"
+          enable-cache: false
+      - name: Install pinned Pandoc, crossref and TeX tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends latexmk texlive-xetex texlive-latex-extra texlive-science texlive-fonts-recommended lmodern librsvg2-bin graphviz poppler-utils
+          render_tools_dir="$(mktemp -d)"
+          trap 'rm -rf "$render_tools_dir"' EXIT
+          curl -fsSL --retry 3 --connect-timeout 30 --max-time 300 \
+            -o "$render_tools_dir/pandoc.deb" \
+            https://github.com/jgm/pandoc/releases/download/3.10.1/pandoc-3.10.1-1-amd64.deb
+          curl -fsSL --retry 3 --connect-timeout 30 --max-time 300 \
+            -o "$render_tools_dir/pandoc-crossref.tar.xz" \
+            https://github.com/lierdakil/pandoc-crossref/releases/download/v0.3.25/pandoc-crossref-Linux-X64.tar.xz
+          printf '%s  %s\n' \
+            b419369915e0f3181be0afdb040ec8ecc6b70e72e5992652a0d83aed9e6bc109 "$render_tools_dir/pandoc.deb" \
+            2319816e3545ee78e44e4a97c2174c72eedf4b51d436b32721b48f43458eb0f6 "$render_tools_dir/pandoc-crossref.tar.xz" \
+            | sha256sum --check --strict
+          sudo dpkg -i "$render_tools_dir/pandoc.deb"
+          tar -xJf "$render_tools_dir/pandoc-crossref.tar.xz" -C "$render_tools_dir" pandoc-crossref
+          sudo install -m 0755 "$render_tools_dir/pandoc-crossref" /usr/local/bin/pandoc-crossref
+          pandoc --version
+          pandoc-crossref --version
+      - name: Build the two local example graphs and figures
+        working-directory: cogant
+        run: |
+          uv sync --locked --extra all
+          uv run --locked python ../run_all.py --targets calculator,flask_app
+      - name: Build and check the manuscript
+        env:
+          UV_LOCKED: "1"
+        run: |
+          python run_gate.py manuscript
+          uv run --directory cogant python ../tools/check_render_receipt.py --require-pdf --require-generated
+          pdfinfo output/manuscript/COGANT.pdf
+          sha256sum docs/manuscript-render.json output/manuscript/COGANT.pdf
+          echo BEGIN_RENDER_RECEIPT
+          cat docs/manuscript-render.json
+          echo END_RENDER_RECEIPT
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-manuscript
+          path: |
+            docs/manuscript-render.json
+            output/manuscript/COGANT.pdf
+          retention-days: 7
+          if-no-files-found: error
